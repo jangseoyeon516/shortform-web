@@ -1,6 +1,5 @@
 // 인물 루프와 어깨 너머로 이동하는 장면을 한 캔버스와 한 좌표계에서 그린다.
 function createStreetCanvas(canvas,poster,onProjection) {
-  const lens=canvas.parentElement.querySelector('.lens-focus');
   const ctx=canvas.getContext('2d',{alpha:false});
   const clamp=x=>Math.min(1,Math.max(0,x));
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -110,23 +109,11 @@ function createStreetCanvas(canvas,poster,onProjection) {
     const y=mix(h*(.5+(head-foot)/200)-.515*sh,endY,smooth(t))+sh*arc*.055;
     const left=Math.min(edge,Math.max(w-edge-sw,x));
     const top=Math.min(h*head/100,Math.max(h*(1-foot/100)-sh,y));
-    // 선명한 영역은 옆얼굴에서 귀 뒤를 지나 휴대폰 유리로 이동한다.
-    const pull=smooth(clamp((t-.58)/.42));
-    const earX=.343+.078*smooth(clamp((t-.24)/.3));
-    const earY=.378-.05*smooth(clamp((t-.36)/.48));
-    const focusX=left+sw*mix(earX,.673,pull);
-    const focusY=top+sh*mix(earY,.652,pull);
-    const strength=smooth(clamp(t*4))*(1-.52*smooth(clamp((t-.81)/.19)));
-    lens.style.opacity=strength;
-    if(strength>0){
-      const radius=Math.min(w*.26,h*.16)*(1-pull*.94);
-      lens.style.maskImage='radial-gradient(circle at '+focusX+'px '+focusY+'px, transparent '+radius+'px, black '+(radius*2.4)+'px)';
-    }
     if(image!==poster||poster.naturalWidth){
       ctx.drawImage(image,left,top,sw,sh);
       canvas.style.opacity='1';
     }
-    if(p<.043)onProjection(shown-last,left,top,scale,pull);
+    if(p<.043)onProjection(shown-last,left,top,scale);
     if(live&&playing)schedule();
   }
   poster.addEventListener('load',schedule);

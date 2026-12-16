@@ -103,12 +103,11 @@
     return new DOMMatrix([(x1-x0+g*x1)/360,(y1-y0+g*y1)/360,0,g/360,
       (x3-x0+h*x3)/780,(y3-y0+h*y3)/780,0,h/780,0,0,1,0,x0,y0,0,1]);
   }
-  function projectOrbit(frame,left,top,scale,pull){
-    art.style.opacity=fade(frame,26,39);
-    if(frame<=26)return;
+  function projectOrbit(frame,left,top,scale){
+    art.style.visibility=frame>=26?'visible':'hidden';
+    if(frame<26)return;
     const map=new DOMMatrix().translate(left,top).scale(scale).multiply(glassAt(frame));
     anchor.style.transform=map.toString();
-    scrub.style.filter=pull<1?'blur('+(1-pull)*16+'px)':'none';
   }
 
   function approachScreen(p) {
@@ -135,7 +134,6 @@
     phone.style.setProperty('--shell',0);
     phone.style.setProperty('--shadow',0);
     scrub.style.opacity=1;
-    if(p>=.043)scrub.style.filter='none';
     const pulse=windowAt(p,.062,.065,.066,.069);
     reaction.style.setProperty('--heart',p>.063?'#ff3853':'#fff');
     reaction.style.opacity=windowAt(p,.049,.059,.082,.088);
@@ -162,16 +160,12 @@
     const head=25*rest, foot=(shortScreen.matches?14:12)*rest;
     const edge=Math.max(width*(compact?.04:.05),(width-1640)/2)*rest;
     // 캔버스 마지막 프레임과 휴대폰의 원근 투영은 같은 원본과 화면 좌표를 사용한다.
-    const turn=fade(p,.043,.044);
-    opening.style.visibility=turn===1?'hidden':'visible';
-    grip.style.opacity=turn;
-    art.style.visibility=p>.008?'visible':'hidden';
-    art.style.opacity=p>=.043?1:0;
-    if(p>=.108)scrub.style.filter='none';
-    // 어깨와 배경의 얕은 심도를 휴대폰 확대가 시작된 뒤에도 유지한다.
-    const blur=mix(Math.min(4,Math.max(2,width*.0024)),1.45,fade(p,.043,.065))*(1-fade(p,.082,.10));
-    grip.style.filter=blur?'blur('+blur+'px)':'none';
-    shade.style.opacity=windowAt(p,.041,.052,.083,.094);
+    // 같은 원본이므로 반투명한 두 장면을 겹치지 않고 한 프레임에서 넘긴다.
+    const inHand=p>=.043;
+    opening.style.visibility=inHand?'hidden':'visible';
+    grip.style.visibility=inHand?'visible':'hidden';
+    art.style.visibility=inHand?'visible':'hidden';
+    shade.style.opacity=windowAt(p,.044,.052,.083,.094);
     povCopy.style.visibility=p>.052 && p<.09?'visible':'hidden';
     povLines.forEach((line,i)=>{
       const start=[.052,.061,.070][i];

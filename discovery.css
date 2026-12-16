@@ -1,0 +1,25 @@
+.site-header { background:white; color:#16171a; border-color:#f1f1f3; }
+.page-links { color:#414248; }
+.page-links a:hover,.page-links a[aria-current] { color:#141416; }
+.site-header .contact-link { color:white; }
+#process {
+  background:#fff;
+}
+.take { margin:0; padding:1.4% 1.4% 1%; box-sizing:border-box; background:#fff; aspect-ratio:auto; }
+.take img { width:100%; aspect-ratio:9/15; object-fit:cover; display:block; }
+.take figcaption { padding:.6em 0 0; color:#232326; font-size:clamp(12px,1.35vw,22px); font-weight:650; }
+.take:last-child figcaption { text-align:right; }
+.chapter-nav { width:min(760px,85vw); }
+@media (orientation:portrait) {
+  .take { padding:2.4% 2.4% 1.8%; }
+  .take figcaption { font-size:clamp(11px,3vw,18px); }
+  .chapter-nav { width:90%; }
+  .chapter.plan,.chapter.capture,.chapter.edit { bottom:15%; }
+}
+@media (orientation:portrait) and (max-height:720px) {
+  .chapter-nav { bottom:1.5%; }
+  #process [data-scene] { font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #services { height:auto; }
+}

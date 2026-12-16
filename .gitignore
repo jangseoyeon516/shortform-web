@@ -1,0 +1,24 @@
+# Local page versions and production source files
+/v[1-5]/
+/focus/
+/moving/
+/people/
+/reels/
+/studio.js
+/assets/*.webp
+/journey/shot-*.jpg
+/journey/strip.jpg
+/journey/scrub.*
+# Archived carousel media stay local. The finished film uses clip 11.
+/branding/*
+!/branding/11.mp4
+!/branding/11.webm
+
+# Local tools
+*.code-workspace
+.vscode/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+node_modules/

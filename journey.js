@@ -34,7 +34,6 @@
   const film = get('.finished');
   const toggleFilm = get('.film-toggle');
   const shade=get('.pov-shade');
-  const pivot=get('.pivot');
   const povCopy = get('.pov-copy'), povLines = list('.pov-copy h2 span, .pov-copy p');
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,7 +49,7 @@
   let compact, height, width, unit, travel, top, raf, currentScene = -1, manualScene = 0;
   let stopped = reduced.matches, inView = false, playingArea = '';
   // 첫 550vh는 인물, 시선, 휴대폰 확대에 할당한다. 이후에는 각 제작 단계로 이어진다.
-  const path = [[0,0],[.13,.034],[.19,.052],[.33,.076],[.41,.083],[.55,.108],[.65,.18],[1,1]];
+  const path = [[0,0],[.028,.008],[.166,.043],[.20,.052],[.33,.076],[.41,.083],[.55,.108],[.65,.18],[1,1]];
   function remap(value,from,to) {
     const i=path.findIndex((point,n)=>n>0 && point[from]>=value);
     if(i<0)return 1;
@@ -72,13 +71,45 @@
   const editType=get('.edit-type');
   const shortScreen = matchMedia('(orientation:landscape) and (max-height:560px)');
   const canvas=get('.street-canvas');
-  const street=createStreetCanvas(canvas,get('.street-poster'));
+  const street=createStreetCanvas(canvas,get('.street-poster'),projectOrbit);
   const grip=get('.grip');
   const reaction=get('.reaction'), likes=get('.reaction span'), heart=get('.heart-pop');
   // 어깨 너머의 사진에서 유리 안쪽 네 모서리를 측정했다.
   // (1116,447), (1244,474), (1131,782), (1005,743) → 360×780 재생 영역
   const screenMap=new DOMMatrix([0.22841605923869027,0.02655617262524587,0,-0.0001022021674572872,-0.16437090041741206,0.3631757728946205,0,-0.000021953440905193772,0,0,1,0,1116,447,0,1]);
   grip.style.transform=screenMap.inverse().toString();
+
+  // 회전 중 실제 유리 가장자리의 네 꼭짓점을 1672×941 좌표로 추적한다.
+  const glassKeys=[
+    [26,1186,480,1296,507,1157,804,1057,770],
+    [30,1164,479,1272,505,1147,803,1036,770],
+    [33,1146,478,1264,504,1142,804,1024,769],
+    [36,1132,472,1255,500,1138,804,1016,767],
+    [39,1125,465,1249,494,1136,797,1013,759],
+    [42,1121,459,1248,485,1135,790,1012,754],
+    [45,1119,453,1245,480,1133,787,1009,749],
+    [48,1116,447,1244,474,1131,782,1005,743]
+  ];
+  function glassAt(frame){
+    if(frame>=48)return screenMap;
+    const i=glassKeys.findIndex(key=>key[0]>frame);
+    const a=glassKeys[i-1],b=glassKeys[i];
+    const t=range(frame,a[0],b[0]);
+    const [,x0,y0,x1,y1,x2,y2,x3,y3]=a.map((v,k)=>mix(v,b[k],t));
+    const dx=x1-x2,dy=y1-y2,ex=x3-x2,ey=y3-y2;
+    const u=x0-x1+x2-x3,v=y0-y1+y2-y3;
+    const det=dx*ey-ex*dy;
+    const g=(u*ey-ex*v)/det,h=(dx*v-u*dy)/det;
+    return new DOMMatrix([(x1-x0+g*x1)/360,(y1-y0+g*y1)/360,0,g/360,
+      (x3-x0+h*x3)/780,(y3-y0+h*y3)/780,0,h/780,0,0,1,0,x0,y0,0,1]);
+  }
+  function projectOrbit(frame,left,top,scale,pull){
+    art.style.opacity=fade(frame,26,39);
+    if(frame<=26)return;
+    const map=new DOMMatrix().translate(left,top).scale(scale).multiply(glassAt(frame));
+    anchor.style.transform=map.toString();
+    scrub.style.filter=pull<1?'blur('+(1-pull)*16+'px)':'none';
+  }
 
   function approachScreen(p) {
     // 옆모습 → 왼쪽 어깨 뒤 → 휴대폰. 같은 구도에 도착해야 카메라가 앞으로 이동한다.
@@ -87,7 +118,7 @@
     const wide=Math.max(width/1672,height/941);
     const close=Math.max(wide,compact?Math.min(height*.65/336,width*.82/240):height*.745/336);
     const zoom=wide*Math.pow(close/wide,follow);
-    const eyeX=width*mix(compact?.78:.67,compact?.56:.697,follow);
+    const eyeX=width*mix(compact?.695:.67,compact?.56:.697,follow);
     const eyeY=height*mix(.65,compact?.62:.522,follow);
     const sx=Math.min(0,Math.max(width-1672*zoom,eyeX-1124*zoom));
     const sy=Math.min(0,Math.max(height-941*zoom,eyeY-614*zoom));
@@ -103,6 +134,8 @@
     phone.classList.add('open');
     phone.style.setProperty('--shell',0);
     phone.style.setProperty('--shadow',0);
+    scrub.style.opacity=1;
+    if(p>=.043)scrub.style.filter='none';
     const pulse=windowAt(p,.062,.065,.066,.069);
     reaction.style.setProperty('--heart',p>.063?'#ff3853':'#fff');
     reaction.style.opacity=windowAt(p,.049,.059,.082,.088);
@@ -128,18 +161,16 @@
     const rest=1-enter;
     const head=25*rest, foot=(shortScreen.matches?14:12)*rest;
     const edge=Math.max(width*(compact?.04:.05),(width-1640)/2)*rest;
-    // 카메라가 인물 옆을 지나갈 때 묶은 머리와 어깨를 기준점으로 유지한다.
-    const orbit=fade(p,.012,.04);
-    const side=fade(p,.014,.021);
-    const turn=fade(p,.032,.039);
-    const pan=compact?mix(54,65,orbit):mix(42,61,orbit);
-    pivot.style.objectPosition=pan+'% 50%';
-    pivot.style.opacity=side;
+    // 캔버스 마지막 프레임과 휴대폰의 원근 투영은 같은 원본과 화면 좌표를 사용한다.
+    const turn=fade(p,.043,.044);
     opening.style.visibility=turn===1?'hidden':'visible';
-    art.style.visibility=turn?'visible':'hidden';
-    art.style.opacity=turn;
-    const rack=windowAt(p,.042,.064,.082,.10);
-    grip.style.filter=rack?'blur('+(rack*1.45)+'px)':'none';
+    grip.style.opacity=turn;
+    art.style.visibility=p>.008?'visible':'hidden';
+    art.style.opacity=p>=.043?1:0;
+    if(p>=.108)scrub.style.filter='none';
+    // 어깨와 배경의 얕은 심도를 휴대폰 확대가 시작된 뒤에도 유지한다.
+    const blur=mix(Math.min(4,Math.max(2,width*.0024)),1.45,fade(p,.043,.065))*(1-fade(p,.082,.10));
+    grip.style.filter=blur?'blur('+blur+'px)':'none';
     shade.style.opacity=windowAt(p,.041,.052,.083,.094);
     povCopy.style.visibility=p>.052 && p<.09?'visible':'hidden';
     povLines.forEach((line,i)=>{
@@ -149,7 +180,7 @@
     opening.style.clipPath='inset('+head+'% '+edge+'px '+foot+'% round '+Math.min(compact?24:42,width*.046)*rest+'px)';
     opening.style.setProperty('--shade',rest);
     street.update({p,w:width,h:height,edge,head,foot,compact,
-      playing:inView && !document.hidden && !reduced.matches && p<.021});
+      playing:inView && !document.hidden && !reduced.matches});
     const reveal=windowAt(p,.114,.126,.151,.167);
     copy.style.visibility=reveal?'visible':'hidden';
     copy.style.opacity=reveal;
@@ -337,6 +368,7 @@
     phone.classList.toggle('open',shell===0);
     phone.style.transform='rotateZ('+rz+'deg) rotateY('+ry+'deg) rotateX('+rx+'deg) scale('+scale+')';
     if(p<.108)approachScreen(p);
+    else scrub.style.opacity=1;
     light.style.transform=position;
     light.style.opacity=fade(p,.205,.28)*(.75-.59*windowAt(p,.152,.204,.33,.39));
     wash.style.opacity=shoot;
@@ -417,7 +449,7 @@
     else if (p>.53 && p<.86) setStoryTime(through*13.48);
     if(p>.14 && p<.59) setProductTime(productTime);
     film.style.opacity=fade(p,.842,.89);
-    const area=p<.031?'portrait':p<.368?'story':p>.841?'final':'';
+    const area=p<.025?'portrait':p<.368?'story':p>.841?'final':'';
     if(area!==playingArea) {
       playingArea=area;
       if(area==='final' && film.readyState) film.currentTime=0;
@@ -436,10 +468,7 @@
     if (stage.style.getPropertyValue('--header-space') !== inset+'px') {
       stage.style.setProperty('--header-space',inset+'px');
     }
-    let target=clamp(y/travel);
-    // 초점을 옮기는 짧은 구간에서 스크롤을 놓아도 두 시점이 겹친 상태로 남지 않는다.
-    if(target>.053 && target<.081) target=target<.067 ? .053 : .081;
-    if(target>.122 && target<.147) target=target<.135 ? .122 : .147;
+    const target=clamp(y/travel);
     // 원래 스크롤 위치는 그대로 두고, 프레임 간격에 맞춰 카메라 이동과 감속만 보간한다.
     if (reduced.matches || drawn==null || document.hidden) {
       drawn=lead=target;

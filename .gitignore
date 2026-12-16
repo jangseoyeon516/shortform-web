@@ -36,3 +36,8 @@ node_modules/
 /cinema/phone/07[7-9].webp
 /cinema/phone/0[89][0-9].webp
 /cinema/phone/10[0-8].webp
+
+# Superseded portrait and phone tests
+/cinema/profile/
+/cinema/angle.webp
+/cinema/pavement.webp

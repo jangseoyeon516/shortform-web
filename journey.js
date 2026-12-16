@@ -33,7 +33,9 @@
   const detail = get('.detail');
   const film = get('.finished');
   const toggleFilm = get('.film-toggle');
-  const previewToggle = get('.preview-toggle');
+  const shade=get('.pov-shade');
+  const pivot=get('.pivot');
+  const povCopy = get('.pov-copy'), povLines = list('.pov-copy h2 span, .pov-copy p');
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const ext = film.canPlayType('video/webm; codecs="vp9"') ? 'webm' : 'mp4';
@@ -47,9 +49,16 @@
   const stamp = t => '00:'+pad(Math.floor(t))+':'+pad(Math.floor((t%1)*24));
   let compact, height, width, unit, travel, top, raf, currentScene = -1, manualScene = 0;
   let stopped = reduced.matches, inView = false, playingArea = '';
-  // 인물을 따라 휴대폰에 접근하는 구간에 스크롤 거리를 더 배분한다.
-  const mapProgress = s => s<.34 ? s*.18/.34 : .18+(s-.34)*.82/.66;
-  const scrollFraction = p => p<.18 ? p*.34/.18 : .34+(p-.18)*.66/.82;
+  // 첫 550vh는 인물, 시선, 휴대폰 확대에 할당한다. 이후에는 각 제작 단계로 이어진다.
+  const path = [[0,0],[.13,.034],[.19,.052],[.33,.076],[.41,.083],[.55,.108],[.65,.18],[1,1]];
+  function remap(value,from,to) {
+    const i=path.findIndex((point,n)=>n>0 && point[from]>=value);
+    if(i<0)return 1;
+    const a=path[i-1],b=path[i];
+    return mix(a[to],b[to],range(value,a[from],b[from]));
+  }
+  const mapProgress = s => remap(s,0,1);
+  const scrollFraction = p => remap(p,1,0);
   const mix = (a,b,t)=>a+(b-a)*t;
   let slotWidth;
   const opening = get('.street-film');
@@ -61,14 +70,50 @@
   const art=get('.scene-art');
   const split=list('.split-type span');
   const editType=get('.edit-type');
-  const match=get('.match-frame');
   const shortScreen = matchMedia('(orientation:landscape) and (max-height:560px)');
   const canvas=get('.street-canvas');
-  const street=createStreetCanvas(canvas,get('.street-poster'),updateFilmButton);
+  const street=createStreetCanvas(canvas,get('.street-poster'));
+  const grip=get('.grip');
+  const reaction=get('.reaction'), likes=get('.reaction span'), heart=get('.heart-pop');
+  // 어깨 너머의 사진에서 유리 안쪽 네 모서리를 측정했다.
+  // (1116,447), (1244,474), (1131,782), (1005,743) → 360×780 재생 영역
+  const screenMap=new DOMMatrix([0.22841605923869027,0.02655617262524587,0,-0.0001022021674572872,-0.16437090041741206,0.3631757728946205,0,-0.000021953440905193772,0,0,1,0,1116,447,0,1]);
+  grip.style.transform=screenMap.inverse().toString();
+
+  function approachScreen(p) {
+    // 옆모습 → 왼쪽 어깨 뒤 → 휴대폰. 같은 구도에 도착해야 카메라가 앞으로 이동한다.
+    const follow=fade(p,.044,.079);
+    const dive=fade(p,.083,.108);
+    const wide=Math.max(width/1672,height/941);
+    const close=Math.max(wide,compact?Math.min(height*.65/336,width*.82/240):height*.745/336);
+    const zoom=wide*Math.pow(close/wide,follow);
+    const eyeX=width*mix(compact?.78:.67,compact?.56:.697,follow);
+    const eyeY=height*mix(.65,compact?.62:.522,follow);
+    const sx=Math.min(0,Math.max(width-1672*zoom,eyeX-1124*zoom));
+    const sy=Math.min(0,Math.max(height-941*zoom,eyeY-614*zoom));
+    const matrix=new DOMMatrix().translate(sx,sy).scale(zoom).multiply(screenMap);
+    const closeH=Math.max(height*1.04,width*1.02*16/9);
+    const target=new DOMMatrix().translate(width/2,height/2)
+      .scale(closeH*9/16/360,closeH/780).translate(-180,-390);
+    const end=target.toFloat64Array();
+    const camera=matrix.toFloat64Array().map((n,k)=>mix(n,end[k],dive));
+    anchor.style.transform='matrix3d('+camera.join(',')+')';
+    anchor.style.setProperty('--rim',(42*(1-dive))+'px');
+    phone.style.transform='none';
+    phone.classList.add('open');
+    phone.style.setProperty('--shell',0);
+    phone.style.setProperty('--shadow',0);
+    const pulse=windowAt(p,.062,.065,.066,.069);
+    reaction.style.setProperty('--heart',p>.063?'#ff3853':'#fff');
+    reaction.style.opacity=windowAt(p,.049,.059,.082,.088);
+    likes.textContent=Math.round(128+18762*fade(p,.063,.076)).toLocaleString('ko-KR');
+    heart.style.opacity=pulse;
+    heart.style.transform='translateY('+(-55*fade(p,.065,.07))+'%) scale('+(.38+.76*pulse)+')';
+  }
   // 전경의 영상과 독립적으로 뒤쪽 활자가 서로 반대 방향으로 움직인다.
   function kineticType(p) {
-    const beat=windowAt(p,.143,.16,.188,.221);
-    const sweep=range(p,.14,.222);
+    const beat=windowAt(p,.159,.179,.191,.221);
+    const sweep=range(p,.155,.222);
     split.forEach((el,i)=>{
       const side=i===0?-1:1;
       el.style.opacity=beat;
@@ -79,38 +124,48 @@
     grid.style.backgroundPosition=(p*width*.11)+'px '+(-p*height*.16)+'px';
   }
   function streetScene(p) {
-    const enter=fade(p,0,.024);
-    const hand=fade(p,.057,.069);
+    const enter=fade(p,0,.026);
     const rest=1-enter;
     const head=25*rest, foot=(shortScreen.matches?14:12)*rest;
     const edge=Math.max(width*(compact?.04:.05),(width-1640)/2)*rest;
-    opening.style.opacity=1-fade(p,.133,.154);
-    // 두 병이 겹쳐 보이지 않도록 화면 중앙에서 새 컷을 열어 준다.
-    const revealFrame=fade(p,.126,.133);
-    art.style.visibility=revealFrame?'visible':'hidden';
-    art.style.clipPath=revealFrame>=1?'none':'circle('+(revealFrame*height*.42)+'px at 50% '+(compact?61:54)+'%)';
+    // 카메라가 인물 옆을 지나갈 때 묶은 머리와 어깨를 기준점으로 유지한다.
+    const orbit=fade(p,.012,.04);
+    const side=fade(p,.014,.021);
+    const turn=fade(p,.032,.039);
+    const pan=compact?mix(54,65,orbit):mix(42,61,orbit);
+    pivot.style.objectPosition=pan+'% 50%';
+    pivot.style.opacity=side;
+    opening.style.visibility=turn===1?'hidden':'visible';
+    art.style.visibility=turn?'visible':'hidden';
+    art.style.opacity=turn;
+    const rack=windowAt(p,.042,.064,.082,.10);
+    grip.style.filter=rack?'blur('+(rack*1.45)+'px)':'none';
+    shade.style.opacity=windowAt(p,.041,.052,.083,.094);
+    povCopy.style.visibility=p>.052 && p<.09?'visible':'hidden';
+    povLines.forEach((line,i)=>{
+      const start=[.052,.061,.070][i];
+      line.style.opacity=windowAt(p,start,start+.006,.083,.09);
+    });
     opening.style.clipPath='inset('+head+'% '+edge+'px '+foot+'% round '+Math.min(compact?24:42,width*.046)*rest+'px)';
     opening.style.setProperty('--shade',rest);
-    street.update({p,w:width,h:height,edge,head,foot,compact,hand,
-      playing:inView && !document.hidden && !stopped && p<.068});
-    const reveal=hand*windowAt(p,.079,.092,.124,.133);
+    street.update({p,w:width,h:height,edge,head,foot,compact,
+      playing:inView && !document.hidden && !reduced.matches && p<.021});
+    const reveal=windowAt(p,.114,.126,.151,.167);
     copy.style.visibility=reveal?'visible':'hidden';
     copy.style.opacity=reveal;
     lines.forEach((line,i)=>{
-      const start=[.081,.09,.097][i];
-      const amount=fade(p,start,start+.008);
+      const start=[.115,.119,.123][i];
+      const amount=fade(p,start,start+.007);
       line.style.opacity=amount;
-      line.style.transform='translate3d(0,'+((1-amount)*22-fade(p,.124,.133)*16)+'px,0)';
+      line.style.transform='translate3d(0,'+((1-amount)*22-fade(p,.151,.167)*16)+'px,0)';
     });
-    example.style.opacity=hand*windowAt(p,.098,.105,.127,.135);
+    example.style.opacity=windowAt(p,.06,.066,.08,.086);
     kineticType(p);
     intro.style.opacity=1-fade(p,0,.021);
     intro.style.transform='translateY(-50%) translateY('+(-height*enter*.19)+'px)';
     const controls=1-fade(p,0,.017);
-    for(const btn of [previewToggle,follow]){
-      btn.style.opacity=controls;
-      btn.inert=controls<.5;
-    }
+    follow.style.opacity=controls;
+    follow.inert=controls<.5;
     nav.style.opacity=1-windowAt(p,0,.026,.19,.226);
     nav.inert=p>.014&&p<.21;
   }
@@ -134,6 +189,7 @@
   function track(video, name) {
     let targetTime = 0, requested = false;
     function seek() {
+      if (targetTime===null) return;
       if (video.readyState < 1 || video.seeking) return;
       const target = Math.min(video.duration-.043,targetTime);
       if (Math.abs(video.currentTime-target) > .019) video.currentTime = target;
@@ -141,7 +197,9 @@
     video.addEventListener('loadedmetadata',seek);
     video.addEventListener('seeked',seek);
     return time => {
+      // null은 재생 모드다. seeked 이벤트가 시간을 과거로 되돌리지 않게 한다.
       targetTime = time;
+      if(time!==null) video.pause();
       if (!requested) {
         requested = true;
         loadPreview(video, name);
@@ -165,15 +223,24 @@
     video.src = source;
     video.preload = 'auto';
     video.load();
+    if(video===scrub)syncStory();
   }
 
+  // 시점 이동은 스크롤로, 숏폼의 재생 시간은 미디어 시계로 진행한다.
+  function syncStory(){
+    if(playingArea!=='story'||!inView||document.hidden||reduced.matches){
+      scrub.pause();
+    } else if(scrub.hasAttribute('src') && scrub.paused){
+      scrub.play().catch(()=>{ /* 브라우저가 막으면 다음 사용자 조작에서 재시도 */ });
+    }
+  }
+  window.addEventListener('pointerdown',syncStory,{passive:true});
   function updateFilmButton() {
     toggleFilm.textContent = stopped ? '영상 재생' : '영상 일시정지';
     toggleFilm.classList.toggle('paused',stopped);
-    previewToggle.setAttribute('aria-label',street.ended()?'인물 장면 다시 재생':stopped?'인물 장면 재생':'인물 장면 일시정지');
-    previewToggle.classList.toggle('paused',stopped || street.ended());
   }
   function syncFilm() {
+    syncStory();
     const active = inView && !document.hidden && !stopped;
     if (!active || playingArea!=='final') {
       film.pause();
@@ -196,13 +263,10 @@
     uses.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
     schedule();
   }));
-  [toggleFilm,previewToggle].forEach(button=>button.addEventListener('click',()=>{
-    if(button===previewToggle && street.ended()){
-      street.replay();
-      stopped=false;
-    } else stopped=!stopped;
+  toggleFilm.addEventListener('click',()=>{
+    stopped=!stopped;
     syncFilm();
-  }));
+  });
   document.addEventListener('visibilitychange',syncFilm);
 
   // 각 키프레임은 진행도, 가로·세로 이동률, X/Y/Z 각도, 배율 순서다.
@@ -254,23 +318,25 @@
     if(compact) x*=1-Math.max(shoot,finish);
     if(stage.dataset.use==='shop') x-=finish*slotWidth*46/width;
 
-    // 손에 든 휴대폰의 화면 크기와 위치에서 같은 숏폼을 꺼낸다.
-    const lift=fade(p,.132,.163);
-    const originH=Math.max(height,width*9/16)*(compact?.846:1.035);
-    const px=mix(originH*.006,width*x*.01,lift);
-    const py=mix(height*(compact?.126:.061),height*y*.01,lift);
-    scale=mix(originH*.74/(unit*2),scale,lift);
-    rx*=lift;
-    ry*=lift;
-    rz=mix(-5,rz,lift);
-    match.style.opacity=1-fade(p,.136,.148);
-    phone.style.setProperty('--shadow',.25*windowAt(p,.131,.155,.341,.392));
+    const enter=fade(p,.108,.127);
+    const drift=fade(p,.15,.179);
+    const originH=Math.max(height*1.04,width*1.02*16/9);
+    const focusH=compact?Math.min(height*.54,width*1.13):Math.min(height*.79,width*.69);
+    const px=mix((compact?0:.197)*width*enter,width*x*.01,drift);
+    const py=mix(height*mix(.02,compact?-.166:.02,enter),height*y*.01,drift);
+    scale=mix(originH*Math.pow(focusH/originH,enter)/(unit*2),scale,drift);
+    rx*=drift;
+    ry*=drift;
+    rz=mix(-3*enter,rz,drift);
+    phone.style.setProperty('--shadow',.24*windowAt(p,.112,.133,.341,.392));
     if(reduced.matches) rx=ry=rz=0;
     const position='translate3d('+px+'px,'+py+'px,0)';
+    art.classList.toggle('in-hand',p<.108);
     anchor.style.transform=position;
     phone.style.setProperty('--shell',shell);
     phone.classList.toggle('open',shell===0);
     phone.style.transform='rotateZ('+rz+'deg) rotateY('+ry+'deg) rotateX('+rx+'deg) scale('+scale+')';
+    if(p<.108)approachScreen(p);
     light.style.transform=position;
     light.style.opacity=fade(p,.205,.28)*(.75-.59*windowAt(p,.152,.204,.33,.39));
     wash.style.opacity=shoot;
@@ -301,7 +367,7 @@
   }
 
   const colors=[
-    [0,[255,255,255]],[.152,[234,230,246]],[.223,[244,243,239]],[.327,[244,243,239]],
+    [0,[255,255,255]],[.129,[247,243,237]],[.167,[234,230,246]],[.223,[244,243,239]],[.327,[244,243,239]],
     [.39,[18,19,21]],[.53,[18,19,21]],[.59,[57,42,103]],[.654,[12,13,16]],[.767,[14,15,18]],
     [.92,[21,22,25]],[1,[17,18,20]]
   ];
@@ -312,7 +378,7 @@
     const t=fade(p,a,b);
     stage.style.backgroundColor='rgb('+from.map((v,k)=>Math.round(v+(to[k]-v)*t)).join(',')+')';
     stage.classList.toggle('light',p>.173&&p<.359);
-    grid.style.opacity=windowAt(p,.12,.185,.29,.38);
+    grid.style.opacity=windowAt(p,.157,.195,.29,.38);
 
   }
 
@@ -347,12 +413,11 @@
     const productTime = range(p,.37,.571)*5.15;
     time.textContent=stamp(productTime);
     detail.style.opacity=windowAt(p,.328,.368,.54,.583);
-    if(p<.36 || (p>.53 && p<.86)) {
-      setStoryTime(p<.36 ? (p<.207 ? range(p,.129,.207)*5.91 : 5.91+range(p,.207,.316)*.62) : through*13.48);
-    }
+    if (p<.368) setStoryTime(reduced.matches?5.9:null);
+    else if (p>.53 && p<.86) setStoryTime(through*13.48);
     if(p>.14 && p<.59) setProductTime(productTime);
     film.style.opacity=fade(p,.842,.89);
-    const area=p<.068?'street':p>.841?'final':'';
+    const area=p<.031?'portrait':p<.368?'story':p>.841?'final':'';
     if(area!==playingArea) {
       playingArea=area;
       if(area==='final' && film.readyState) film.currentTime=0;
@@ -371,7 +436,10 @@
     if (stage.style.getPropertyValue('--header-space') !== inset+'px') {
       stage.style.setProperty('--header-space',inset+'px');
     }
-    const target=clamp(y/travel);
+    let target=clamp(y/travel);
+    // 초점을 옮기는 짧은 구간에서 스크롤을 놓아도 두 시점이 겹친 상태로 남지 않는다.
+    if(target>.053 && target<.081) target=target<.067 ? .053 : .081;
+    if(target>.122 && target<.147) target=target<.135 ? .122 : .147;
     // 원래 스크롤 위치는 그대로 두고, 프레임 간격에 맞춰 카메라 이동과 감속만 보간한다.
     if (reduced.matches || drawn==null || document.hidden) {
       drawn=lead=target;
@@ -421,7 +489,7 @@
     const destination=top+travel*scrollFraction(stops[1]);
     // 초반의 인물 추적부터 휴대폰 재생까지 일정하게 이어가고 기획 장면에서 감속한다.
     function advance(now){
-      const t=clamp((now-start)/12200);
+      const t=clamp((now-start)/14500);
       const ramp=.09;
       const distance=(t<ramp ? t*t/(2*ramp) :
         t>1-ramp ? 1-ramp-(1-t)**2/(2*ramp) : t-ramp/2)/(1-ramp);

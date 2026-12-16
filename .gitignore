@@ -22,3 +22,17 @@ Thumbs.db
 .env
 .env.*
 node_modules/
+
+# Local footage superseded by the portrait canvas
+/cinema/street/
+/cinema/wide/
+/cinema/cover.jpg
+/cinema/cover9.jpg
+/cinema/walk.mp4
+/cinema/walk.webm
+/cinema/like.mp4
+/cinema/like.webm
+/cinema/first.jpg
+/cinema/phone/07[7-9].webp
+/cinema/phone/0[89][0-9].webp
+/cinema/phone/10[0-8].webp

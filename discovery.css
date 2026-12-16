@@ -1,9 +1,9 @@
-/* 첫 장면은 햇빛 아래의 실제 거리와 인물을 그대로 보여준다. */
+/* 휴대폰을 보는 인물의 근접 장면 */
 .site-header { background:white; color:#16171a; border-color:#f1f1f3; }
 .page-links { color:#414248; }
 .page-links a:hover,.page-links a[aria-current] { color:#141416; }
 .site-header .contact-link { color:white; }
-#services { height:650vh; height:650svh; }
+#services { height:1020vh; height:1020svh; }
 #process {
   --screen:min(18.5vw,32cqh);
   --frame-x:max(5vw,(100vw - 1640px)/2);
@@ -30,7 +30,7 @@
 .street-poster, .street-canvas {
   position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
 }
-.street-poster { object-fit:cover; object-position:40% 56%; }
+.street-poster { object-fit:cover; object-position:54% 50%; }
 .street-canvas { opacity:0; }
 .discovery-copy {
   position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
@@ -54,19 +54,26 @@
   #process .discovery-copy h2 { font-size:min(8vw,4.35cqh); }
   #process .discovery-copy p { margin-top:.75em; font-size:min(4vw,2.05cqh); }
 }
-.spot,.bridge {
-  position:absolute; inset:0; pointer-events:none; opacity:0;
+.match-frame {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0;
 }
-.spot {
-  background:radial-gradient(ellipse var(--radius) var(--radius) at var(--x) var(--y),
-    transparent 40%, #0b11254d 79%,#0b112581 145%);
+.type-stage {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none; user-select:none;
+  color:#211d2b; font-weight:900; line-height:.84; letter-spacing:-.08em;
+  font-size:min(20vw,32cqh);
 }
-#process .bridge {
-  margin:0; display:grid; place-content:center;
-  color:#16181d; background:linear-gradient(180deg,#fffdfbde,#fffdfbf7 75%);
-  backdrop-filter:blur(12px);
-  font-size:min(5.6vw,9cqh,102px); font-weight:780;
-  letter-spacing:-.06em; line-height:1.2; text-align:center;
+.split-type span,.edit-type { position:absolute; display:block; opacity:0; }
+.split-type span:first-child { left:4vw; top:11%; }
+.split-type span:last-child { right:5vw; bottom:11%; color:#7256cf; }
+.edit-type {
+  top:50%; left:50%; color:#ece8fe; font-size:min(39vw,64cqh);
+  letter-spacing:-.075em; padding-right:.075em;
+}
+.handset .glass { box-shadow:0 2.6cqh 6cqh rgb(18 12 38 / var(--shadow,0)); }
+@media (orientation:portrait) {
+  .type-stage { font-size:26vw; }
+  .split-type span:first-child { top:9%; }
+  .split-type span:last-child { bottom:10%; }
 }
 .street-film::after {
   content:""; position:absolute; inset:0; pointer-events:none;
@@ -190,7 +197,4 @@
 }
 @media (prefers-reduced-motion:reduce) {
   #services { height:auto; }
-}
-@media (orientation:portrait) {
-  #process .bridge { font-size:8.6vw; }
 }

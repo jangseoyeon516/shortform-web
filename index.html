@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="styles.css">
   <!-- <link rel="stylesheet" href="reels.css"> -->
   <link rel="stylesheet" href="journey.css">
-  <link rel="stylesheet" href="discovery.css?v=canvas9">
-  <link rel="preload" as="image" href="cinema/cover9.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="discovery.css?v=portrait">
+  <link rel="preload" as="image" href="cinema/portrait/000.webp" fetchpriority="high">
   <!-- <script src="reels.js" defer></script> -->
-  <script src="street.js?v=canvas9" defer></script>
-  <script src="journey.js?v=canvas9" defer></script>
+  <script src="street.js?v=portrait" defer></script>
+  <script src="journey.js?v=portrait" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -146,6 +146,15 @@
       <div id="process" aria-label="숏폼 제작 과정" role="region" data-use="shop">
         <div class="scene-light" aria-hidden="true"></div>
         <div class="scene-grid" aria-hidden="true"></div>
+        <div class="street-film" aria-hidden="true">
+          <img class="street-poster" src="cinema/portrait/000.webp" alt="" fetchpriority="high">
+          <canvas class="street-canvas" width="2048" height="1130"></canvas>
+          <span class="example">좋아요 수는 연출 예시입니다</span>
+        </div>
+        <div class="type-stage" aria-hidden="true">
+          <div class="split-type"><span>SHORT</span><span>FORM</span></div>
+          <span class="edit-type">EDIT</span>
+        </div>
         <div class="scene-art" aria-hidden="true">
           <div class="storyboard">
             <figure class="take"><img src="discovery/hand.jpg" alt=""><figcaption>01 &nbsp; 손에 든 순간</figcaption></figure>
@@ -170,6 +179,7 @@
                   <video class="scrub" muted playsinline preload="none" poster="discovery/water.jpg"></video>
                   <video class="detail" muted playsinline preload="none" poster="discovery/open.jpg"></video>
                   <video class="finished" muted playsinline loop preload="none" poster="discovery/open.jpg"></video>
+                  <img class="match-frame" src="discovery/open.jpg" alt="">
                   <div class="social-ui">
                     <svg viewBox="0 0 24 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
                       <path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/>
@@ -197,18 +207,11 @@
             <span class="timecode">00:00:00</span>
           </div>
         </div>
-        <div class="street-film" aria-hidden="true">
-          <img class="street-poster" src="cinema/cover9.jpg" alt="" fetchpriority="high">
-          <canvas class="street-canvas" width="2048" height="1130"></canvas>
-          <div class="spot"></div>
-          <span class="example">좋아요 수는 연출 예시입니다</span>
-        </div>
         <div class="discovery-copy">
           <h2><span>첫 장면에서</span> <span>눈길을 잡아요.</span></h2>
           <p>화면 너머로 맑은 향이 느껴지도록<br>물결에 비친 빛을 담았어요.</p>
         </div>
-        <p class="bridge"><span>방금 본 숏폼은<br>어떻게 만들었을까요?</span></p>
-        <button class="preview-toggle" type="button" aria-label="거리 영상 일시정지"><span aria-hidden="true"></span></button>
+        <button class="preview-toggle" type="button" aria-label="인물 장면 일시정지"><span aria-hidden="true"></span></button>
         <div class="scene-intro">
           <div class="kicker">브랜드 숏폼 영상 제작</div>
           <h1>무심코 넘기다,<br> 멈춰 본 그 영상<span>.</span></h1>

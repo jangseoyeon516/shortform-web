@@ -1,5 +1,5 @@
 // 한 번에 현재 프레임과 진행 방향 주변만 디코딩한다. 원본은 압축된 WebP로 유지한다.
-function createStreetCanvas(canvas,poster,spot,redraw) {
+function createStreetCanvas(canvas,poster,onEnd) {
   const ctx=canvas.getContext('2d',{alpha:false});
   const clamp=x=>Math.min(1,Math.max(0,x));
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -34,7 +34,6 @@ function createStreetCanvas(canvas,poster,spot,redraw) {
           if(desired.has(i)){
             cache.set(i,img);
             if(i===lastIndex || shown<0 || Math.abs(i-lastIndex)<Math.abs(shown-lastIndex)) requestPaint();
-            if(folder==='phone' && shown<0)redraw();
           } else img.close?.();
         }).catch(error=>{ failures.add(i); console.warn(error); })
           .finally(()=>{loading.delete(i);pump();});
@@ -62,18 +61,13 @@ function createStreetCanvas(canvas,poster,spot,redraw) {
       pump();
       return cache.get(shown);
     }
-    return {select,has:i=>cache.has(i),index:()=>shown,failed:i=>failures.has(i)};
+    return {select,has:i=>cache.has(i),failed:i=>failures.has(i)};
   }
 
-  const wideCount=69, portraitCount=49, phoneCount=109;
-  const street=sequence('wide',wideCount);
+  const portraitCount=49, phoneCount=77;
   const profile=sequence('portrait',portraitCount);
   const phone=sequence('phone',phoneCount);
-  // 전경에서 측정한 주인공의 얼굴 중심. 4프레임 간격, 기준 크기 1672 × 941.
-  const path=[[657,370],[659,368],[663,369],[671,374],[681,376],[690,371],
-    [696,367],[699,369],[702,375],[705,376],[710,372],[715,370],[722,373],
-    [729,375],[735,372],[739,368],[742,369],[745,373]];
-  let state,raf=0,frame=0,lastTime=0,portraitStart=0;
+  let state,raf=0,frame=0,lastTime=0,ended=false;
   function requestPaint(){
     if(!raf && state && !document.hidden)raf=requestAnimationFrame(paint);
   }
@@ -90,32 +84,24 @@ function createStreetCanvas(canvas,poster,spot,redraw) {
     ctx.imageSmoothingQuality='high';
     ctx.setTransform(pixelsW/w,0,0,pixelsH/h,0,0);
 
-    // 대기 중에는 서로 다른 두 구도를 번갈아 재생해 보행자가 제자리로 튀지 않게 한다.
-    // 스크롤을 시작한 시점의 근접 컷이 있다면 그 프레임부터 이어 간다.
-    const idle=p<.001;
-    const walking=playing && frame<wideCount && p<.025;
-    const running=playing && (idle || walking);
+    // 한 번 자연스럽게 걷고 정지한다. 남은 동작은 스크롤 진행률에 따라 왕복한다.
+    const running=playing && p<.001 && !ended;
     if(running && lastTime && now>lastTime){
-      const step=Math.min(1.6,(now-lastTime)*.024);
-      const group=frame<wideCount?street:profile;
-      const index=Math.floor(frame<wideCount?frame:frame-wideCount);
-      if(group.has(index) || group.failed(index)){
-        frame+=step;
-        if(!idle) frame=Math.min(wideCount-.01,frame);
-        if(frame>=wideCount+portraitCount) frame=0;
+      const index=Math.floor(frame);
+      if(profile.has(index)||profile.failed(index)){
+        frame=Math.min(30,frame+Math.min(1.6,(now-lastTime)*.016));
+        if(frame>=30){
+          ended=true;
+          onEnd();
+        }
       }
     }
     lastTime=running?now:0;
-    if(idle)portraitStart=Math.max(0,frame-wideCount);
-    const portrait=frame>=wideCount || p>=.025;
-    const n=Math.min(wideCount-1,Math.floor(frame));
-    const t=clamp((p-.025)/.04);
-    const j=Math.min(portraitCount-1,Math.round(mix(portraitStart,portraitCount-1,t)));
-    const shot=street.select(frame>=wideCount?0:n,walking?6:0);
-    const face=profile.select(j,portrait && hand<1?6:0);
-    const k=Math.round((phoneCount-1)*clamp((p-.066)/.086));
-    const close=phone.select(k,p>.046 && p<.154?5:0);
-
+    const t=smooth(p,0,.063);
+    const j=Math.round(mix(frame,portraitCount-1,t));
+    const face=profile.select(j,hand<1?5:0);
+    const k=Math.round((phoneCount-1)*clamp((p-.066)/.0605));
+    const close=phone.select(k,p>.046 && p<.129?5:0);
     const viewH=h*(1-(head+foot)/100),midY=h*(.5+(head-foot)/200);
     const viewW=w-2*edge;
     function cover(source,x,y,zoom){
@@ -125,32 +111,27 @@ function createStreetCanvas(canvas,poster,spot,redraw) {
       const left=Math.max(w-edge-sw,Math.min(edge,w/2-x*sw));
       const top=Math.max(midY+viewH/2-sh,Math.min(midY-viewH/2,midY-y*sh));
       ctx.drawImage(source,left,top,sw,sh);
-      return [left,top,sw,sh];
+    }
+    // 초점이 맞은 지점에서 원형 마스크를 열어 다음 구도로 이어 간다.
+    function aperture(x,y,t){
+      if(t>=1)return;
+      const radius=Math.hypot(Math.max(x,w-x),Math.max(y,h-y));
+      ctx.beginPath();
+      ctx.arc(x,y,Math.max(.01,t*radius),0,Math.PI*2);
+      ctx.clip();
     }
     const alpha=close?hand:0;
     if(alpha<1){
-      if(portrait && face){
-        const reach=smooth(p,.036,.066);
-        const x=mix(compact?.587:.50,compact?.654:.63,reach);
-        cover(face,x,mix(.5,.66,reach),1+reach*(compact?.04:.19));
-        spot.style.opacity=0;
-      } else if(shot || poster.naturalWidth){
-        const pos=Math.max(0,street.index())/4;
-        const i=Math.floor(pos);
-        const [fx,fy]=path[i].map((a,k)=>mix(a,path[Math.min(i+1,path.length-1)][k],pos-i));
-        const aim=smooth(p,.001,.025);
-        const x=mix(compact?(fx+18)/1672:.5,(fx+28)/1672,aim);
-        const y=mix(.55,(fy+70)/941,aim);
-        const [left,top,sw,sh]=cover(shot||poster,x,y,1+aim*(compact?.07:.11));
-        spot.style.setProperty('--x',(left+fx/1672*sw)+'px');
-        spot.style.setProperty('--y',(top+(fy+45)/941*sh)+'px');
-        spot.style.setProperty('--radius',sw*.22+'px');
-      } else return;
+      if(!face && !poster.naturalWidth)return;
+      const reach=smooth(p,.018,.067);
+      const x=compact ? .573+.032*smooth(p,0,.023)+.098*reach : mix(.50,.64,reach);
+      cover(face||poster,x,mix(.5,.695,reach),1+reach*(compact?.065:.29));
     }
     if(alpha>0){
-      ctx.globalAlpha=alpha;
+      ctx.save();
+      aperture(w*(compact?.68:.58),h*.645,alpha);
       // 세로 화면에서는 자막이 손과 화면을 가리지 않도록 위쪽 여백을 확보한다.
-      const lift=compact?smooth(p,.066,.081)*(1-smooth(p,.124,.135)):0;
+      const lift=compact?smooth(p,.066,.081):0;
       if(lift){
         const offset=h*.154*lift;
         const scale=Math.max(w/close.width,(h-offset)/close.height);
@@ -160,14 +141,15 @@ function createStreetCanvas(canvas,poster,spot,redraw) {
       } else {
         cover(close,.5,.5,1+smooth(p,.065,.095)*(compact?.012:.035));
       }
-      ctx.globalAlpha=1;
+      ctx.restore();
     }
     canvas.style.opacity='1';
     if(running)requestPaint();
   }
   poster.addEventListener('load',requestPaint);
   return {
-    hasPhone:()=>phone.index()>=0 || phone.has(0),
+    ended:()=>ended,
+    replay(){frame=0;ended=false;lastTime=0;requestPaint();},
     update(view){state=view;requestPaint();}
   };
 }

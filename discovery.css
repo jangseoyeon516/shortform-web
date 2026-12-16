@@ -1,11 +1,80 @@
+/* 첫 장면은 햇빛 아래의 실제 거리와 인물을 그대로 보여준다. */
 .site-header { background:white; color:#16171a; border-color:#f1f1f3; }
 .page-links { color:#414248; }
 .page-links a:hover,.page-links a[aria-current] { color:#141416; }
 .site-header .contact-link { color:white; }
+#services { height:710svh; }
 #process {
   --screen:min(18.5vw,32cqh);
+  --frame-x:max(5vw,(100vw - 1640px)/2);
+  --frame-bottom:12cqh;
   background:#fff;
 }
+#process[data-step="0"] { color:#17181c; --tone:#7652d4; }
+.scene-intro {
+  position:absolute; top:12.5%; left:0; width:100%; text-align:center;
+  color:#18191c; pointer-events:none;
+}
+.kicker { color:#6547bd; font-size:clamp(13px,min(1.23vw,2.3cqh),22px); font-weight:690; letter-spacing:-.03em; }
+.scene-intro h1 {
+  margin:.16em 0 0; font-size:min(4.65vw,7.9cqh,96px); line-height:1.13;
+  letter-spacing:-.068em; font-weight:795; word-break:keep-all;
+}
+.scene-intro h1 br { display:none; }
+.scene-intro h1 span { color:#7959d2; }
+.street-film {
+  position:absolute; inset:0; transform:translateZ(0); overflow:hidden;
+  background:#fcfcfd; pointer-events:none;
+  clip-path:inset(25% var(--frame-x) var(--frame-bottom) round min(3vw,42px));
+}
+.street-film video {
+  position:absolute; left:0; width:100%; top:0; height:100%; object-fit:cover;
+  transform-origin:50% 52%; opacity:0;
+}
+.street-film .crossing {
+  opacity:1; width:2880px; height:1620px;
+  transform-origin:0 0; object-fit:fill; will-change:transform;
+}
+.spot,.bridge {
+  position:absolute; inset:0; pointer-events:none; opacity:0;
+}
+.spot {
+  background:radial-gradient(ellipse var(--radius) var(--radius) at var(--x) var(--y),
+    transparent 40%, #0b11254d 79%,#0b112581 145%);
+}
+#process .bridge {
+  margin:0; display:grid; place-content:center;
+  color:#16181d; background:linear-gradient(180deg,#fffdfbde,#fffdfbf7 75%);
+  backdrop-filter:blur(12px);
+  font-size:min(5.6vw,9cqh,102px); font-weight:780;
+  letter-spacing:-.06em; line-height:1.2; text-align:center;
+}
+.street-film::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(transparent 67%,#10101a70 88%); opacity:var(--shade,1);
+}
+.example {
+  position:absolute; bottom:6%; left:50%; transform:translateX(-50%);
+  color:white; font-size:13px; white-space:nowrap; font-weight:500;
+  border-radius:32px; background:#0007; padding:5px 13px; opacity:0;
+}
+#process .follow, #process .preview-toggle {
+  position:absolute; bottom:calc(var(--frame-bottom) + 2.3cqh);
+  color:white; display:flex; justify-content:center; align-items:center;
+}
+#process .follow {
+  left:50%; transform:translateX(-50%); gap:9px; white-space:nowrap;
+  font-size:clamp(14px,1.14vw,19px); font-weight:630; letter-spacing:-.025em;
+  text-shadow:0 1px 7px #0009;
+}
+.follow svg { width:20px; height:20px; }
+#process .preview-toggle {
+  right:calc(var(--frame-x) + 2.3cqh); width:44px; height:44px;
+  background:#15151863; border-radius:50%; border:1px solid #fff7;
+}
+#process .preview-toggle:hover { background:#15151891; }
+.preview-toggle span { width:5px; height:14px; border-inline:3px solid white; }
+.preview-toggle.paused span { border:none; background:white; width:12px; clip-path:polygon(0 0,100% 50%,0 100%); }
 .social-ui {
   position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end;
   background:linear-gradient(transparent 55%,#0009); color:white; padding:9% 8%;
@@ -88,6 +157,22 @@
   .delivery .samples { gap:4px; margin:10px 0 0; }
   #process .samples button { padding-inline:8px; font-size:11px; }
 }
+@media (orientation:portrait) {
+  #process { --frame-bottom:12cqh; --frame-x:4vw; }
+  .scene-intro h1 { font-size:min(9.2vw,5.85cqh); margin-top:.24em; }
+  .scene-intro h1 br { display:block; }
+  .kicker { font-size:clamp(12px,1.95cqh,19px); }
+  #process .preview-toggle { right:calc(var(--frame-x) + 1.4cqh); }
+  #process .follow { font-size:13px; gap:5px; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  #process { --frame-bottom:14cqh; }
+  #process .follow, #process .preview-toggle { bottom:calc(var(--frame-bottom) + 1cqh); }
+}
 @media (prefers-reduced-motion:reduce) {
   #services { height:auto; }
+}
+.street-film .swipe { will-change:opacity,transform; }
+@media (orientation:portrait) {
+  #process .bridge { font-size:8.6vw; }
 }

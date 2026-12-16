@@ -1,15 +1,18 @@
-// 인물 루프와 어깨 너머로 이동하는 장면을 한 캔버스와 한 좌표계에서 그린다.
+// 첫걸음과 어깨 너머로 이동하는 장면을 한 캔버스와 한 좌표계에서 그린다.
 function createStreetCanvas(canvas,poster,onProjection) {
   const ctx=canvas.getContext('2d',{alpha:false});
   const clamp=x=>Math.min(1,Math.max(0,x));
   const mix=(a,b,t)=>a+(b-a)*t;
   const smooth=t=>t*t*(3-2*t);
-  const first=11, last=32, steps=48;
-  const loopIndex=n=>last-Math.abs(n%(2*last)-last);
-  // 타임라인 0..32는 인물 원본이다. 회전 구간은 11번 원본에서 시작한다.
+  // 옆모습의 마지막 컷은 회전 영상의 시작점이다. 첫 진입 시에만 정방향으로 재생한다.
+  const last=11, steps=48, walkDuration=1000;
   const sources=new Map(),bitmaps=new Map(),loading=new Set(),failed=new Set();
-  let queue=[],wanted=new Set(),raf=0,view,lastTime=0,phase=first;
-  let leaving=false,departure=first,shown=-1;
+  let queue=[],wanted=new Set(),raf=0,view,lastTime=0,elapsed=0;
+  let shown=-1;
+  function walkFrame(){
+    const u=elapsed/walkDuration;
+    return Math.round(last*u*(1.42-.42*u));
+  }
   function schedule(){
     if(!raf && view && !document.hidden)raf=requestAnimationFrame(render);
   }
@@ -74,27 +77,25 @@ function createStreetCanvas(canvas,poster,onProjection) {
     ctx.imageSmoothingQuality='high';
 
     const live=p<=.0001;
-    if(live){
-      if(leaving)phase=departure;
-      leaving=false;
-      if(playing && lastTime && now>lastTime)phase=(phase+Math.min(1.5,(now-lastTime)*.022))%(2*last);
-    } else if(!leaving){
-      departure=shown>=0 && shown<=last?shown:first;
-      leaving=true;
+    // 로딩 직후 스크롤해도 현재 걸음에서 이어지고 위로 돌아와도 되감지 않는다.
+    elapsed=Math.max(elapsed,walkDuration*smooth(clamp(p/.008)));
+    const walking=playing && elapsed<walkDuration;
+    // 첫 로딩이 늦어져도 준비 전인 걸음 프레임을 건너뛰지 않는다.
+    const ready=shown===walkFrame() || failed.has(walkFrame());
+    if(walking && ready && lastTime && now>lastTime){
+      elapsed=Math.min(walkDuration,elapsed+Math.min(now-lastTime,60));
     }
-    lastTime=live&&playing?now:0;
+    lastTime=walking?now:0;
     const orbit=clamp((p-.008)/.035);
     const t=mix(orbit,smooth(orbit),.38);
     const step=Math.round(steps*t);
-    const index=live?Math.round(loopIndex(phase)):Math.round(mix(departure,first,smooth(clamp(p/.008))));
+    // 걸음이 잦아들 때 11번 컷에 머물고, 이후의 시점은 스크롤만 제어한다.
+    const index=walkFrame();
     const order=[step?last+step:index];
     for(let i=1;i<=7;i++){
-      if(!step){
-        if(live)order.push(Math.round(loopIndex(phase+i)));
-        else order.push(index+Math.sign(first-index)*Math.min(i,Math.abs(first-index)));
-      }
+      if(!step && index+i<=last)order.push(index+i);
       if(step+i<=steps && (!live||i<=2))order.push(last+step+i);
-      if(step>=i)order.push(step===i?first:last+step-i);
+      if(step>=i)order.push(last+step-i);
     }
     const image=request(order);
     // 귀 뒤를 지나는 동안에만 카메라가 가까워지고, 회전이 끝나면 어깨 너머 구도에 안착한다.
@@ -114,7 +115,7 @@ function createStreetCanvas(canvas,poster,onProjection) {
       canvas.style.opacity='1';
     }
     if(p<.043)onProjection(shown-last,left,top,scale);
-    if(live&&playing)schedule();
+    if(walking && elapsed<walkDuration)schedule();
   }
   poster.addEventListener('load',schedule);
   return {update(state){view=state;

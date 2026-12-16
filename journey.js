@@ -53,54 +53,22 @@
   const mix = (a,b,t)=>a+(b-a)*t;
   let slotWidth;
   const opening = get('.street-film');
-  const crossing = get('.crossing');
-  const swipe = get('.swipe');
   const example = get('.example');
+  const copy = get('.discovery-copy');
+  const lines = list('.discovery-copy h2 span, .discovery-copy p');
   const follow = get('.follow');
   const nav = get('.chapter-nav');
-  const art = get('.scene-art');
   const spot = get('.spot');
   const bridge = get('.bridge');
-  const seekSwipe = track(swipe,'like');
   const shortScreen = matchMedia('(orientation:landscape) and (max-height:560px)');
-  crossing.muted=true;
-  const cinemaExt=crossing.canPlayType('video/mp4; codecs="avc1.640033"')?'mp4':ext;
-  crossing.src='cinema/walk.'+cinemaExt+'?v=7';
-
-  // 원본 사진의 좌표계에서 4프레임 간격으로 추적한 얼굴과 휴대폰의 중심.
-  const path = [[655, 374, 724, 455], [653, 366, 722, 447], [649, 359, 719, 440], [647, 356, 718, 438], [646, 355, 716, 437], [645, 356, 715, 439], [644, 359, 713, 442], [644, 363, 713, 445], [645, 366, 714, 447], [647, 367, 716, 448], [651, 364, 721, 445], [654, 357, 725, 439], [655, 351, 728, 433], [656, 347, 727, 428], [655, 343, 725, 425], [654, 342, 724, 424], [653, 343, 723, 426], [653, 346, 722, 430], [653, 349, 719, 433]];
-  // 같은 원본의 얼굴과 손을 미리 정합한 단일 트래킹 숏. 4프레임 간격의 좌표를 보간한다.
-  function framePerson(p,edge,head,foot,seconds=crossing.currentTime) {
-    const index=Math.min(path.length-1,(seconds||0)*18/4);
-    const i=Math.floor(index);
-    const next=path[Math.min(i+1,path.length-1)];
-    const [faceX,faceY,phoneX,phoneY]=path[i].map((x,k)=>mix(x,next[k],index-i));
-    const approach=fade(p,.006,.058);
-    const reach=fade(p,.039,.067);
-    const visibleW=width-edge*2, visibleH=height*(1-(head+foot)/100);
-    const midY=height*(.5+(head-foot)/200);
-    const base=Math.max(visibleW/1672,visibleH/941);
-    // 화각을 로그 단위로 좁혀 거리, 얼굴, 손 사이에서 줌 속도가 튀지 않게 한다.
-    const portrait=Math.max(width/745,height/445);
-    const scale=base*Math.pow(portrait/base,approach)*Math.pow(1.65,reach);
-    const aimX=mix(faceX+17,phoneX,reach);
-    const aimY=mix(faceY+56,phoneY,reach);
-    const centerX=mix(compact?faceX+18:836,aimX,fade(p,0,.043));
-    const centerY=mix(493,aimY,approach);
-    const left=Math.max(width-edge-1672*scale,Math.min(edge,width/2-centerX*scale));
-    const topY=Math.max(midY+visibleH/2-941*scale,Math.min(midY-visibleH/2,midY-centerY*scale));
-    crossing.style.transform='translate3d('+left+'px,'+topY+'px,0) scale('+scale*1672/2880+','+scale*941/1620+')';
-    spot.style.opacity=windowAt(p,.009,.031,.05,.066)*.42;
-    spot.style.setProperty('--x',(left+aimX*scale)+'px');
-    spot.style.setProperty('--y',(topY+aimY*scale)+'px');
-    spot.style.setProperty('--radius',mix(300,138,reach)*scale+'px');
-  }
-  let camera, handReady=false, focusPosition=0, focusClock=0;
+  const canvas=get('.street-canvas');
+  const street=createStreetCanvas(canvas,get('.street-poster'),spot,schedule);
+  let focusPosition=0, focusClock=0;
   // 휠이 두 컷 사이에서 멈춰도 이중 노출된 프레임이 남지 않도록 초점 이동을 마친다.
   function focusOnScreen(p) {
-    const target=handReady && p>=.059 ? 1 : 0;
+    const target=street.hasPhone() && p>=.065 ? 1 : 0;
     const now=performance.now();
-    const step=Math.min(42,now-focusClock)/300;
+    const step=Math.min(42,now-focusClock)/155;
     focusClock=now;
     if (reduced.matches || p<.045 || p>.086) focusPosition=target;
     else if (target!==focusPosition) {
@@ -110,26 +78,28 @@
     return ease(focusPosition);
   }
   function streetScene(p) {
-    const enter=fade(p,0,.034);
+    const enter=fade(p,0,.024);
     const hand=focusOnScreen(p);
     const rest=1-enter;
     const head=25*rest, foot=(shortScreen.matches?14:12)*rest;
     const edge=Math.max(width*(compact?.04:.05),(width-1640)/2)*rest;
     opening.style.opacity=1-fade(p,.155,.178);
-    art.style.visibility=p<.154?'hidden':'visible';
+    get('.scene-art').style.visibility=p<.154?'hidden':'visible';
     opening.style.clipPath='inset('+head+'% '+edge+'px '+foot+'% round '+Math.min(compact?24:42,width*.046)*rest+'px)';
     opening.style.setProperty('--shade',rest);
-    camera=p<.068 && !reduced.matches ? [p,edge,head,foot] : null;
-    crossing.loop=p<.005;
-    if(p<.068 || !handReady) framePerson(p,edge,head,foot);
-    // 휴대폰과 렌즈의 초점이 겹치는 짧은 구간에만 초점을 이동한다.
-    const focus=4*hand*(1-hand);
-    crossing.style.filter=focus?'blur('+focus*4+'px)':'none';
-    swipe.style.filter=focus?'blur('+focus*7+'px)':'none';
-    swipe.style.opacity=hand;
-    swipe.style.transform='scale('+(1+fade(p,.056,.087)*(compact?.012:.055))+')';
-    if(p<.18) seekSwipe(4.50*range(p,.062,.152));
-    example.style.opacity=hand*windowAt(p,.09,.098,.127,.135);
+    spot.style.opacity=windowAt(p,.003,.018,.022,.025)*.4;
+    street.update({p,w:width,h:height,edge,head,foot,compact,hand,
+      playing:inView && !document.hidden && !stopped && p<.068});
+    const reveal=hand*windowAt(p,.079,.092,.124,.133);
+    copy.style.visibility=reveal?'visible':'hidden';
+    copy.style.opacity=reveal;
+    lines.forEach((line,i)=>{
+      const start=[.081,.09,.097][i];
+      const amount=fade(p,start,start+.008);
+      line.style.opacity=amount;
+      line.style.transform='translate3d(0,'+((1-amount)*22-fade(p,.124,.133)*16)+'px,0)';
+    });
+    example.style.opacity=hand*windowAt(p,.098,.105,.127,.135);
     const question=windowAt(p,.14,.155,.171,.192);
     bridge.style.opacity=question;
     bridge.style.visibility=question?'visible':'hidden';
@@ -144,23 +114,6 @@
     nav.style.opacity=1-windowAt(p,0,.026,.183,.213);
     nav.inert=p>.014&&p<.193;
   }
-  // 영상이 재생되는 동안에도 카메라 중심은 여성의 손을 따라간다.
-  let callback;
-  function previewFrame(now,meta) {
-    if (camera) framePerson(...camera,meta?.mediaTime);
-    if (!crossing.paused && crossing.requestVideoFrameCallback) {
-      callback=crossing.requestVideoFrameCallback(previewFrame);
-    }
-  }
-  if (crossing.requestVideoFrameCallback) {
-    crossing.addEventListener('playing',()=>{
-      if (callback!=null) crossing.cancelVideoFrameCallback(callback);
-      previewFrame();
-    });
-  } else crossing.addEventListener('timeupdate',()=>previewFrame());
-  crossing.addEventListener('loadedmetadata',schedule);
-  swipe.addEventListener('loadeddata',()=>{handReady=true; schedule();});
-
   // 여러 단면을 쌓아 단말기가 옆으로 돌아갈 때에도 테두리 두께를 유지한다.
   const layers = document.createDocumentFragment();
   for (let i=-9;i<=9;i++) {
@@ -200,7 +153,7 @@
   const setProductTime = track(detail,'detail');
   async function loadPreview(video, name) {
     // Range 요청을 지원하지 않는 정적 서버에서도 역방향 탐색이 가능하도록 한다.
-    let source = (name==='story'?'discovery/':name==='like'?'cinema/':'journey/')+name+'.'+(name==='like'?cinemaExt:ext);
+    let source = (name==='story'?'discovery/':'journey/')+name+'.'+ext;
     if (location.protocol !== 'file:') {
       try {
         const response = await fetch(source);
@@ -222,21 +175,18 @@
   }
   function syncFilm() {
     const active = inView && !document.hidden && !stopped;
-    const chosen = playingArea==='final' ? film :
-      playingArea==='street' ? crossing : null;
-    for (const clip of [film,crossing]) {
-      if (!active || clip!==chosen) {
-        clip.pause();
-        continue;
-      }
-      if (clip===film && !film.hasAttribute('src')) {
+    if (!active || playingArea!=='final') {
+      film.pause();
+    } else {
+      if (!film.hasAttribute('src')) {
         film.src='branding/11.'+ext;
         film.muted=true;
       }
-      clip.play().catch(error=>{
+      film.play().catch(error=>{
         if(error.name==='NotAllowedError') { stopped=true; updateFilmButton(); }
       });
     }
+    schedule();
     updateFilmButton();
   }
   uses.forEach(button=>button.addEventListener('click',()=>{
@@ -386,9 +336,7 @@
     if(p>.14 && p<.59) setProductTime(productTime);
     film.style.opacity=fade(p,.842,.89);
     const area=p<.068?'street':p>.841?'final':'';
-    if(p<.005 && crossing.ended && !stopped) { crossing.currentTime=0; syncFilm(); }
     if(area!==playingArea) {
-      if (area==='street' && crossing.ended) crossing.currentTime=0;
       playingArea=area;
       if(area==='final' && film.readyState) film.currentTime=0;
       syncFilm();

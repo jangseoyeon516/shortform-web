@@ -8,10 +8,11 @@
   <link rel="stylesheet" href="styles.css">
   <!-- <link rel="stylesheet" href="reels.css"> -->
   <link rel="stylesheet" href="journey.css">
-  <link rel="stylesheet" href="discovery.css?v=cinema6">
-  <link rel="preload" as="image" href="cinema/first.jpg?v=7" fetchpriority="high">
+  <link rel="stylesheet" href="discovery.css?v=canvas9">
+  <link rel="preload" as="image" href="cinema/cover9.jpg" fetchpriority="high">
   <!-- <script src="reels.js" defer></script> -->
-  <script src="journey.js?v=cinema7" defer></script>
+  <script src="street.js?v=canvas9" defer></script>
+  <script src="journey.js?v=canvas9" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -197,10 +198,14 @@
           </div>
         </div>
         <div class="street-film" aria-hidden="true">
-          <video class="crossing" muted playsinline loop poster="cinema/first.jpg?v=7" preload="auto"></video>
+          <img class="street-poster" src="cinema/cover9.jpg" alt="" fetchpriority="high">
+          <canvas class="street-canvas" width="2048" height="1130"></canvas>
           <div class="spot"></div>
-          <video class="swipe" muted playsinline preload="none"></video>
           <span class="example">좋아요 수는 연출 예시입니다</span>
+        </div>
+        <div class="discovery-copy">
+          <h2><span>첫 장면에서</span> <span>눈길을 잡아요.</span></h2>
+          <p>화면 너머로 맑은 향이 느껴지도록<br>물결에 비친 빛을 담았어요.</p>
         </div>
         <p class="bridge"><span>방금 본 숏폼은<br>어떻게 만들었을까요?</span></p>
         <button class="preview-toggle" type="button" aria-label="거리 영상 일시정지"><span aria-hidden="true"></span></button>

@@ -4,21 +4,19 @@ function createStreetCanvas(canvas,poster,onProjection) {
   const clamp=x=>Math.min(1,Math.max(0,x));
   const mix=(a,b,t)=>a+(b-a)*t;
   const smooth=t=>t*t*(3-2*t);
-  // 옆모습의 마지막 컷은 회전 영상의 시작점이다. 첫 진입 시에만 정방향으로 재생한다.
-  const last=11, steps=48, walkDuration=1000;
+  // 첫 컷은 보폭과 손 위치를 맞춘 정방향 30프레임이다. 회전은 기존 스크롤 간격을 쓴다.
+  const stride=30, last=stride-1, steps=48, fps=17;
+  // 보행 주기의 머리 높이(864px 기준). 회전 첫 컷을 지금 보이는 높이에서 시작한다.
+  const headY=[-2,-3,-5,-8,-13,-18,-20,-21,-21,-22,-23,-23,-25,-28,-30,-33,-33,-33,-36,-35,-34,-31,-28,-21,-17,-14,-12,-8,-4,-2];
   const sources=new Map(),bitmaps=new Map(),loading=new Set(),failed=new Set();
-  let queue=[],wanted=new Set(),raf=0,view,lastTime=0,elapsed=0;
-  let shown=-1;
-  function walkFrame(){
-    const u=elapsed/walkDuration;
-    return Math.round(last*u*(1.42-.42*u));
-  }
+  let queue=[],wanted=new Set(),raf=0,view,lastTime=0,phase=0;
+  let shown=-1,paintedView;
   function schedule(){
     if(!raf && view && !document.hidden)raf=requestAnimationFrame(render);
   }
   async function decode(id){
-    const url=id===last+steps?'cinema/shoulder.webp':id<=last?'cinema/focus/'+String(id).padStart(3,'0')+'.webp?v=21':
-      'cinema/orbit/'+String(id-last).padStart(3,'0')+'.webp?v=24';
+    const url=id===last+steps?'cinema/shoulder.webp':id<=last?'cinema/stride/'+String(id).padStart(3,'0')+'.webp?v=27':
+      'cinema/orbit/'+String(id-last).padStart(3,'0')+'.webp?v=27b';
     if(location.protocol==='file:' || !window.createImageBitmap){
       const image=new Image();
       image.src=url;
@@ -69,57 +67,61 @@ function createStreetCanvas(canvas,poster,onProjection) {
   function render(now){
     raf=0;
     const {p,w,h,edge,head,foot,compact,playing}=view;
-    if(p>=.046 || document.hidden || !w || !h){lastTime=0;return;}
+    if(p>=.043 || document.hidden || !w || !h){lastTime=0;return;}
     const ratio=Math.min(window.devicePixelRatio||1,2304/w,2048/h);
     const pw=Math.round(w*ratio),ph=Math.round(h*ratio);
-    if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+    const resized=canvas.width!==pw||canvas.height!==ph;
+    if(resized){canvas.width=pw;canvas.height=ph;}
     ctx.setTransform(pw/w,0,0,ph/h,0,0);
     ctx.imageSmoothingQuality='high';
 
-    const live=p<=.0001;
-    // 로딩 직후 스크롤해도 현재 걸음에서 이어지고 위로 돌아와도 되감지 않는다.
-    elapsed=Math.max(elapsed,walkDuration*smooth(clamp(p/.008)));
-    const walking=playing && elapsed<walkDuration;
-    // 첫 로딩이 늦어져도 준비 전인 걸음 프레임을 건너뛰지 않는다.
-    const ready=shown===walkFrame() || failed.has(walkFrame());
-    if(walking && ready && lastTime && now>lastTime){
-      elapsed=Math.min(walkDuration,elapsed+Math.min(now-lastTime,60));
-    }
-    lastTime=walking?now:0;
     const orbit=clamp((p-.008)/.035);
     const t=mix(orbit,smooth(orbit),.38);
     const step=Math.round(steps*t);
-    // 걸음이 잦아들 때 11번 컷에 머물고, 이후의 시점은 스크롤만 제어한다.
-    const index=walkFrame();
+    const walking=step===0 && playing;
+    if(walking && lastTime && now>lastTime){
+      const id=Math.floor(phase);
+      if(shown===id || failed.has(id)){
+        // 다음 프레임을 기다리는 동안 쌓인 시간을 한꺼번에 뛰어넘지 않는다.
+        phase=(phase+Math.min(1,(now-lastTime)*fps/1000))%stride;
+      }
+    }
+    lastTime=walking?now:0;
+    const index=Math.floor(phase);
     const order=[step?last+step:index];
     for(let i=1;i<=7;i++){
-      if(!step && index+i<=last)order.push(index+i);
-      if(step+i<=steps && (!live||i<=2))order.push(last+step+i);
-      if(step>=i)order.push(last+step-i);
+      if(!step)order.push((index+i)%stride);
+      if(step+i<=steps && (p>0||i<=2))order.push(last+step+i);
+      if(step>i)order.push(last+step-i);
     }
+    if(step && step<=7)order.push(index);
+    const previous=shown;
     const image=request(order);
+    if(walking)schedule();
+    if(!p && previous===shown && shown>=0 && !resized && view===paintedView)return;
+    paintedView=view;
     // 귀 뒤를 지나는 동안에만 카메라가 가까워지고, 회전이 끝나면 어깨 너머 구도에 안착한다.
     const arc=Math.sin(t*Math.PI)**2;
-    const scale=Math.max((w-2*edge)/1672,h*(1-(head+foot)/100)/941)*(1+arc*(compact?.045:.16));
+    const join=shown>last ? 1-smooth(clamp(t/.18)) : 0;
+    const scale=Math.max((w-2*edge)/1672,h*(1-(head+foot)/100)/941)*(1+arc*(compact?.045:.16)+.035*join);
     const sw=1672*scale,sh=941*scale;
     const endX=w*(compact?.695:.67)-1124*scale;
     const endY=h*.65-614*scale;
     const startX=w/2-(compact?.584:.5)*sw;
     const pan=compact?smooth(clamp(t/.43))*(1-smooth(clamp((t-.5)/.45))):arc;
     const x=mix(startX,endX,smooth(t))+sw*pan*(compact?.17:.068);
-    const y=mix(h*(.5+(head-foot)/200)-.515*sh,endY,smooth(t))+sh*arc*.055;
+    const y=mix(h*(.5+(head-foot)/200)-.515*sh,endY,smooth(t))+sh*(arc*.055+join*headY[index]/864);
     const left=Math.min(edge,Math.max(w-edge-sw,x));
     const top=Math.min(h*head/100,Math.max(h*(1-foot/100)-sh,y));
     if(image!==poster||poster.naturalWidth){
       ctx.drawImage(image,left,top,sw,sh);
       canvas.style.opacity='1';
     }
-    if(p<.043)onProjection(shown-last,left,top,scale);
-    if(walking && elapsed<walkDuration)schedule();
+    onProjection(shown-last,left,top,scale);
   }
   poster.addEventListener('load',schedule);
   return {update(state){view=state;
-    if(state.p>0 && state.p<.046){
+    if(state.p>0 && state.p<.043){
       cancelAnimationFrame(raf);
       render(performance.now());
     }else schedule();}};

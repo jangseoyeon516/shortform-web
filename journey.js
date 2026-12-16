@@ -33,7 +33,6 @@
   const detail = get('.detail');
   const film = get('.finished');
   const toggleFilm = get('.film-toggle');
-  const shade=get('.pov-shade');
   const povCopy = get('.pov-copy'), povLines = list('.pov-copy h2 span, .pov-copy p');
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -165,14 +164,12 @@
     opening.style.visibility=inHand?'hidden':'visible';
     grip.style.visibility=inHand?'visible':'hidden';
     art.style.visibility=inHand?'visible':'hidden';
-    shade.style.opacity=windowAt(p,.044,.052,.083,.094);
     povCopy.style.visibility=p>.052 && p<.09?'visible':'hidden';
     povLines.forEach((line,i)=>{
       const start=[.052,.061,.070][i];
       line.style.opacity=windowAt(p,start,start+.006,.083,.09);
     });
     opening.style.clipPath='inset('+head+'% '+edge+'px '+foot+'% round '+Math.min(compact?24:42,width*.046)*rest+'px)';
-    opening.style.setProperty('--shade',rest);
     street.update({p,w:width,h:height,edge,head,foot,compact,
       playing:inView && !document.hidden && !reduced.matches});
     const reveal=windowAt(p,.114,.126,.151,.167);

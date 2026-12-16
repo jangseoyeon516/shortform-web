@@ -99,10 +99,6 @@
   .split-type span:first-child { top:9%; }
   .split-type span:last-child { bottom:10%; }
 }
-.street-film::after {
-  content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(transparent 67%,#10101a70 88%); opacity:var(--shade,1);
-}
 .example {
   position:absolute; bottom:6%; left:50%; transform:translateX(-50%);
   color:white; font-size:13px; white-space:nowrap; font-weight:500;
@@ -113,7 +109,7 @@
   color:white; display:flex; justify-content:center; align-items:center;
   left:50%; transform:translateX(-50%); gap:9px; white-space:nowrap;
   font-size:clamp(14px,1.14vw,19px); font-weight:630; letter-spacing:-.025em;
-  text-shadow:0 1px 7px #0009;
+  text-shadow:0 1px 4px #000,0 1px 8px #000a;
 }
 .follow svg { width:20px; height:20px; }
 .social-ui {
@@ -213,14 +209,10 @@
   #services { height:auto; }
 }
 
-.pov-shade {
-  position:absolute; inset:0; pointer-events:none; opacity:0;
-  background:linear-gradient(90deg,#0b0f18aa 15%,#1318247a 39%,transparent 56%);
-}
 .in-hand .glass { box-shadow:none; }
 .pov-copy {
   position:absolute; left:17%; top:50%; transform:translateY(-50%); color:white;
-  pointer-events:none; visibility:hidden; text-shadow:0 2px 14px #1113;
+  pointer-events:none; visibility:hidden; text-shadow:0 2px 8px #000a,0 1px 3px #0009;
 }
 #process .pov-copy h2 { color:inherit; margin:0; font-size:min(3.35vw,5.5cqh); line-height:1.22; font-weight:750; letter-spacing:-.055em; }
 .pov-copy h2 span { display:block; }
@@ -230,6 +222,5 @@
   #process .pov-copy h2 { font-size:min(6vw,3.35cqh); }
   .pov-copy h2 span { display:inline-block; }
   #process .pov-copy p { margin-top:.55em; font-size:min(4vw,1.8cqh); }
-  .pov-shade { background:linear-gradient(#0b0f18cf 14%,transparent 35%); }
   .example { font-size:11px; }
 }

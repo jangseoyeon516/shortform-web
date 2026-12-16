@@ -1,0 +1,153 @@
+#intro {
+  --gap: clamp(12px, 1.35vw, 24px);
+  --width: min(19.7vw, 32svh, 344px);
+  --stagger: clamp(20px, 2.25vw, 42px);
+  padding-block: clamp(38px, 6svh, 88px) clamp(32px, 5svh, 76px);
+  background: radial-gradient(ellipse 68% 95% at 50% 55%, #301a52, transparent 82%), #100c19;
+  overflow: hidden;
+}
+#intro button {
+  border: 0; padding: 0; font: inherit;
+  color: inherit; cursor: pointer;
+}
+#intro :focus-visible { outline: 3px solid #e1d5ff; outline-offset: 3px; }
+.reel-window {
+  margin: 0 auto;
+  padding-block: 7px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  max-width: calc(var(--width) * 5 + var(--gap) * 6);
+  overflow: clip;
+  mask-image: linear-gradient(90deg,#0003,#000 8%,#000 92%,#0003);
+}
+.reel-track {
+  position: relative;
+  width: var(--width);
+  height: calc(var(--width) * 16 / 9 + var(--stagger));
+  margin: auto;
+}
+.reel {
+  --offset: 0px;
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 9/16;
+  width: 100%;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.45vw, 26px);
+  background: #221933;
+  transform: translate3d(calc(var(--slot) * (100% + var(--gap))), var(--offset), 0);
+  transition: transform .7s cubic-bezier(.22,.7,.21,1), opacity .45s;
+  opacity: .82;
+  -webkit-tap-highlight-color: transparent;
+}
+.reel.down { --offset: var(--stagger); }
+.reel[aria-current], .reel:hover { opacity: 1; }
+.reel[aria-current] { box-shadow: 0 0 0 3px #160e27, 0 0 0 5px #b59aff; }
+.reel video {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; pointer-events: none;
+}
+.reel span {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: left;
+  background: linear-gradient(transparent,#080411dd);
+  padding: 32% 9% 9%;
+  font-weight: 700;
+  font-size: clamp(17px,1.52vw,26px);
+  letter-spacing: -.04em;
+  text-shadow: 0 1px 6px #0008;
+}
+.reel span::before {
+  content:"";
+  display: inline-block;
+  vertical-align: .04em;
+  margin-right: .45em;
+  border-left: .52em solid currentColor;
+  border-block: .34em solid transparent;
+}
+.reel[aria-current] span::before {
+  width: .54em; height: .7em;
+  box-sizing: border-box;
+  border: none;
+  background: linear-gradient(90deg,#c19fff 30%,transparent 30% 66%,#c19fff 66%);
+}
+#intro.stopped .reel[aria-current] span::before {
+  width:0; height:0; background:none;
+  border-left:.52em solid #c19fff; border-block:.34em solid transparent;
+}
+
+.reel-controls {
+  display:flex;
+  align-items:center;
+  width:fit-content;
+  margin:clamp(18px,3svh,32px) auto 0;
+  padding:5px 7px;
+  color:#f6f1ff;
+  background:#100c1bc9;
+  border:1px solid #ceb3ff38;
+  border-radius:40px;
+  box-shadow:0 6px 24px #06020d30, inset 0 1px #ffffff08;
+}
+#intro .reel-controls button {
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:transparent;
+  transition:background-color .2s;
+}
+#intro .reel-controls button:hover { background-color:#b69aff24; }
+.reel-controls svg {
+  width:19px;
+  height:19px;
+  stroke:currentColor;
+  stroke-width:2;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.fraction {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-width:74px;
+  font-size:15px;
+  font-weight:550;
+  letter-spacing:.025em;
+  font-variant-numeric:tabular-nums;
+  color:#b8afca;
+}
+.fraction strong { color:white; font-weight:720; }
+.fraction span { font-size:13px; color:#847593; }
+#toggle { position:relative; margin-left:15px; }
+#toggle::before {
+  content:"";
+  position:absolute;
+  left:-9px;
+  height:18px;
+  width:1px;
+  background:#fff3;
+}
+#toggle svg { width:40px; height:40px; border-radius:50%; background:#7342dd; }
+#toggle:hover svg { background:#8252ee; }
+.ring { stroke:#decfff; stroke-dasharray:100; stroke-dashoffset:100; }
+.pause { stroke-width:3; }
+.play { fill:currentColor; }
+#intro:not(.stopped) .play, #intro.stopped .pause { display:none; }
+@media(max-width:1024px) {
+  #intro { --width:min(28vw,33svh); }
+  .reel-window { mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); }
+}
+@media(max-width:680px) {
+  #intro { --width:min(57vw,34svh); --stagger:18px; padding-block:32px 26px; }
+  .reel:not([aria-current]) span { opacity:0; }
+}
+@media(max-height:550px) and (orientation:landscape) {
+  #intro { --width: max(150px,19.7vw); --stagger:14px; padding-block:22px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .reel, #intro .reel-controls button { transition:none; }
+}

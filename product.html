@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <title>영상 제작 상품 상세 | BARO STUDIO</title>
+  <meta name="description" content="영상 제작 예시와 진행 과정, 준비 자료, 견적 기준을 확인하고 상담해 보세요.">
+  <link rel="stylesheet" href="styles.css?v=catalog">
+  <link rel="stylesheet" href="library.css?v=detail">
+  <link rel="stylesheet" href="product.css">
+  <script src="services.js?v=catalog" defer></script>
+  <script src="works.js" defer></script>
+  <script src="product.js" defer></script>
+  <script src="library.js?v=detail" defer></script>
+</head>
+<body id="top">
+  <header class="site-header">
+    <nav aria-label="주요 메뉴">
+      <a class="wordmark" href="index.html" aria-label="바로 스튜디오 홈">
+        <img src="assets/mark.svg" alt="" width="36" height="36">
+        <span>BARO<span class="studio"> STUDIO</span></span>
+      </a>
+      <div class="page-links">
+        <a href="index.html">홈</a>
+        <a href="products.html" aria-current="page">제작 상품</a>
+        <a href="portfolio.html">포트폴리오</a>
+        <a href="pricing.html">요금 안내</a>
+      </div>
+      <a class="contact-link" href="contact.html">상담하기
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 19 19 5M6 5h13v13"/>
+        </svg>
+      </a>
+    </nav>
+  </header>
+  <main class="detail library" hidden>
+    <div class="lead">
+      <div class="frame">
+        <a class="back" href="products.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>제작 상품 목록</a>
+        <div class="hero">
+          <div>
+            <p class="eyebrow category"></p>
+            <h1></h1>
+            <p class="pitch"></p>
+            <ul class="uses" aria-label="추천 용도"></ul>
+          </div>
+          <img class="cover" alt="" width="832" height="466" fetchpriority="high">
+        </div>
+      </div>
+    </div>
+    <div class="frame columns">
+      <article>
+        <section class="story" id="example">
+          <p class="eyebrow" id="type-label"></p>
+          <h2 id="hook"></h2>
+          <p class="body-copy"></p>
+          <div class="examples" hidden></div>
+          <div class="demo" hidden>
+            <div class="display" aria-live="polite">
+              <div class="art" aria-hidden="true"></div>
+              <div class="slide"><small></small><strong></strong><p></p></div>
+            </div>
+            <div class="steps" role="group" aria-label="예시 장면 선택"></div>
+          </div>
+          <a href="portfolio.html" class="more">포트폴리오 전체 보기 <span aria-hidden="true">↗</span></a>
+        </section>
+        <section class="process">
+          <p class="eyebrow">제작 과정</p>
+          <h2>이렇게 제작해요.</h2>
+          <ol></ol>
+          <div class="prep"><h3>상담 전 준비 자료</h3><p></p></div>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+        </section>
+      </article>
+      <aside class="estimate" aria-label="제작 상담 안내">
+        <p class="eyebrow category"></p>
+        <h2 class="name"></h2>
+        <ul class="included"></ul>
+        <div class="price">
+          <p>제작 비용</p><strong>상담 후 견적</strong>
+          <p class="basis"></p>
+        </div>
+        <a class="action consult" href="contact.html">이 상품으로 상담하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="rates-link" href="pricing.html">요금 안내 보기</a>
+      </aside>
+    </div>
+    <section class="frame related">
+      <h2>함께 살펴볼 상품</h2>
+      <div></div>
+    </section>
+    <div class="mobile-bar">
+      <div><small class="name"></small><strong>상담 후 견적</strong></div>
+      <a class="action consult" href="contact.html">제작 상담하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </div>
+  </main>
+  <div id="unavailable" hidden><h1>상품을 찾을 수 없어요.</h1><a href="products.html">제작 상품 목록으로 돌아가기</a></div>
+  <noscript><a href="index.html#products">자바스크립트를 켜거나 홈에서 상품을 확인해 주세요.</a></noscript>
+  <dialog class="library" id="viewer" aria-label="제품 광고 재생">
+    <button type="button" class="close-panel" aria-label="닫기" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <video controls playsinline preload="none"></video>
+  </dialog>
+  <footer class="library">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html" aria-label="바로 스튜디오 홈">
+            <img src="assets/mark.svg" alt="" width="32" height="32">
+            <span>BARO<span class="studio"> STUDIO</span></span>
+          </a>
+          <p>숏폼 광고와 강의 영상을 기획하고 제작합니다.</p>
+        </div>
+        <nav aria-label="하단 메뉴" class="footer-links">
+          <div>
+            <h3>제작 상품</h3>
+            <a href="products.html?type=short">숏폼 영상</a>
+            <a href="products.html?type=class">강의 영상</a>
+          </div>
+          <div>
+            <h3>스튜디오</h3>
+            <a href="index.html#services">제작 과정</a>
+            <a href="index.html#examples">제작 예시</a>
+          </div>
+          <div>
+            <h3>고객 지원</h3>
+            <a href="index.html#faq">자주 묻는 질문</a>
+            <a href="contact.html">상담하기</a>
+          </div>
+        </nav>
+      </div>
+      <div class="footer-base">
+        <small>© BARO STUDIO. All rights reserved.</small>
+        <a class="back-top" href="#top">맨 위로
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

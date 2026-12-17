@@ -1,3 +1,29 @@
+// 새 문서의 첫 화면이 준비되는 동안 직전 화면을 유지한다.
+// 하단 이미지나 영상, 느린 요청 때문에 페이지 이동이 길어지지 않게 한다.
+window.addEventListener('pagereveal', event => {
+  if (!event.viewTransition) return;
+
+  const root = document.documentElement;
+  root.classList.add('preparing-view');
+  const reveal = () => root.classList.remove('preparing-view');
+  const timeout = setTimeout(reveal, 250);
+  const images = [...document.querySelectorAll('.site-header img, main img:not([hidden])')]
+    .filter(image => {
+      const rect = image.getBoundingClientRect();
+      return rect.width && rect.height && rect.top < innerHeight && rect.bottom > 0 &&
+        rect.left < innerWidth && rect.right > 0;
+    });
+  const ready = images.map(image => {
+    if (image.loading === 'lazy') image.loading = 'eager';
+    return image.decode();
+  });
+  // 첫 레이아웃 전에는 fonts.ready가 이미 완료된 상태일 수 있다.
+  Promise.allSettled([document.fonts.load('560 16px Pretendard'), ...ready]).then(() => {
+    clearTimeout(timeout);
+    reveal();
+  });
+});
+
 // 정적 페이지와 동적으로 생성하는 상품 예시에서 함께 사용하는 DOM 유틸리티.
 const library = {
   image(src) {

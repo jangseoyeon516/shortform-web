@@ -5,7 +5,17 @@ function createStreetCanvas(canvas,poster,onProjection) {
   const mix=(a,b,t)=>a+(b-a)*t;
   const smooth=t=>t*t*(3-2*t);
   // 60개 보행 프레임과 배경은 서로 다른 시간으로 진행한다.
-  const stride=60, last=stride-1, steps=48;
+  const stride=60, last=stride-1;
+  // 겹상이 없는 원본 번호, 스크롤 시점, 세로 화면에서 따라갈 시선의 중심(x).
+  const sequence=[
+    [1,.009,1121],[4,.012,1165],[7,.015,1205],[10,.018,1240],
+    [13,.021,1280],[14,.023,1270],[15,.025,1260],[16,.027,1240],
+    [17,.029,1240],[18,.031,1240],[19,.034,1290],[20,.037,1330],
+    [21,.040,1350],[22,.043,1360],[23,.046,1370],[24,.049,1380],
+    [25,.052,1390],[26,.056,1385],[27,.061,1320],[28,.066,1240],
+    [29,.071,1160],[30,.076,1070]
+  ];
+  const steps=sequence.length;
   function still(file) {
     const img=new Image();
     img.addEventListener('load',schedule);
@@ -150,8 +160,8 @@ function createStreetCanvas(canvas,poster,onProjection) {
     if(!raf && view && !document.hidden)raf=requestAnimationFrame(render);
   }
   async function decode(id){
-    const url=id===last+steps?'cinema/shoulder.webp':id<=last?'cinema/passing/'+String(id).padStart(3,'0')+'.webp?v=29':
-      'cinema/orbit/'+String(id-last).padStart(3,'0')+'.webp?v=27b';
+    const url=id<=last?'cinema/passing/'+String(id).padStart(3,'0')+'.webp?v=29':
+      'cinema/angle/'+String(sequence[id-last-1][0]).padStart(2,'0')+'.webp';
     if(location.protocol==='file:' || !window.createImageBitmap){
       const image=new Image();
       image.src=url;
@@ -202,7 +212,7 @@ function createStreetCanvas(canvas,poster,onProjection) {
   function render(now){
     raf=0;
     const {p,w,h,edge,head,foot,compact,playing}=view;
-    if(p>=.043 || document.hidden || !w || !h){lastTime=0;return;}
+    if(p>=.078 || document.hidden || !w || !h){lastTime=0;return;}
     const ratio=Math.min(window.devicePixelRatio||1,3360/w,2560/h,Math.sqrt(6500000/(w*h)));
     const pw=Math.round(w*ratio),ph=Math.round(h*ratio);
     const resized=canvas.width!==pw||canvas.height!==ph;
@@ -210,9 +220,8 @@ function createStreetCanvas(canvas,poster,onProjection) {
     ctx.setTransform(pw/w,0,0,ph/h,0,0);
     ctx.imageSmoothingQuality='high';
 
-    const orbit=clamp((p-.008)/.035);
-    const t=mix(orbit,smooth(orbit),.38);
-    const step=Math.round(steps*t);
+    let step=0;
+    while(step<steps && p>=sequence[step][1])step++;
     const walking=step===0 && playing;
     if(walking && street.naturalWidth && sleeve.naturalWidth && lastTime && now>lastTime){
       const dt=Math.min(.064,(now-lastTime)/1000);
@@ -230,23 +239,22 @@ function createStreetCanvas(canvas,poster,onProjection) {
     for(let i=1;i<=7;i++){
       if(!step)order.push(wrap(index+i),handAt(index+i));
       if(step+i<=steps && (p>0||i<=2))order.push(last+step+i);
-      if(step>i)order.push(last+step-i);
+      if(step>i && i<=3)order.push(last+step-i);
     }
     if(step && step<=7)order.push(index);
 
     const image=request(order);
     if(walking && street.naturalWidth && sleeve.naturalWidth && (shown>=0 || failed.has(index)))schedule();
-    // 귀 뒤를 지나는 동안에만 카메라가 가까워지고, 회전이 끝나면 어깨 너머 구도에 안착한다.
-    const arc=Math.sin(t*Math.PI)**2;
-    const join=shown>last ? 1-smooth(clamp(t/.18)) : 0;
-    const scale=Math.max((w-2*edge)/1672,h*(1-(head+foot)/100)/941)*(1+arc*(compact?.045:.16));
-    const sw=1672*scale,sh=941*scale;
-    const endX=w*(compact?.695:.67)-1124*scale;
-    const endY=h*.65-614*scale;
-    const startX=w/2-(compact?.584:.5)*sw;
-    const pan=compact?smooth(clamp(t/.43))*(1-smooth(clamp((t-.5)/.45))):arc;
-    const x=mix(startX,endX,smooth(t))+sw*pan*(compact?.17:.068);
-    const y=mix(h*(.5+(head-foot)/200)-.515*sh,endY,smooth(t))+sh*(arc*.055+join*headY[Math.floor(index/2)]/941);
+    // 실제로 디코딩된 사진을 기준으로 구도와 영상 마스크를 함께 갱신한다.
+    const [frame,,focus]=sequence[shown-last-1] || [0,0,1121];
+    const iw=frame?1920:1672, ih=frame?1080:941;
+    const scale=Math.max((w-2*edge)/iw,h*(1-(head+foot)/100)/ih);
+    const sw=iw*scale, sh=ih*scale;
+    const join=1-smooth(clamp((frame-1)/6));
+    const tilt=smooth(clamp((frame-7)/9))*(1-smooth(clamp((frame-21)/9)));
+    const x=w/2-(compact?focus/1920:.5)*sw;
+    const y=h*(.5+(head-foot)/200)-sh*(.5+.015*join)
+      +sh*(frame?join*headY[Math.floor(index/2)]/941:0)-tilt*sh*.13;
     const left=Math.min(edge,Math.max(w-edge-sw,x));
     const top=Math.min(h*head/100,Math.max(h*(1-foot/100)-sh,y));
     if(poster.naturalWidth || (image!==poster && (shown>last || (street.naturalWidth && sleeve.naturalWidth)))){
@@ -254,13 +262,13 @@ function createStreetCanvas(canvas,poster,onProjection) {
       else ctx.drawImage(image,left,top,sw,sh);
       canvas.style.opacity='1';
     }
-    onProjection(shown-last,left,top,scale);
+    onProjection(frame,left,top,scale);
   }
   poster.addEventListener('load',schedule);
   return {
     update(state){
       view=state;
-      if(state.p>0 && state.p<.043){
+      if(state.p>0 && state.p<.078){
         cancelAnimationFrame(raf);
         render(performance.now());
       }else schedule();

@@ -73,28 +73,43 @@
   const street=createStreetCanvas(canvas,get('.street-poster'),projectOrbit);
   const grip=get('.grip');
   const reaction=get('.reaction'), likes=get('.reaction span'), heart=get('.heart-pop');
-  // 어깨 너머의 사진에서 유리 안쪽 네 모서리를 측정했다.
-  // (1116,447), (1244,474), (1131,782), (1005,743) → 360×780 재생 영역
-  const screenMap=new DOMMatrix([0.22841605923869027,0.02655617262524587,0,-0.0001022021674572872,-0.16437090041741206,0.3631757728946205,0,-0.000021953440905193772,0,0,1,0,1116,447,0,1]);
+  // 1920×1080 원본의 유리 모서리(좌상부터 시계 방향)와 화면을 가리는 엄지의 윤곽.
+  // 각 사진의 실제 기울기 그대로 영상과 손가락을 같은 좌표계에 둔다.
+  const screens=new Map([
+    [13, [[1403,687,1477,697,1355,900,1269,881], [1213,913,1242,876,1284,837,1310,835,1329,848,1326,871,1311,885,1377,856]]],
+    [14, [[1371,644,1460,655,1340,898,1250,879], [1184,900,1221,848,1261,819,1287,819,1303,832,1298,863,1276,884,1361,850]]],
+    [15, [[1337,623,1432,634,1277,902,1148,894], [1145,971,1187,894,1240,821,1255,811,1276,815,1298,827,1295,850,1252,885,1326,837]]],
+    [16, [[1308,584,1413,600,1244,944,1105,913], [1106,968,1165,861,1227,795,1250,795,1281,808,1281,826,1235,869,1302,827]]],
+    [17, [[1258,576,1379,597,1205,945,1085,897], [1119,953,1168,855,1203,813,1226,808,1248,821,1252,842,1231,873,1276,839]]],
+    [18, [[1268,569,1389,590,1213,945,1074,892], [1116,953,1155,863,1219,797,1232,792,1258,800,1268,816,1261,839,1234,879,1289,835]]],
+    [19, [[1369,552,1497,574,1311,952,1140,918], [1132,987,1189,865,1268,781,1284,774,1324,777,1335,790,1316,821,1273,866,1400,787]]],
+    [20, [[1419,563,1544,584,1352,973,1181,932], [1177,987,1235,865,1303,802,1326,797,1360,810,1365,827,1353,850,1319,890,1418,819]]],
+    [21, [[1410,498,1561,519,1352,905,1173,856], [1194,940,1235,848,1315,740,1332,729,1363,735,1376,755,1355,795,1344,831,1410,787]]],
+    [22, [[1408,432,1573,456,1361,855,1177,797], [1229,853,1253,789,1321,692,1339,684,1368,690,1384,711,1373,739,1348,794,1415,748]]],
+    [23, [[1373,410,1563,445,1369,884,1190,827], [1261,904,1306,773,1300,745,1308,724,1331,718,1351,727,1369,786,1429,745]]],
+    [24, [[1388,363,1588,398,1390,902,1184,837], [1292,935,1306,800,1300,731,1310,702,1333,688,1357,692,1378,720,1388,767,1406,802,1449,767]]],
+    [25, [[1380,308,1618,353,1378,916,1141,845], [1282,943,1320,788,1320,737,1327,720,1343,710,1361,710,1384,718,1398,731,1412,763,1429,800,1457,782]]],
+    [26, [[1371,253,1649,314,1384,941,1108,849], [1284,945,1324,802,1316,767,1320,747,1329,731,1343,718,1355,716,1373,718,1392,724,1404,739,1412,759,1416,796,1433,822,1467,802]]],
+    [27, [[1302,208,1614,276,1327,990,998,890], [1204,984,1247,835,1237,798,1239,776,1251,755,1263,743,1284,737,1306,743,1322,749,1337,763,1345,786,1353,824,1371,863,1408,839]]],
+    [28, [[1222,161,1569,233,1239,1031,871,920], [1104,1035,1151,851,1147,810,1153,792,1165,773,1180,761,1196,757,1214,759,1233,763,1251,778,1263,794,1269,833,1294,892,1333,861]]],
+    [29, [[1139,110,1524,196,1180,1102,731,976], [1014,1108,1071,876,1061,855,1061,837,1067,814,1076,802,1092,784,1112,773,1133,776,1161,786,1182,798,1196,820,1200,871,1220,920,1259,896]]],
+    [30, [[1067,63,1486,157,1069,1147,647,1004], [929,1149,973,984,986,908,976,886,973,865,978,841,988,818,1004,800,1022,790,1039,790,1059,796,1082,804,1096,816,1114,837,1122,859,1124,894,1147,955,1184,929]]]
+  ].map(([frame,[corners,thumb]])=>{
+    const map=glassAt(corners);
+    const inverse=map.inverse();
+    const points=[];
+    for(let i=0;i<thumb.length;i+=2){
+      const {x,y,w}=inverse.transformPoint({x:thumb[i],y:thumb[i+1]});
+      points.push([x/w,y/w]);
+    }
+    // 엄지 아래쪽으로 원본 화면이 드러나지 않게 바깥쪽에서 닫는다.
+    const contour=points.map(([x,y])=>x.toFixed(1)+'px '+y.toFixed(1)+'px');
+    const mask='polygon(0 0,0 100%,'+points[0][0]+'px 100%,'+contour.join(',')+',120% 0)';
+    return [frame,{map,mask}];
+  }));
+  const screenMap=screens.get(30).map;
   grip.style.transform=screenMap.inverse().toString();
-
-  // 회전 중 실제 유리 가장자리의 네 꼭짓점을 1672×941 좌표로 추적한다.
-  const glassKeys=[
-    [26,1186,480,1296,507,1157,804,1057,770],
-    [30,1164,479,1272,505,1147,803,1036,770],
-    [33,1146,478,1264,504,1142,804,1024,769],
-    [36,1132,472,1255,500,1138,804,1016,767],
-    [39,1125,465,1249,494,1136,797,1013,759],
-    [42,1121,459,1248,485,1135,790,1012,754],
-    [45,1119,453,1245,480,1133,787,1009,749],
-    [48,1116,447,1244,474,1131,782,1005,743]
-  ];
-  function glassAt(frame){
-    if(frame>=48)return screenMap;
-    const i=glassKeys.findIndex(key=>key[0]>frame);
-    const a=glassKeys[i-1],b=glassKeys[i];
-    const t=range(frame,a[0],b[0]);
-    const [,x0,y0,x1,y1,x2,y2,x3,y3]=a.map((v,k)=>mix(v,b[k],t));
+  function glassAt([x0,y0,x1,y1,x2,y2,x3,y3]){
     const dx=x1-x2,dy=y1-y2,ex=x3-x2,ey=y3-y2;
     const u=x0-x1+x2-x3,v=y0-y1+y2-y3;
     const det=dx*ey-ex*dy;
@@ -103,31 +118,32 @@
       (x3-x0+h*x3)/780,(y3-y0+h*y3)/780,0,h/780,0,0,1,0,x0,y0,0,1]);
   }
   function projectOrbit(frame,left,top,scale){
-    art.style.visibility=frame>=26?'visible':'hidden';
-    if(frame<26)return;
-    const map=new DOMMatrix().translate(left,top).scale(scale).multiply(glassAt(frame));
-    anchor.style.transform=map.toString();
+    const screen=screens.get(frame);
+    art.style.visibility=screen?'visible':'hidden';
+    if(!screen)return;
+    anchor.style.setProperty('--finger',screen.mask);
+    anchor.style.transform=new DOMMatrix().translate(left,top).scale(scale).multiply(screen.map).toString();
   }
 
   function approachScreen(p) {
-    // 옆모습 → 왼쪽 어깨 뒤 → 휴대폰. 같은 구도에 도착해야 카메라가 앞으로 이동한다.
-    const follow=fade(p,.044,.079);
-    const dive=fade(p,.083,.108);
-    const wide=Math.max(width/1672,height/941);
-    const close=Math.max(wide,compact?Math.min(height*.65/336,width*.82/240):height*.745/336);
-    const zoom=wide*Math.pow(close/wide,follow);
-    const eyeX=width*mix(compact?.695:.67,compact?.56:.697,follow);
-    const eyeY=height*mix(.65,compact?.62:.522,follow);
-    const sx=Math.min(0,Math.max(width-1672*zoom,eyeX-1124*zoom));
-    const sy=Math.min(0,Math.max(height-941*zoom,eyeY-614*zoom));
+    // 엄지는 유리와 함께 확대한다. 화면을 가득 채운 뒤 숏폼 중앙으로 시선을 옮긴다.
+    const dive=fade(p,.083,.101);
+    const settle=fade(p,.101,.108);
+    const zoom=Math.max(width/1920,height/1080);
+    const sx=Math.min(0,Math.max(width-1920*zoom,width/2-(compact?1070:960)*zoom));
+    const sy=(height-1080*zoom)/2;
+    if(p>=.078)anchor.style.setProperty('--finger',dive===1?'none':screens.get(30).mask);
+    anchor.style.setProperty('--notch',1-fade(p,.084,.093));
     const matrix=new DOMMatrix().translate(sx,sy).scale(zoom).multiply(screenMap);
-    const closeH=Math.max(height*1.04,width*1.02*16/9);
+    const fullH=Math.max(height*1.04,width*1.02*16/9);
+    const closeH=mix(Math.max(height*1.94,fullH),fullH,settle);
+    const centerY=mix(Math.min(390,515-415*height/closeH),390,settle);
     const target=new DOMMatrix().translate(width/2,height/2)
-      .scale(closeH*9/16/360,closeH/780).translate(-180,-390);
+      .scale(closeH*9/16/360,closeH/780).translate(-180,-centerY);
     const end=target.toFloat64Array();
     const camera=matrix.toFloat64Array().map((n,k)=>mix(n,end[k],dive));
     anchor.style.transform='matrix3d('+camera.join(',')+')';
-    anchor.style.setProperty('--rim',(42*(1-dive))+'px');
+    anchor.style.setProperty('--rim',(36*(1-settle))+'px');
     phone.style.transform='none';
     phone.classList.add('open');
     phone.style.setProperty('--shell',0);
@@ -160,14 +176,14 @@
     const edge=Math.max(width*(compact?.04:.05),(width-1640)/2)*rest;
     // 캔버스 마지막 프레임과 휴대폰의 원근 투영은 같은 원본과 화면 좌표를 사용한다.
     // 같은 원본이므로 반투명한 두 장면을 겹치지 않고 한 프레임에서 넘긴다.
-    const inHand=p>=.043;
+    const inHand=p>=.078;
     opening.style.visibility=inHand?'hidden':'visible';
     grip.style.visibility=inHand?'visible':'hidden';
     art.style.visibility=inHand?'visible':'hidden';
-    povCopy.style.visibility=p>.052 && p<.09?'visible':'hidden';
+    povCopy.style.visibility=p>.044 && p<.09?'visible':'hidden';
     povLines.forEach((line,i)=>{
-      const start=[.052,.061,.070][i];
-      line.style.opacity=windowAt(p,start,start+.006,.083,.09);
+      const start=(compact?[.044,.047,.051]:[.052,.061,.070])[i];
+      line.style.opacity=compact?windowAt(p,start,start+.004,.058,.065):windowAt(p,start,start+.006,.083,.09);
     });
     opening.style.clipPath='inset('+head+'% '+edge+'px '+foot+'% round '+Math.min(compact?24:42,width*.046)*rest+'px)';
     street.update({p,w:width,h:height,edge,head,foot,compact,
@@ -440,7 +456,7 @@
     else if (p>.53 && p<.86) setStoryTime(through*13.48);
     if(p>.14 && p<.59) setProductTime(productTime);
     film.style.opacity=fade(p,.842,.89);
-    const area=p<.025?'portrait':p<.368?'story':p>.841?'final':'';
+    const area=p<.020?'portrait':p<.368?'story':p>.841?'final':'';
     if(area!==playingArea) {
       playingArea=area;
       if(area==='final' && film.readyState) film.currentTime=0;

@@ -42,9 +42,10 @@
 .in-hand .handset { width:360px; height:780px; }
 .in-hand .grip {
   display:block; position:absolute; left:0; top:0;
-  width:1672px; height:941px; max-width:none; transform-origin:0 0;
+  width:1920px; height:1080px; max-width:none; transform-origin:0 0;
 }
-.in-hand .glass { inset:0; border-radius:var(--rim,42px); border:0; }
+.in-hand .glass { inset:0; clip-path:var(--finger,none); border-radius:var(--rim,42px); border:0; }
+.in-hand .earpiece { opacity:var(--notch,1); width:24%; left:38%; height:3%; }
 .in-hand .device-front { background:none; box-shadow:none; }
 .in-hand .reaction {
   position:absolute; display:flex; align-items:center; gap:8px;
@@ -211,10 +212,10 @@
 
 .in-hand .glass { box-shadow:none; }
 .pov-copy {
-  position:absolute; left:17%; top:50%; transform:translateY(-50%); color:white;
+  position:absolute; left:7%; top:50%; transform:translateY(-50%); color:white;
   pointer-events:none; visibility:hidden; text-shadow:0 2px 8px #000a,0 1px 3px #0009;
 }
-#process .pov-copy h2 { color:inherit; margin:0; font-size:min(3.35vw,5.5cqh); line-height:1.22; font-weight:750; letter-spacing:-.055em; }
+#process .pov-copy h2 { color:inherit; margin:0; font-size:min(3.15vw,5.3cqh); line-height:1.22; font-weight:750; letter-spacing:-.055em; }
 .pov-copy h2 span { display:block; }
 #process .pov-copy p { margin:1.3em 0 0; color:white; font-size:min(1.35vw,2.2cqh); line-height:1.55; letter-spacing:-.025em; }
 @media (orientation:portrait) {

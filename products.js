@@ -35,9 +35,7 @@
       const remove = document.createElement('button');
       remove.setAttribute('aria-label', service.name + ' 비교에서 제외');
       remove.title = service.name + ' 제외';
-      const cover = new Image();
-      cover.src = 'assets/' + service.cover;
-      cover.alt = '';
+      const cover = library.image('assets/' + service.cover);
       const label = document.createElement('span');
       label.textContent = service.name;
       remove.append(cover, label, '×');
@@ -69,9 +67,7 @@
       }
     }
     row('', (cell, service) => {
-      const cover = new Image();
-      cover.src = 'assets/' + service.cover;
-      cover.alt = '';
+      const cover = library.image('assets/' + service.cover);
       const name = document.createElement('strong');
       name.textContent = service.name;
       cell.append(cover, name);
@@ -83,11 +79,7 @@
           return;
         }
         const tasks = document.createElement('ul');
-        for (const task of service.scope) {
-          const item = document.createElement('li');
-          item.textContent = task;
-          tasks.append(item);
-        }
+        library.list(tasks, service.scope);
         cell.append(tasks);
       });
     }

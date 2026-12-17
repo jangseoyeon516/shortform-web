@@ -8,12 +8,7 @@
   const video = dialog.querySelector('video');
   const problem = dialog.querySelector('[role=alert]');
   const saveCurrent = dialog.querySelector('.save');
-  const key = 'baro.portfolio.saved';
-  let saved = new Set();
-  try {
-    const ids = JSON.parse(localStorage.getItem(key));
-    if (Array.isArray(ids)) saved = new Set(works.filter(work=>ids.includes(work.id)).map(work=>work.id));
-  } catch { /* 저장소 사용이 제한되면 페이지를 보는 동안만 저장한다. */ }
+  const saved = new Set(savedWorks.read().map(work => work.id));
 
   let category = '전체';
   let savedOnly = false;
@@ -30,10 +25,8 @@
   function stopPreview() {
     clearTimeout(hoverTimer);
     if (!preview.parentElement) return;
-    preview.pause();
+    library.release(preview);
     preview.remove();
-    preview.removeAttribute('src');
-    preview.load();
   }
 
   function startPreview(work,poster) {
@@ -41,10 +34,8 @@
         navigator.connection?.saveData || dialog.open) return;
     stopPreview();
     hoverTimer = setTimeout(() => {
-      preview.poster = work.poster;
-      preview.src = work.src;
       poster.append(preview);
-      preview.play().catch(()=>{ /* 미리보기가 제한되면 표지를 유지한다. */ });
+      library.play(preview, work);
     },240);
   }
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) stopPreview(); });
@@ -75,10 +66,11 @@
   function toggle(work) {
     if (saved.has(work.id)) saved.delete(work.id);
     else saved.add(work.id);
-    try { localStorage.setItem(key,JSON.stringify([...saved])); } catch { /* 세션 내에서 유지 */ }
+    savedWorks.write(saved);
     if (dialog.open) mark(saveCurrent,work);
     render();
   }
+  const normalize = text => text.toLowerCase().replace(/\s+/g, '');
   const cards = works.map((work,i)=>{
     const card = find('#project').content.firstElementChild.cloneNode(true);
     const watch = card.querySelector('.watch');
@@ -101,9 +93,9 @@
     });
     save.addEventListener('click',()=>toggle(work));
     grid.append(card);
-    return {card,work,save};
+    const searchText = normalize([work.title, work.industry, work.format, work.keywords].join(' '));
+    return { card, work, save, searchText };
   });
-  const normalize = s=>s.toLowerCase().replace(/\s+/g,'');
   function render() {
     stopPreview();
     tabs.forEach(tab=>tab.setAttribute('aria-pressed',category===tab.dataset.category));
@@ -112,11 +104,11 @@
     favoriteFilter.querySelector('span').textContent = saved.size;
     const query = normalize(search.value);
     results = [];
-    for (const {card,work,save} of cards) {
+    for (const { card, work, save, searchText } of cards) {
       mark(save,work);
       card.hidden = (savedOnly && !saved.has(work.id)) ||
         (category!=='전체' && category!==work.industry) ||
-        !normalize([work.title,work.industry,work.format,work.keywords].join(' ')).includes(query);
+        !searchText.includes(query);
       if (!card.hidden) results.push(work);
     }
     find('#results').textContent = '표시 중인 영상 '+results.length+'편';
@@ -150,9 +142,7 @@
     find('.position').textContent=(queue.indexOf(work)+1)+' / '+queue.length;
     find('.prev').disabled=find('.next').disabled=queue.length<2;
     mark(saveCurrent,work);
-    video.poster=work.poster;
-    video.src=work.src;
-    video.play().catch(()=>{ /* 자동 재생 제한 시 기본 재생 버튼 사용 */ });
+    library.play(video, work);
   }
   function step(offset) { play(queue[(queue.indexOf(current)+offset+queue.length)%queue.length]); }
   find('.prev').addEventListener('click',()=>step(-1));

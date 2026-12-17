@@ -3,19 +3,15 @@
   const form = find('#request-form');
   const fields = form.elements;
   const params = new URLSearchParams(location.search);
-  const initial = services.find(service => service.id === params.get('product'));
-  const requestedWork = works.find(work => work.id === params.get('work'));
+  const initial = getService(params.get('product'));
+  const requestedWork = getWork(params.get('work'));
   const references = find('#references');
   const picker = find('#picker');
   const status = find('.receipt [role=status]');
   const fallback = find('.receipt textarea');
   const mail = find('#mail');
   const selected = new Set(requestedWork ? [requestedWork.id] : []);
-  let saved = [];
-  try {
-    const stored = JSON.parse(localStorage.getItem('baro.portfolio.saved'));
-    if (Array.isArray(stored)) saved = works.filter(work => stored.includes(work.id));
-  } catch { /* 저장 목록이 없어도 영상을 직접 선택할 수 있습니다. */ }
+  const saved = savedWorks.read();
   if (!requestedWork && params.get('from') === 'portfolio') {
     saved.forEach(work => selected.add(work.id));
   }
@@ -40,9 +36,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.setAttribute('aria-label', work.title + ' 제외');
-      const image = new Image();
-      image.src = work.poster;
-      image.alt = '';
+      const image = library.image(work.poster);
       button.append(image, work.title, ' ×');
       button.addEventListener('click', () => {
         selected.delete(work.id);
@@ -62,9 +56,7 @@
       check.type = 'checkbox';
       check.value = work.id;
       check.checked = selected.has(work.id);
-      const image = new Image();
-      image.src = work.poster;
-      image.alt = '';
+      const image = library.image(work.poster);
       label.append(check, image, work.title);
       if (saved.includes(work)) {
         const tag = document.createElement('small');
@@ -76,7 +68,6 @@
     picker.showModal();
     options.scrollTop = 0;
   });
-  find('.picker-header button').addEventListener('click', () => picker.close());
   find('#apply').addEventListener('click', () => {
     selected.clear();
     picker.querySelectorAll('input:checked').forEach(input => selected.add(input.value));
@@ -86,16 +77,6 @@
   });
 
   const choices = new Map();
-  const presets = {
-    count: ['1편', '3편', '5편', '10편'],
-    deadline: ['1주 이내', '2주 이내', '한 달 이내'],
-    budget: ['50만 원 미만', '50~100만 원', '100~300만 원']
-  };
-  const lengths = {
-    short: ['15초', '30초', '60초'],
-    class: ['5분', '10분', '20분', '30분'],
-    unknown: ['30초', '1분', '5분', '10분']
-  };
   const previous = new Map();
   let activeKind = fields.kind.value;
 
@@ -103,8 +84,8 @@
     const group = find('[data-key="' + key + '"]');
     const options = group.querySelector('.options');
     const custom = group.querySelector('.custom');
-    const items = key === 'duration' ? lengths[fields.kind.value] : presets[key];
-    const controls = [...items, '직접 입력'].map(text => {
+    const items = key === 'duration' ? brief.lengths[fields.kind.value] : brief.presets[key];
+    const controls = [...items, brief.custom].map(text => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = text;
@@ -119,7 +100,7 @@
     });
     function sync() {
       for (const button of controls) button.setAttribute('aria-pressed', choices.get(key) === button.textContent);
-      custom.hidden = choices.get(key) !== '직접 입력';
+      custom.hidden = choices.get(key) !== brief.custom;
       fields[key].disabled = custom.hidden;
     }
     options.replaceChildren(...controls);
@@ -140,15 +121,7 @@
   }
 
   function value(key) {
-    const raw = fields[key].value.trim();
-    if (!find('[data-key="' + key + '"]')) return raw;
-    const choice = choices.get(key);
-    if (choice !== '직접 입력') return choice || '';
-    if (!raw || key === 'deadline') return raw;
-    const number = raw.replaceAll(',', '');
-    if (!/^\d+(\.\d+)?$/.test(number)) return raw;
-    const units = { count:'편', duration:fields.unit.value, budget:'만 원' };
-    return Number(number).toLocaleString('ko-KR', { maximumFractionDigits: 6 }) + units[key];
+    return brief.format(key, choices.get(key), fields[key].value.trim(), fields.unit.value);
   }
 
   fields.unit.value = activeKind === 'class' ? '분' : '초';
@@ -167,8 +140,8 @@
 
   let message;
   function update() {
-    const service = services.find(item => item.id === fields.product.value);
-    const kind = { short:'숏폼 영상', class:'강의 영상', unknown:'상담 후 결정' }[fields.kind.value];
+    const service = getService(fields.product.value);
+    const kind = serviceTypes[fields.kind.value];
     const title = service?.name || kind;
     const image = find('.summary-item img');
     const src = 'assets/' + (service?.cover || 'mark.svg');
@@ -176,15 +149,15 @@
     image.classList.toggle('logo', !service);
     find('.summary-item strong').textContent = title;
     find('#prompt').textContent = service?.note || '';
-    const films = [...selectedWorks().map(work => work.title), value('reference')].filter(Boolean);
-    const entries = [
-      ['제작 편수', value('count')], ['한 편당 길이', value('duration')],
-      ['희망 일정', value('deadline')], ['전체 예산', value('budget')],
-      ['요청사항', value('goal')], ['참고 영상', films.join(', ')]
-    ];
+    const draft = brief.compose(title, {
+      count: value('count'), duration: value('duration'),
+      deadline: value('deadline'), budget: value('budget'),
+      goal: fields.goal.value.trim(),
+      references: [...selectedWorks().map(work => work.title), fields.reference.value.trim()],
+    });
     const summary = find('#summary');
     summary.replaceChildren();
-    for (const [label, text] of entries) {
+    for (const [label, text] of draft.entries) {
       const term = document.createElement('dt');
       const detail = document.createElement('dd');
       term.textContent = label;
@@ -192,10 +165,8 @@
       if (!text) detail.className = 'unset';
       summary.append(term, detail);
     }
-    message = ['안녕하세요. 영상 제작 견적을 문의드립니다.', '', '제작 상품  ' + title,
-      ...entries.map(([label, text]) => label + '  ' + (text || '미정'))].join('\r\n');
-    mail.href = 'mailto:?subject=' + encodeURIComponent('[영상 제작 문의] ' + title)
-      + '&body=' + encodeURIComponent(message);
+    message = draft.message;
+    mail.href = draft.mailto;
     fallback.hidden = true;
     status.textContent = '';
   }

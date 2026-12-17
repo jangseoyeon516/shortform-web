@@ -12,13 +12,9 @@
       rate.querySelector('h2').textContent = service.name;
       rate.querySelector('p').textContent = service.intro;
       rate.querySelector('strong').textContent = service.basis;
-      for (const task of service.scope) {
-        const item = document.createElement('li');
-        item.textContent = task;
-        rate.querySelector('ul').append(item);
-      }
+      library.list(rate.querySelector('ul'), service.scope);
       const link = rate.querySelector('a');
-      link.href = 'contact.html?product=' + service.id;
+      link.href = contactUrl(service);
       link.setAttribute('aria-label', service.name + ' 견적 상담하기');
       return rate;
     });

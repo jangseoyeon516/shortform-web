@@ -28,3 +28,27 @@ const works = [
 ].map(([id,title,industry,format,seconds,keywords='']) => ({
   id,title,industry,format,keywords,time:'0:'+seconds,src:'branding/'+id+'.mp4',poster:'branding/'+id+'.jpg'
 }));
+
+function getWork(id) {
+  return works.find(work => work.id === id);
+}
+
+const savedWorks = {
+  key: 'baro.portfolio.saved',
+
+  read() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(this.key));
+      if (Array.isArray(ids)) return works.filter(work => ids.includes(work.id));
+    } catch { /* 저장소 접근이 제한되거나 데이터가 손상된 경우 */ }
+    return [];
+  },
+
+  write(ids) {
+    try {
+      localStorage.setItem(this.key, JSON.stringify([...ids]));
+    } catch { /* 저장소가 없어도 현재 화면에서 선택 상태 유지 */ }
+  },
+};
+
+if (typeof module !== 'undefined') module.exports = { works, getWork, savedWorks };

@@ -7,11 +7,11 @@
   <title>제작 상품 | BARO STUDIO</title>
   <meta name="description" content="제품 광고, 모션그래픽, 강의 하이라이트부터 화면 녹화와 실습, 스튜디오 강의까지 제작 상품별 용도와 준비 자료를 비교해 보세요.">
   <link rel="stylesheet" href="styles.css?v=catalog">
-  <link rel="stylesheet" href="library.css?v=catalog">
+  <link rel="stylesheet" href="library.css?v=detail">
   <link rel="stylesheet" href="products.css">
   <script defer src="services.js?v=catalog"></script>
-  <script defer src="products.js"></script>
-  <script defer src="library.js?v=catalog"></script>
+  <script defer src="products.js?v=detail"></script>
+  <script defer src="library.js?v=detail"></script>
 </head>
 <body id="top">
   <header class="site-header">
@@ -48,12 +48,12 @@
     <div class="product-grid" aria-label="제작 상품 목록" role="region"></div>
     <template id="listing">
       <article class="product">
-        <button type="button" class="product-open" aria-haspopup="dialog">
+        <a class="product-open">
           <img alt="" width="832" height="466">
           <span class="format-label"></span>
           <strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
           <span class="one-line"></span>
-        </button>
+        </a>
         <button type="button" class="pick" aria-pressed="false">
           <svg aria-hidden="true" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="4"/><path d="m4.5 8 2.5 2.5 4.5-5"/></svg>비교
         </button>
@@ -76,24 +76,6 @@
       <button type="button" class="close-panel" aria-label="비교 닫기" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </div>
     <div class="comparison-body"></div>
-  </dialog>
-  <dialog class="library" id="description" aria-labelledby="item-name">
-    <button type="button" class="close-panel" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
-    <img class="item-cover" alt="">
-    <div class="panel-body">
-      <span class="format-label"></span>
-      <h2 id="item-name"></h2>
-      <div class="item-info">
-        <p></p>
-        <dl>
-          <dt>추천 용도</dt><dd data-info="uses"></dd>
-          <dt>준비 자료</dt><dd data-info="materials"></dd>
-          <dt>견적 기준</dt><dd data-info="basis"></dd>
-        </dl>
-      </div>
-      <a class="rate-link" href="pricing.html">요금 안내 보기 ↗</a>
-      <a class="action" href="contact.html">이 상품으로 상담하기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-    </div>
   </dialog>
   <footer class="library">
     <div class="wrap">

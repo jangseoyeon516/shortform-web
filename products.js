@@ -12,6 +12,7 @@
     const card = template.content.firstElementChild.cloneNode(true);
     card.dataset.type = service.type;
     card.dataset.service = service.id;
+    card.querySelector('.product-open').href = 'product.html?id=' + service.id;
     card.querySelector('.product-open').setAttribute('aria-label', service.name + ' 자세히 보기');
     card.querySelector('img').src = 'assets/' + service.cover;
     card.querySelector('.format-label').textContent = service.type === 'short' ? '숏폼' : '강의 영상';

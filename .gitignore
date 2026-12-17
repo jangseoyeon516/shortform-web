@@ -1,5 +1,5 @@
 # Local page versions and production source files
-/v[1-5]/
+/v[1-7]/
 /focus/
 /moving/
 /people/
@@ -9,8 +9,14 @@
 /journey/shot-*.jpg
 /journey/strip.jpg
 /journey/scrub.*
-# Archived carousel media stay local. The finished film uses clip 11.
+# Product gallery posters and the finished perfume film.
 /branding/*
+!/branding/02.jpg
+!/branding/08.jpg
+!/branding/09.jpg
+!/branding/10.jpg
+!/branding/15.jpg
+!/branding/20.jpg
 !/branding/11.mp4
 !/branding/11.webm
 

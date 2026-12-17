@@ -123,14 +123,23 @@
       <video controls playsinline preload="none"></video>
       <p role="alert" hidden>영상을 불러오지 못했습니다. <button type="button">다시 시도</button></p>
     </div>
-    <div class="viewer-info">
-      <div><h2 id="film-name"></h2><p></p></div>
-      <button class="save"><svg aria-hidden="true"><use href="#bookmark"/></svg></button>
-    </div>
-    <div class="viewer-actions">
-      <button class="prev" aria-label="이전 영상"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
-      <a class="request" href="contact.html">이 영상으로 상담하기</a>
-      <button class="next" aria-label="다음 영상"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+    <div class="viewer-panel">
+      <div class="viewer-info">
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="film-name"></h2>
+          <p><span class="industry"></span><span class="format"></span></p>
+        </div>
+        <div class="viewer-nav" role="group" aria-label="영상 탐색">
+          <button type="button" class="prev" aria-label="이전 영상"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          <button type="button" class="next" aria-label="다음 영상"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        </div>
+      </div>
+      <div class="viewer-actions">
+        <button type="button" class="save"><svg aria-hidden="true"><use href="#bookmark"/></svg><span>저장</span></button>
+        <a class="request" href="contact.html">이 영상으로 상담하기
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </div>
     </div>
   </dialog>
 </body>

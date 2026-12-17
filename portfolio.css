@@ -61,7 +61,7 @@
   font-variant-numeric:tabular-nums; letter-spacing:0; text-shadow:0 1px 5px #1117;
 }
 .duration svg { fill:currentColor; stroke:none; width:14px; height:14px; }
-.project .save,.cinema .save {
+.project .save {
   width:36px; height:36px; display:grid; place-items:center; border-radius:50%;
   background:#0909116b; backdrop-filter:blur(8px); color:white;
 }
@@ -88,26 +88,65 @@
 
 /* 선택한 영상은 잘리지 않게 전체 비율로 재생한다. */
 #viewer.cinema {
-  width:min(425px,92vw,calc((96dvh - 185px)*.5625)); color:#fff;
-  border-radius:16px; background:#191a1e; max-height:96dvh; overflow-y:auto;
+  --video-height:calc(96dvh - 202px);
+  width:min(425px,92vw,max(324px,var(--video-height) * .5625)); color:#fff;
+  border-radius:20px; background:#191a1e; max-height:96dvh; overflow-y:auto;
+  box-shadow:0 22px 80px #0007;
 }
 .cinema::backdrop { background:#040508e8; backdrop-filter:blur(12px); }
 .cinema .viewer-bar { height:44px; padding:0 8px 0 18px; font-size:14px; color:#c9c9d2; font-variant-numeric:tabular-nums; }
 .cinema .close-panel { position:static; background:none; color:white; }
 .screen { position:relative; background:#000; }
-#viewer.cinema video { object-fit:contain; }
+#viewer.cinema video { object-fit:contain; max-height:var(--video-height); }
 .screen p { position:absolute; inset:25% 0 auto; background:#141417; padding:20px; text-align:center; }
 .cinema .screen button { display:block; margin:15px auto 0; color:var(--accent); }
-.viewer-info { gap:14px; padding:14px 16px; }
-.viewer-info h2 { font-size:20px; }
-.viewer-info p { margin-top:2px; color:#bcbcc7; font-size:14px; }
-.cinema .save { flex:none; }
-.viewer-actions { gap:10px; padding:0 14px 14px; }
-.viewer-actions button { display:grid; place-items:center; height:43px; width:43px; border-radius:50%; background:#303036; }
-.viewer-actions button:disabled { opacity:.3; cursor:default; }
+.viewer-panel {
+  container-type:inline-size;
+  padding:18px 20px 20px;
+  background:linear-gradient(155deg,#222329,#18191e 80%);
+  border-top:1px solid #ffffff12;
+}
+.viewer-info { gap:12px; }
+.viewer-info h2 { font-size:21px; font-weight:730; letter-spacing:-.045em; }
+.viewer-info p { display:flex; align-items:center; margin-top:5px; font-size:14px; font-weight:510; color:#bbbdc8; }
+.viewer-info .industry { color:#c6b4ff; }
+.viewer-info .format::before {
+  content:""; display:inline-block; vertical-align:middle; width:3px; height:3px;
+  background:#81828e; border-radius:50%; margin:0 8px;
+}
+.viewer-nav {
+  display:flex; align-items:center; flex:none; border:1px solid #ffffff20;
+  border-radius:24px; background:#ffffff04;
+}
+.viewer-nav::before { content:""; order:1; width:1px; height:16px; background:#ffffff26; }
+.viewer-nav .next { order:2; }
+.viewer-nav button { display:grid; place-items:center; width:44px; height:42px; border-radius:50%; }
+.viewer-nav svg { width:18px; height:18px; }
+.viewer-nav button:disabled { opacity:.3; cursor:default; }
+.viewer-nav:has(.next:disabled) { display:none; }
 .prev svg { transform:rotate(180deg); }
-.viewer-actions .request { flex:1; border-radius:10px; background:#6952cb; font-weight:650; font-size:15px; }
-.viewer-actions button:hover:not(:disabled),.cinema .close-panel:hover { filter:brightness(1.25); }
+.viewer-actions { gap:10px; margin-top:17px; }
+.viewer-actions :is(.save,.request) {
+  display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px;
+  font-size:15px; border-radius:12px; white-space:nowrap; text-decoration:none;
+}
+.viewer-actions .save { width:98px; border:1px solid #ffffff26; background:#ffffff08; font-weight:600; }
+.viewer-actions .save[aria-pressed=true] { color:#d2c1ff; border-color:#b99aff70; background:#ab84ff1c; }
+.viewer-actions .request { flex:1; color:#1b1132; background:#c1abff; font-weight:740; }
+.viewer-actions svg { width:18px; height:18px; }
+.viewer-actions .request svg { stroke-width:2; }
+@media (hover:hover) {
+  .viewer-nav button:hover,.cinema .close-panel:hover,.viewer-actions .save:hover { background:#ffffff16; }
+  .viewer-actions .request:hover { background:#d3c3ff; }
+}
+@container (max-width:330px) {
+  .viewer-info { gap:6px; }
+  .viewer-info h2 { font-size:17px; }
+  .viewer-info p { font-size:13px; }
+  .viewer-actions { gap:8px; }
+  .viewer-actions :is(.request,.save) { font-size:14px; gap:5px; }
+  .viewer-actions .save { width:84px; }
+}
 @media (max-width:1100px) {
   #shorts { grid-template-columns:repeat(4,minmax(0,1fr)); }
   #categories button { padding:0 15px; }
@@ -139,21 +178,17 @@
   .next-step { flex-direction:column; align-items:flex-start; gap:8px; padding-top:28px; }
   .next-step p,.next-step a { font-size:15px; }
 }
-@media (max-height:690px) {
-  #viewer.cinema { width:min(94vw,calc(54dvh + 258px)); }
-  #viewer.cinema[open] { display:grid; grid-template-columns:min(50%,54dvh) 1fr; grid-template-rows:44px 1fr auto; }
-  .screen { grid-column:1; grid-row:1/4; align-self:center; }
-  .viewer-info { align-self:center; flex-wrap:wrap; }
-  .viewer-actions { gap:5px; flex-wrap:wrap; justify-content:center; }
-  .viewer-actions .request { flex-basis:100%; order:-1; }
+@media (max-width:400px), (max-height:810px) {
+  #viewer.cinema { --video-height:calc(96dvh - 184px); }
+  .viewer-panel { padding:14px; }
+  .viewer-actions { margin-top:12px; }
 }
-@media (orientation:portrait) and (max-height:690px) {
-  #viewer.cinema { width:min(94vw,360px); }
-  #viewer.cinema[open] { display:block; }
-  #viewer.cinema video { height:calc(94dvh - 192px); }
-  .viewer-actions { flex-wrap:nowrap; }
-  .viewer-actions .request { flex-basis:auto; order:0; font-size:14px; }
-  .viewer-info h2 { font-size:17px; }
+@media (orientation:landscape) and (max-height:690px) {
+  #viewer.cinema { --video-height:96dvh; width:min(94vw,calc(54dvh + 310px)); }
+  #viewer.cinema[open] { display:grid; grid-template-columns:min(45%,54dvh) 1fr; grid-template-rows:44px 1fr; }
+  .cinema .screen { grid-column:1; grid-row:1/3; align-self:center; }
+  .viewer-panel { display:grid; align-content:center; gap:20px; background:none; border:0; }
+  .viewer-info { flex-direction:column; align-items:flex-start; gap:16px; }
+  .viewer-actions { margin:0; flex-direction:column-reverse; align-items:stretch; }
+  .viewer-actions .save { width:100%; }
 }
-
-.cinema a.request { min-height:43px; text-decoration:none; color:#fff; display:flex; align-items:center; justify-content:center; }

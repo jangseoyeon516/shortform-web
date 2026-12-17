@@ -8,6 +8,7 @@
   const video = dialog.querySelector('video');
   const problem = dialog.querySelector('[role=alert]');
   const saveCurrent = dialog.querySelector('.save');
+  const saveLabel = saveCurrent.querySelector('span');
   const saved = new Set(savedWorks.read().map(work => work.id));
 
   let category = '전체';
@@ -59,9 +60,11 @@
   });
 
   function mark(button,work) {
-    button.setAttribute('aria-pressed',saved.has(work.id));
+    const active = saved.has(work.id);
+    button.setAttribute('aria-pressed',active);
     button.setAttribute('aria-label',work.title+' 저장');
-    button.title = saved.has(work.id) ? '저장 취소' : '영상 저장';
+    button.title = active ? '저장 취소' : '영상 저장';
+    if (button === saveCurrent) saveLabel.textContent = active ? '저장됨' : '저장';
   }
   function toggle(work) {
     if (saved.has(work.id)) saved.delete(work.id);
@@ -138,7 +141,8 @@
     find('.request').href='contact.html?work='+work.id;
     problem.hidden=true;
     find('#film-name').textContent=work.title;
-    find('.viewer-info p').textContent=work.industry+' · '+work.format;
+    dialog.querySelector('.industry').textContent = work.industry;
+    dialog.querySelector('.format').textContent = work.format;
     find('.position').textContent=(queue.indexOf(work)+1)+' / '+queue.length;
     find('.prev').disabled=find('.next').disabled=queue.length<2;
     mark(saveCurrent,work);

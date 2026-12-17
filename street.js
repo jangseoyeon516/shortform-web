@@ -6,47 +6,113 @@ function createStreetCanvas(canvas,poster,onProjection) {
   const smooth=t=>t*t*(3-2*t);
   // 60개 보행 프레임과 배경은 서로 다른 시간으로 진행한다.
   const stride=60, last=stride-1, steps=48;
-  const street=new Image();
-  street.src='cinema/passing/street.webp?v=29';
-  street.addEventListener('load',schedule);
+  function still(file) {
+    const img=new Image();
+    img.addEventListener('load',schedule);
+    img.src='cinema/passing/'+file;
+    return img;
+  }
+  const street=still('street.webp?v=29');
+  const sleeve=still('sleeve.webp');
+  const pavement=still('sunlight.webp');
+  const commuters=still('commuters.webp');
+  // 콘티 첫 컷의 가방과 팔꿈치를 연결할 각 보행 프레임의 등과 손목 외곽 (y=921).
+  const edges=[
+    269,1056, 274,1057, 280,1058, 286,1059, 292,1060, 299,1062, 306,1064, 312,1065, 318,1066, 321,1067,
+    324,1068, 324,1069, 324,1070, 322,1071, 321,1072, 319,1072, 317,1072, 315,1072, 313,1071, 312,1071,
+    311,1071, 309,1070, 307,1070, 302,1069, 296,1069, 287,1069, 280,1068, 272,1068, 263,1068, 257,1068,
+    251,1068, 247,1067, 243,1067, 236,1067, 230,1067, 221,1066, 214,1066, 208,1066, 203,1067, 198,1067,
+    194,1067, 191,1068, 189,1068, 188,1068, 189,1068, 189,1067, 191,1067, 193,1066, 195,1065, 199,1063,
+    203,1062, 211,1061, 219,1059, 227,1058, 235,1057, 241,1057, 246,1057, 252,1057, 257,1056, 263,1056
+  ];
   // 보행 주기의 머리 높이(941px 기준). 회전 첫 컷을 지금 보이는 높이에서 시작한다.
   const headY=[24,24,20,17,11,7,4,2,1,0,0,-2,-4,-6,-10,-12,-14,-17,-19,-19,-18,-15,-11,-6,1,8,12,17,21,24];
   const sources=new Map(),bitmaps=new Map(),loading=new Set(),failed=new Set();
   let queue=[],wanted=new Set(),raf=0,view,lastTime=0,phase=0,seconds=0;
   let shown=-1;
+  // 첫 프레임이 준비되기 전에 클로즈업 사진이 먼저 나타나는 것을 방지한다.
+  function fallback(){
+    if(!poster.hasAttribute('src'))poster.src=poster.dataset.src;
+    schedule();
+  }
+  for(const img of [street,sleeve]){
+    img.addEventListener('error',fallback);
+    if(img.complete && !img.naturalWidth)fallback();
+  }
   const wrap=n=>(n+stride)%stride;
   function handAt(frame){
     const delay=3.4*Math.sin(.94*seconds)+2.7*Math.sin(1.67*seconds);
     return wrap(frame+Math.round(delay));
   }
+  // 유리벽과 보도는 서로 다른 깊이에 있다. 화면 밖의 타일은 진행 방향으로 이어 그린다.
+  function track(layer,offset,scale,x,y,width,height) {
+    if(!layer.naturalWidth || scale<=0)return;
+    let src=offset%layer.naturalWidth;
+    while(width>.01){
+      const span=Math.min(width/scale,layer.naturalWidth-src);
+      ctx.drawImage(layer,src,0,span,layer.naturalHeight,x,y,span*scale,height);
+      x+=span*scale;
+      width-=span*scale;
+      src=0;
+    }
+  }
+  function passerby(row,time,x,y,size){
+    if(!commuters.naturalWidth)return;
+    const at=Math.floor(time*(row?27:29))%16;
+    const strideX=row?53+.42*at:76+.18*at;
+    const foot=y+size*(row?.84:.89);
+    ctx.save();
+    ctx.translate(x,foot);
+    ctx.scale(size*.21,size*.046);
+    const shadow=ctx.createRadialGradient(0,0,0,0,0,1);
+    shadow.addColorStop(0,'rgba(23,28,31,.27)');
+    shadow.addColorStop(1,'rgba(23,28,31,0)');
+    ctx.fillStyle=shadow;
+    ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+    ctx.drawImage(commuters,116*at,212*row,116,212,
+      x-size*strideX/212,y,size*116/212,size);
+  }
   function drawWalk(image,left,top,sw,sh){
-    if(!image || !street.naturalWidth){
+    const {w,h,head,foot,edge,compact,p}=view;
+    if(!image || !street.naturalWidth || !sleeve.naturalWidth){
       if(poster.naturalWidth)ctx.drawImage(poster,left,top,sw,sh);
       return;
     }
+    const width=w-edge*2, height=h*(1-(head+foot)/100), upper=h*head/100;
+    // 콘티 1~5컷을 한 번에 통과한다. 보폭이 반복되어도 출발점으로 돌아가지 않는다.
+    const elapsed=seconds;
+    const approach=clamp(elapsed/6.4);
+    const focus=mix(approach,smooth(approach),.74);
+    const join=smooth(clamp(p/.008));
+    const depth=mix(focus,1,join);
+    const framing=compact?Math.max(970,866*height/width):Math.max(720,1672*height/width);
+    const scale=mix(height/mix(1490,framing,focus),sw/1672,join);
+    const eyeX=edge+width*mix(compact?.275:.305,compact?.349:.5,focus);
+    const eyeY=upper+height*mix(.36,.345,focus);
+    const follow=mix(eyeX-782*scale,left,join);
+    const lift=mix(eyeY-340*scale,top,join);
+    const drift=(18*Math.sin(elapsed*.79)+9*Math.sin(elapsed*1.38))*(1-join);
+    const rise=4.5*Math.sin(elapsed*1.3)+3.4*Math.sin(phase*Math.PI/7.5);
+
     ctx.save();
-    ctx.translate(left,top);
-    ctx.scale(sw/1672,sh/941);
-    ctx.save();
-    ctx.scale(1672/1536,941/864);
-    // 카메라와 같은 방향으로 걷는 인물 뒤로 유리창과 나무가 계속 지나간다.
-    const distance=seconds*329+17*Math.sin(seconds*.85)+420;
-    const offset=distance%street.naturalWidth;
-    const span=Math.min(1536,street.naturalWidth-offset);
-    ctx.drawImage(street,offset,0,span,864,0,0,span,864);
-    if(span<1536)ctx.drawImage(street,0,0,1537-span,864,span-1,0,1537-span,864);
+    const glassScale=Math.max(height/864,width/2120)*(1+.15*depth);
+    const distance=elapsed*314+17*Math.sin(elapsed*.85)+420;
+    track(street,distance,glassScale,edge-2,upper-2-height*.06*depth,width+4,height*(1+.14*depth)+5);
+    const groundScale=height/402*(1+depth*.25);
+    const horizon=upper+height*(.63+.36*depth);
+    if(horizon<upper+height)track(pavement,elapsed*165+38,groundScale,edge-2,horizon,width+4,groundScale*154);
 
-    ctx.restore();
-
-    // 실제 걸음의 상하 움직임에 카메라의 작은 추적 오차만 더한다.
-    const settle=1-smooth(clamp(view.p/.008));
-    const x=(18*Math.sin(seconds*.79)+9*Math.sin(seconds*1.38))*settle;
-    const y=4.5*Math.sin(seconds*1.3)+3.4*Math.sin(phase*Math.PI/7.5);
-    ctx.translate(668+x,422+y);
-    const zoom=1+.006*Math.sin(seconds*.68)*settle;
-    ctx.scale(zoom,zoom);
-    ctx.translate(-668,-422);
-
+    // 배경의 행인과 카메라는 서로 다른 속도로 이동한다.
+    const crowdScale=height*(1+depth*.79);
+    const line=upper+height*(.398+.045*depth);
+    const travel=elapsed*height*.105;
+    const loop=width+height*1.3;
+    const position=origin=>edge+((origin*width+height*.44-travel)%loop+loop)%loop-height*.44;
+    passerby(0,elapsed,position(.125),line,crowdScale*.47);
+    passerby(1,elapsed+.23,position(.79),line+height*.03,crowdScale*.41);
+    ctx.translate(follow+drift*scale,lift+rise*scale);
+    ctx.scale(scale,scale);
     // 원본 1672×941 좌표를 유지하고, 텍스처 각 부분을 캔버스에 한 번만 그린다.
     ctx.drawImage(image,0,0,896,992,64,0,896,992);
     const cycle=Math.floor(phase/stride);
@@ -55,9 +121,29 @@ function createStreetCanvas(canvas,poster,onProjection) {
     if((early||late) && blink)ctx.drawImage(image,896,500,200,190,674,228,200,190);
 
     const hand=bitmaps.get(handAt(shown)) || image;
+    ctx.save();
+    // 콘티에서 이어지는 팔꿈치 곡선을 따라 손목이 끝나는 부분을 자른다.
+    const handId=hand===image?shown:handAt(shown);
+    const outer=edges[2*handId+1];
+    ctx.beginPath();
+    ctx.moveTo(730,500);
+    ctx.lineTo(1296,500);
+    ctx.lineTo(1296,875);
+    ctx.lineTo(outer+38,875);
+    ctx.lineTo(outer-9,941);
+    ctx.lineTo(730,941);
+    ctx.closePath();
+    ctx.clip();
     ctx.translate(846,900);
     ctx.rotate(-.025*Math.sin(seconds*1.07)-.016*Math.sin(seconds*1.69));
     ctx.drawImage(hand,896,0,544,480,752-846,512-900,544,480);
+    ctx.restore();
+    // 보폭과 손의 시차를 따라 소매 아래와 가방이 함께 이동한다.
+    const back=edges[2*shown], wrist=outer;
+    const coatScale=(wrist-back)/165;
+    ctx.translate(back,921);
+    ctx.transform(coatScale,0,.18*Math.sin(phase*Math.PI/30),4.55,0,0);
+    ctx.drawImage(sleeve,-51,-23);
     ctx.restore();
   }
   function schedule(){
@@ -89,7 +175,7 @@ function createStreetCanvas(canvas,poster,onProjection) {
           bitmaps.set(id,img);
           schedule();
         } else img.close?.();
-      }).catch(error=>{failed.add(id);console.warn(error);})
+      }).catch(error=>{failed.add(id);if(id===0)fallback();console.warn(error);})
         .finally(()=>{loading.delete(id);pump();});
     }
   }
@@ -128,7 +214,7 @@ function createStreetCanvas(canvas,poster,onProjection) {
     const t=mix(orbit,smooth(orbit),.38);
     const step=Math.round(steps*t);
     const walking=step===0 && playing;
-    if(walking && lastTime && now>lastTime){
+    if(walking && street.naturalWidth && sleeve.naturalWidth && lastTime && now>lastTime){
       const dt=Math.min(.064,(now-lastTime)/1000);
       const frame=Math.floor(phase)%stride;
       if(shown===frame || failed.has(frame)){
@@ -149,7 +235,7 @@ function createStreetCanvas(canvas,poster,onProjection) {
     if(step && step<=7)order.push(index);
 
     const image=request(order);
-    if(walking)schedule();
+    if(walking && street.naturalWidth && sleeve.naturalWidth && (shown>=0 || failed.has(index)))schedule();
     // 귀 뒤를 지나는 동안에만 카메라가 가까워지고, 회전이 끝나면 어깨 너머 구도에 안착한다.
     const arc=Math.sin(t*Math.PI)**2;
     const join=shown>last ? 1-smooth(clamp(t/.18)) : 0;
@@ -163,7 +249,7 @@ function createStreetCanvas(canvas,poster,onProjection) {
     const y=mix(h*(.5+(head-foot)/200)-.515*sh,endY,smooth(t))+sh*(arc*.055+join*headY[Math.floor(index/2)]/941);
     const left=Math.min(edge,Math.max(w-edge-sw,x));
     const top=Math.min(h*head/100,Math.max(h*(1-foot/100)-sh,y));
-    if(poster.naturalWidth || (image!==poster && (shown>last || street.naturalWidth))){
+    if(poster.naturalWidth || (image!==poster && (shown>last || (street.naturalWidth && sleeve.naturalWidth)))){
       if(shown<=last)drawWalk(shown<0?null:image,left,top,sw,sh);
       else ctx.drawImage(image,left,top,sw,sh);
       canvas.style.opacity='1';

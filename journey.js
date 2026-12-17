@@ -185,11 +185,11 @@
     const peak=Math.min(width*(compact ? .83 : .54),height*(compact ? .76 : .94),500);
     const setX=width*setFrame.x/100;
     const setY=height*setFrame.y/100;
-    const setSize=setFrame.scale*unit*.92;
+    const setSize=setFrame.size;
     if(opening) {
       const rise=fade(p,.021,.133);
       const settle=fade(p,.133,.235);
-      const pan=fade(p,.315,.40);
+      const pan=fade(p,.315,.38);
       const arc=Math.sin(Math.PI*rise);
       const blend=(start,center,plan,shoot)=>
         start+(center-start)*rise+(plan-center)*settle+(shoot-plan)*pan;
@@ -204,7 +204,7 @@
     const mx=width*monitor.x/100;
     const my=height*monitor.y/100;
     if(toEditor) {
-      const travel=fade(p,.51,.606);
+      const travel=fade(p,.532,.606);
       const arc=Math.sin(Math.PI*travel);
       const mix=(a,b)=>a+(b-a)*travel;
       showBottle(mix(setX,mx-monitorWidth*.04),mix(setY,my-monitorWidth*.032)-height*.07*arc,
@@ -230,7 +230,7 @@
     // 세트 안에 찍힌 제품에서 같은 비율로 촬영본을 꺼내 편집 모니터에 맞춘다.
     const zoom=1+.07*fade(p,.411,.511);
     studioPhoto.style.transform='scale('+zoom+')';
-    studio.style.opacity=windowAt(p,.377,.4,.507,.538);
+    studio.style.opacity=windowAt(p,.38,.4,.507,.532);
     const destination=p<.84 ? monitor : outputFrame;
     const {x,y}=destination;
     let scale=destination.scale;
@@ -363,6 +363,7 @@
     const slot=element.getBoundingClientRect();
     const frame=stage.getBoundingClientRect();
     return {
+      size:slot.width,
       scale:slot.width/(unit*1.125),
       x:(slot.left-frame.left+slot.width/2)/width*100-50,
       y:(slot.top-frame.top+slot.height/2)/height*100-48

@@ -160,14 +160,16 @@
 }
 /* 제품의 중심을 기준으로 세트 사진과 촬영 영상을 정렬한다. */
 .shoot-set {
+  /* 촬영 사진에서 병 중심은 (762, 674), 높이는 190px이다. */
+  --bottle-x:60.77%; --bottle-y:53.75%;
   position:absolute; left:27%; top:46%; translate:-50% -50%;
   width:min(48vw,78cqh,1000px); aspect-ratio:1;
   overflow:hidden; border-radius:2.3%; opacity:0;
 }
-.shoot-set img { width:100%; height:100%; display:block; transform-origin:55.55% 59.4%; }
+.shoot-set img { width:100%; height:100%; display:block; transform-origin:var(--bottle-x) var(--bottle-y); }
 .set-target {
-  position:absolute; left:55.55%; top:59.4%; translate:-50% -50%; width:16%;
-  aspect-ratio:9/16;
+  position:absolute; left:var(--bottle-x); top:var(--bottle-y); translate:-50% -50%; width:15.15%;
+  aspect-ratio:1;
 }
 .bottle-flight {
   position:absolute; left:50%; top:48%; z-index:2; opacity:0;

@@ -173,8 +173,10 @@
 }
 .bottle-flight {
   position:absolute; left:50%; top:48%; z-index:2; opacity:0;
-  margin:-758px 0 0 -632px; width:1065px; height:1477px; max-width:none;
-  transform-origin:632px 758px; pointer-events:none;
+  transform-origin:0 0; pointer-events:none;
+}
+.bottle-flight img {
+  max-width:none; transform-origin:0 0;
 }
 @media (orientation:portrait) {
   .shoot-set { left:50%; top:28%; width:min(92vw,48cqh); }

@@ -166,10 +166,41 @@
   });
   document.addEventListener('visibilitychange',syncFilm);
 
-  // 제품 중심을 기준으로 원본 PNG를 이동한다. 병의 직립 높이는 1045px이다.
+  // 원본에서 측정한 병 중심(x, y), 높이, 수직으로 세우는 보정 각도.
+  const views = {
+    front: [631,759,1049,-29],
+    side:  [532,741,1355,0],
+    right: [532,743,1303,0],
+    left:  [532,746,1303,0],
+    high:  [532,745,1157,0]
+  };
+  const stills = {};
+  for (const img of bottle.querySelectorAll('img')) {
+    const name = img.dataset.view;
+    const [x,y,height,angle] = views[name];
+    img.style.transform = 'rotate('+angle+'deg) translate('+(-x)+'px,'+(-y)+'px)';
+    stills[name] = { img, height };
+    img.addEventListener('load',schedule);
+  }
+  let visible = stills.front;
+
+  // 진행 방향과 상관없이 같은 스크롤 위치에서 같은 제품 컷을 보여 준다.
+  function viewAt(p) {
+    if (p<.034) return 'front';
+    if (p<.074) return 'side';
+    if (p<.148) return 'right';
+    if (p<.187) return 'front';
+    if (p<.328) return 'left';
+    if (p<.365) return 'high';
+    if (p>=.549 && p<.586) return 'right';
+    if (p>=.799 && p<.839) return 'left';
+    if (p>=.839 && p<.885) return 'high';
+    return 'front';
+  }
+
   function showBottle(x,y,size,tilt) {
     const position='translate3d('+x+'px,'+y+'px,0)';
-    bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/1045+')';
+    bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/visible.height+')';
     light.style.transform=position;
   }
 
@@ -182,6 +213,12 @@
     anchor.style.opacity=1-fade(p,.021,.044)+windowAt(p,.604,.613,.78,.792)+fade(p,.9,.912);
     if(!opening && !toEditor && !toOutput) return;
 
+    const next = stills[viewAt(p)];
+    if (next !== visible && next.img.naturalWidth) {
+      visible.img.hidden = true;
+      next.img.hidden = false;
+      visible = next;
+    }
     const peak=Math.min(width*(compact ? .83 : .54),height*(compact ? .76 : .94),500);
     const setX=width*setFrame.x/100;
     const setY=height*setFrame.y/100;
@@ -196,7 +233,7 @@
       const x=blend(feedX-tileWidth*.04,0,compact?0:width*.21,setX);
       const y=blend(feedY-tileWidth*.035,compact?-height*.058:0,compact?-height*.155:0,setY);
       showBottle(x-arc*width*(compact ? .07 : .018),y-arc*height*.055,
-        blend(tileWidth*.8,peak,unit*(compact?1.31:1.43),setSize),blend(angle-17,-41,-25,-29));
+        blend(tileWidth*.8,peak,unit*(compact?1.31:1.43),setSize),blend(angle+12,-10,8,0));
       return;
     }
 
@@ -208,7 +245,7 @@
       const arc=Math.sin(Math.PI*travel);
       const mix=(a,b)=>a+(b-a)*travel;
       showBottle(mix(setX,mx-monitorWidth*.04),mix(setY,my-monitorWidth*.032)-height*.07*arc,
-        mix(setSize*1.07,monitorWidth*.81)+peak*.38*arc,mix(-29,-17)+arc*9);
+        mix(setSize*1.07,monitorWidth*.81)+peak*.38*arc,mix(0,12)-arc*11);
       return;
     }
 
@@ -218,7 +255,7 @@
     const mix=(start,center,end)=>start+(center-start)*from+(end-center)*to;
     showBottle(mix(mx+monitorWidth*.12,0,width*outputFrame.x/100-targetWidth*.04),
       mix(my-monitorWidth*.08,compact?-height*.085:0,height*outputFrame.y/100-targetWidth*.03),
-      mix(monitorWidth*1.65,peak,targetWidth*.81),mix(-29,-36,-20));
+      mix(monitorWidth*1.65,peak,targetWidth*.81),mix(0,7,9));
   }
 
 

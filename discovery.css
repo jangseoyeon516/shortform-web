@@ -99,72 +99,67 @@
 .showcase .slot { aspect-ratio:9/16; width:100%; }
 .showcase svg,.social-ui svg { width:1em; height:1em; flex:none; }
 .shop {
-  width:1em; height:.975em; background:#fff; color:#151517;
-  border-radius:.027em; overflow:hidden; letter-spacing:-.03em;
+  width:1em; height:.94em; overflow:hidden; border-radius:.014em;
+  background:#fcfaf6; color:#28231f; line-height:1.3; font-weight:480;
 }
-.shop-header,.brand-row,.choice,.quantity,.subtotal,.shop-tabs,.feed-header,.feed-nav {
-  display:flex; justify-content:space-between; align-items:center;
+.boutique-nav {
+  position:relative; height:12%; display:flex; align-items:center; gap:.9em;
+  padding:0 5%; font-size:.037em; border-bottom:1px solid #dedad2;
 }
-.shop-header {
-  height:12%; padding:0 4.5%; border-bottom:1px solid #ececf0;
-  font-size:.043em; gap:.64em; letter-spacing:-.04em;
+.boutique-nav svg { stroke-width:1.55; }
+.boutique-nav svg:first-child { margin-right:auto; }
+.boutique-nav span {
+  position:absolute; left:50%; translate:-50% 0; font:1.44em Georgia,serif;
+  letter-spacing:.18em; text-indent:.18em;
 }
-.shop-header b { font-size:.86em; margin-right:auto; }
-.shop .slot { position:absolute; top:17%; left:4.5%; width:39%; background:#f2eee8; }
-.shop-body {
-  position:absolute; left:48%; right:4.5%; top:17%; height:71%; font-size:.028em;
-  font-weight:550; letter-spacing:-.035em;
+.shop-gallery { position:absolute; top:17%; left:5%; width:35.6%; }
+.shop-thumbs { display:flex; gap:4%; margin-top:5%; }
+.shop-thumbs div { flex:1; aspect-ratio:1; background:center/cover; }
+.shop-thumbs div:first-child {
+  display:grid; place-items:center; background-image:linear-gradient(#0003,#0003),url('discovery/open.jpg');
+  outline:1px solid; outline-offset:1px;
 }
-.brand-row { font:700 .98em/1.4 Pretendard,sans-serif; letter-spacing:.1em; }
-.brand-row svg { width:1.28em; height:1.28em; }
-.shop-body strong { display:block; font-size:1.56em; line-height:1.25; letter-spacing:-.065em; margin-top:.28em; }
-.shop-price { font-size:1.78em; line-height:1.2; letter-spacing:-.045em; font-weight:800; margin:.45em 0; }
-.shipping { padding:.8em 0; border-top:1px solid #ededf1; color:#34353a; }
-.shipping span { margin-left:.6em; color:#7b7c80; }
-.choice,.quantity b,.shop-actions span { border:1px solid #d7d7db; border-radius:.34em; }
-.choice { padding:.62em .75em; font-weight:500; }
-.choice b { margin-left:auto; margin-right:.65em; }
-.quantity { margin-top:.85em; }
-.quantity b { padding:.18em .6em; font-size:1.04em; font-weight:540; }
-.subtotal { position:absolute; bottom:20%; width:100%; border-top:1px solid #e7e7eb; padding-top:.8em; }
-.subtotal b { font-size:1.29em; font-weight:775; }
-.shop-actions {
-  position:absolute; bottom:0; display:flex; gap:.4em; width:100%; font-size:1.08em; font-weight:720;
+.shop-thumbs svg { font-size:.03em; color:white; fill:white; }
+.shop-thumbs div:nth-child(2) { background-image:url('discovery/end.jpg'); }
+.shop-thumbs div:nth-child(3) { background-image:url('discovery/hand.jpg'); }
+.shop-thumbs div:last-child { background-image:url('discovery/water.jpg'); }
+.shop-product {
+  position:absolute; top:18%; left:47%; right:5%; height:76.5%;
+  font-size:.026em; letter-spacing:-.012em; display:flex; flex-direction:column;
 }
-.shop-actions span { flex:1; padding:.67em 0; text-align:center; border-color:#19191d; }
-.shop-actions span:last-child { color:white; background:#19191d; }
-.shop-tabs {
-  position:absolute; width:100%; height:9%; bottom:0; font-size:.028em; color:#79797f;
-  border-top:1px solid #e7e7eb; letter-spacing:-.045em;
-}
-.shop-tabs>* { flex:1; display:grid; place-items:center; height:100%; }
-.shop-tabs b { color:#18191c; box-shadow:inset 0 -.18em #18191c; }
+.crumb { font-size:.74em; letter-spacing:.13em; color:#776c5e; font-weight:580; }
+.shop-product strong { margin:.37em 0 .12em; font:normal 2.42em/1.06 Georgia,serif; letter-spacing:-.05em; }
+.product-name { font-size:.96em; color:#605749; }
+.shop-price { margin:1.18em 0 1.1em; padding-bottom:1.05em; font-weight:640; font-size:1.17em; border-bottom:1px solid #dfd9d0; }
+.volume { font-size:.9em; }
+.size-options { display:flex; gap:.45em; margin:.55em 0 1.26em; }
+.size-options>* { flex:1; text-align:center; padding:.53em 0; border:1px solid #d1cbc2; }
+.size-options b { border-color:#433c32; font-weight:600; }
+.shop-actions { display:flex; align-items:center; gap:1.05em; padding-right:.45em; margin-bottom:auto; }
+.shop-actions span { background:#28241f; color:white; text-align:center; flex:1; padding:.92em 0; font-weight:590; }
+.shop-actions svg { font-size:1.42em; stroke-width:1.5; }
+.shop-detail { display:flex; align-items:center; justify-content:space-between; font-size:.91em; border-top:1px solid #dfd9d0; padding:.88em 0; }
+.shop-detail:last-child { border-bottom:1px solid #dfd9d0; }
 
-/* 화장품 매장 실사 — Sabhyata Sahu, Unsplash (https://unsplash.com/photos/e2WAc0PvgX8). */
+/* Bruna Santos / Unsplash — https://unsplash.com/photos/0ktm9oSGpFs */
 .showcase .sign {
-  font-size:min(var(--preview),73cqh); width:1em; height:1em; overflow:hidden; border-radius:.028em;
-  background:#807571 url('discovery/beauty-store.jpg') left 54%/108% auto no-repeat;
+  width:1em; height:.91em; font-size:var(--preview); border-radius:.014em;
+  overflow:hidden; background:#c8aa87 url('discovery/boutique.jpg') 96% center/cover no-repeat;
 }
-.display-stand {
-  position:absolute; left:24%; top:10.5%; width:42%;
-  padding:.011em .011em .064em; border-radius:.008em;
-  background:linear-gradient(110deg,#414043,#212025 40%,#141418 80%,#252328);
-  box-shadow:inset 0 0 0 .002em #29272b,inset .004em .003em .002em #ffffff55,.008em .005em .002em #111115;
+.wall-screen {
+  position:absolute; width:35.8%; left:59.6%; top:13.4%; padding:.0065em;
+  background:#34291e; box-shadow:inset 0 0 0 .002em #ae8a60,-.004em .004em #624931,
+    -.009em .012em .009em #48290955,-.02em .025em .04em #5c351c44;
 }
-.display-stand .slot { background:#191919; }
-.display-stand::before {
-  content:""; position:absolute; z-index:-1; left:-15%; width:144%; height:7%; bottom:-3%;
-  background:radial-gradient(ellipse,#120f0cd4,transparent 69%); transform:skewX(-28deg) rotate(1deg);
+.sign-print {
+  position:absolute; inset:0; opacity:var(--ad-opacity,0);
+  background:linear-gradient(125deg,#fff5e945,transparent 33% 80%,#fff3df26),linear-gradient(#b885531c,#c17c311c 75%,#28140885);
+  display:flex; justify-content:center; align-items:flex-end; padding-bottom:10%;
+  color:white; font:normal .102em Georgia,serif; letter-spacing:.18em; text-indent:.18em;
 }
-.display-stand::after {
-  content:""; position:absolute; left:-3%; width:108%; height:1.6%; top:99%;
-  background:linear-gradient(#474749 20%,#242428 60%,#111114 68%); border-radius:.004em;
-  box-shadow:0 .006em .006em #0008;
-}
-.display-stand span {
-  position:absolute; text-align:center; width:100%; left:0; bottom:1.65%;
-  color:#fff8ec; font:normal .03em Georgia,serif; letter-spacing:.21em;
-}
+
+
+
 
 .showcase .feed {
   font-size:var(--reel); width:1em; padding:.026em; color:white;

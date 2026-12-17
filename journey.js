@@ -15,7 +15,7 @@
   const useCopy = get('.use-copy');
   const useText = {
     shop:'손에 쥔 향수병을 보여주면 구매 전에 실제 크기를 가늠할 수 있어요.',
-    sign:'매장 입구에서는 소리 없이도 향수 이름이 보이도록 전광판 하단에 로고를 넣었어요.',
+    sign:'매장에서는 소리를 끄고 반복 재생해요. 지나가면서도 이름을 읽을 수 있게 영상 위에 로고를 남겼어요.',
     feed:'릴스의 좋아요 버튼과 계정 이름에 가리지 않도록 향수병을 화면 가운데 담았어요.'
   };
   const intro = get('.scene-intro');
@@ -268,6 +268,7 @@
     previewToggle.inert=p>.035 || settled<.8;
     const framing=fade(p,.86,.924);
     showcase.style.opacity=framing;
+    stage.style.setProperty('--ad-opacity',stage.dataset.use==='sign'?framing:0);
     const spread=windowAt(p,.17,.247,.316,.372);
     board.style.transform=position;
     board.style.opacity=spread;

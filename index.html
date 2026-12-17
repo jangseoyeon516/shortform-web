@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0c0e">
-  <title>숏폼 영상 제작 서비스 | BARO STUDIO</title>
+  <title>숏폼 · 강의 영상 제작 | BARO STUDIO</title>
   <link rel="stylesheet" href="styles.css">
   <!-- <link rel="stylesheet" href="reels.css"> -->
   <link rel="stylesheet" href="journey.css">
   <link rel="stylesheet" href="discovery.css?v=product32">
   <!-- <script src="reels.js" defer></script> -->
   <script src="journey.js?v=product32" defer></script>
+  <link rel="stylesheet" href="library.css">
+  <script src="library.js" defer></script>
 </head>
-<body>
+<body id="top">
   <header class="site-header">
     <nav aria-label="주요 메뉴">
       <a class="wordmark" href="index.html" aria-label="바로 스튜디오 홈">
@@ -207,6 +209,7 @@
           <h1>무심코 내리다,<br>멈춰 본 그 영상<span>.</span></h1>
           <p>피드에서 만난 향수 광고 한 편.<br>첫 장면은 어떻게 정했을까요?</p>
           <button type="button" class="follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>제작 과정 따라가기</button>
+          <a class="to-products" href="#products">상품 둘러보기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </div>
         <article class="chapter plan">
           <p class="step">01 &nbsp; / &nbsp; 기획</p>
@@ -233,6 +236,7 @@
           </div>
           <p class="use-copy" aria-live="polite">구매를 고민하는 고객에게 병의 크기와 질감을 보여줍니다.</p>
           <button type="button" class="film-toggle">영상 일시정지</button>
+          <a class="to-products" href="#products">상품 둘러보기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </article>
         <div class="chapter-nav" role="group" aria-label="제작 단계로 이동">
           <button type="button" data-scene="0">발견</button>
@@ -243,6 +247,175 @@
         </div>
       </div>
     </section>
+    <section class="library" id="products" aria-labelledby="products-title">
+      <div class="wrap">
+        <div class="library-head">
+          <h2 id="products-title">영상 제작 상품</h2>
+          <div class="filters" role="group" aria-label="상품 종류">
+            <button type="button" data-filter="all" aria-pressed="true">전체</button>
+            <button type="button" data-filter="short" aria-pressed="false">숏폼</button>
+            <button type="button" data-filter="class" aria-pressed="false">강의 영상</button>
+          </div>
+        </div>
+        <div class="product-grid">
+          <article class="product" data-type="short">
+            <button type="button" class="product-open" aria-haspopup="dialog" aria-label="제품 광고 숏폼 자세히 보기">
+              <img src="assets/product.webp" alt="" width="832" height="466" loading="lazy">
+              <span class="format-label">숏폼</span>
+              <strong>제품 광고 숏폼<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+              <span class="one-line">질감과 사용 장면으로 제품의 강점을 보여줘요.</span>
+            </button>
+            <template>
+              <p>제품의 어떤 특징을 보여줄지 정하고, 클로즈업과 사용 장면을 연결합니다. 마지막 컷에 제품명과 구매 안내를 담을 수 있어요.</p>
+              <dl><dt>추천 용도</dt><dd>신제품 출시, 상세 페이지, 릴스 광고</dd><dt>준비 자료</dt><dd>제품 사진이나 샘플, 강조할 특징 한 가지</dd></dl>
+            </template>
+          </article>
+          <article class="product" data-type="class">
+            <button type="button" class="product-open" aria-haspopup="dialog" aria-label="화면 녹화 강의 자세히 보기">
+              <img src="assets/screen.svg" alt="" width="832" height="466" loading="lazy">
+              <span class="format-label">강의 영상</span>
+              <strong>화면 녹화 강의<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+              <span class="one-line">클릭부터 결과까지 화면을 따라가며 설명해요.</span>
+            </button>
+            <template>
+              <p>작업 순서를 나눠 화면을 녹화하고, 클릭 위치와 입력값을 확대해 보여줍니다. 실습이 긴 부분은 단계별로 나눕니다.</p>
+              <dl><dt>추천 용도</dt><dd>소프트웨어 교육, 사내 업무 매뉴얼</dd><dt>준비 자료</dt><dd>녹화할 프로그램, 실습 순서, 예제 파일</dd></dl>
+            </template>
+          </article>
+          <article class="product" data-type="short">
+            <button type="button" class="product-open" aria-haspopup="dialog" aria-label="모션그래픽 숏폼 자세히 보기">
+              <img src="assets/motion.svg" alt="" width="832" height="466" loading="lazy">
+              <span class="format-label">숏폼</span>
+              <strong>모션그래픽 숏폼<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+              <span class="one-line">숫자와 문구에 움직임을 더해 핵심을 전해요.</span>
+            </button>
+            <template>
+              <p>복잡한 설명을 짧은 문장으로 정리하고, 글자와 그래픽이 등장하는 순서로 메시지를 전달합니다. 실물 촬영 없이 시작할 수 있어요.</p>
+              <dl><dt>추천 용도</dt><dd>서비스 소개, 이벤트 공지, 앱 기능 안내</dd><dt>준비 자료</dt><dd>로고, 브랜드 색상, 꼭 들어가야 하는 문구</dd></dl>
+            </template>
+          </article>
+          <article class="product" data-type="class">
+            <button type="button" class="product-open" aria-haspopup="dialog" aria-label="실습·시연 강의 자세히 보기">
+              <img src="assets/drawing.webp" alt="" width="832" height="466" loading="lazy">
+              <span class="format-label">강의 영상</span>
+              <strong>실습·시연 강의<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+              <span class="one-line">손동작과 도구 사용법을 가까이서 담아요.</span>
+            </button>
+            <template>
+              <p>전체 작업대와 손끝을 번갈아 보여주며 수강생이 놓치기 쉬운 동작을 짚습니다. 준비물과 단계별 결과를 자막으로 정리합니다.</p>
+              <dl><dt>추천 용도</dt><dd>드로잉, 공예, 조리법 등 실습 수업</dd><dt>준비 자료</dt><dd>준비물 목록, 시연 순서, 완성 예시</dd></dl>
+            </template>
+          </article>
+          <article class="product" data-type="short">
+            <button type="button" class="product-open" aria-haspopup="dialog" aria-label="강의 하이라이트 자세히 보기">
+              <img src="assets/highlight.svg" alt="" width="832" height="466" loading="lazy">
+              <span class="format-label">숏폼</span>
+              <strong>강의 하이라이트<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+              <span class="one-line">긴 강의에서 한 가지 배움을 짧게 소개해요.</span>
+            </button>
+            <template>
+              <p>기존 강의에서 질문과 답이 이어지는 구간을 골라 세로 화면으로 편집합니다. 소리 없이 봐도 이해할 수 있게 핵심 자막을 넣습니다.</p>
+              <dl><dt>추천 용도</dt><dd>강의 홍보, 세미나 요약, 미리보기 영상</dd><dt>준비 자료</dt><dd>강의 원본, 소개할 주제, 강조하고 싶은 구간</dd></dl>
+            </template>
+          </article>
+          <article class="product" data-type="class">
+            <button type="button" class="product-open" aria-haspopup="dialog" aria-label="스튜디오 강의 자세히 보기">
+              <img src="assets/cinema.webp" alt="" width="832" height="466" loading="lazy">
+              <span class="format-label">강의 영상</span>
+              <strong>스튜디오 강의<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+              <span class="one-line">강사의 설명과 수업 자료를 한 화면에 담아요.</span>
+            </button>
+            <template>
+              <p>회차별 목차에 맞춰 강사의 설명을 촬영하고, 도표나 예시가 필요한 지점에 강의 슬라이드를 배치합니다.</p>
+              <dl><dt>추천 용도</dt><dd>온라인 클래스, 자격증 과정, 직무 교육</dd><dt>준비 자료</dt><dd>강의 목차, 슬라이드, 회차별 예상 분량</dd></dl>
+            </template>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="library" id="examples" aria-labelledby="examples-title">
+      <div class="wrap">
+        <h2 id="examples-title">숏폼 제작 예시</h2>
+        <div class="watch-grid">
+          <button type="button" data-reel="11" aria-label="향수 숏폼 재생" aria-haspopup="dialog">
+            <img loading="lazy" src="branding/11.jpg" alt="" width="432" height="768">
+            <span class="play-mark" aria-hidden="true"></span>
+            <span class="caption"><small>향수</small><strong>빛과 물결로 표현한 향</strong></span>
+          </button>
+          <button type="button" data-reel="20" aria-label="텀블러 숏폼 재생" aria-haspopup="dialog">
+            <img loading="lazy" src="branding/20.jpg" alt="" width="432" height="768">
+            <span class="play-mark" aria-hidden="true"></span>
+            <span class="caption"><small>텀블러</small><strong>거리 한가운데 뜬 텀블러</strong></span>
+          </button>
+          <button type="button" data-reel="15" aria-label="세럼 숏폼 재생" aria-haspopup="dialog">
+            <img loading="lazy" src="branding/15.jpg" alt="" width="432" height="768">
+            <span class="play-mark" aria-hidden="true"></span>
+            <span class="caption"><small>세럼</small><strong>장미 이슬에서 한 방울로</strong></span>
+          </button>
+          <button type="button" data-reel="02" aria-label="자동차 숏폼 재생" aria-haspopup="dialog">
+            <img loading="lazy" src="branding/02.jpg" alt="" width="432" height="768">
+            <span class="play-mark" aria-hidden="true"></span>
+            <span class="caption"><small>자동차</small><strong>부품이 모여 한 대의 차로</strong></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="library" id="faq" aria-labelledby="faq-title">
+      <div class="wrap questions">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+        <div>
+          <details><summary>숏폼과 강의 영상 중 무엇을 선택해야 하나요?</summary><p>처음 보는 사람에게 제품이나 수업의 매력을 짧게 알리려면 숏폼이 적합합니다. 시청자가 과정을 이해하고 직접 따라 해야 한다면 단계별로 설명하는 강의 영상을 추천합니다.</p></details>
+          <details><summary>이미 촬영한 영상이 있어도 되나요?</summary><p>기존 강의나 행사 영상이 있다면 하이라이트 숏폼의 원본으로 활용할 수 있어요. 원본의 길이와 화면 비율, 소리 상태를 확인하고 꼭 살릴 장면을 표시해 두면 좋습니다.</p></details>
+          <details><summary>제작비와 일정은 어떻게 정해지나요?</summary><p>영상 편수와 길이, 촬영 장소와 횟수, 그래픽과 자막의 범위에 따라 달라집니다. 원하는 공개일과 준비된 자료를 알려주시면 필요한 작업부터 정리할 수 있습니다.</p></details>
+          <details><summary>같은 영상을 여러 채널에서 쓸 수 있나요?</summary><p>세로형 숏폼과 가로형 강의는 화면 구성이 달라요. 처음부터 사용할 채널을 정하면 촬영할 때 여백을 확보하고, 채널에 맞게 자막 크기와 위치를 조정할 수 있습니다.</p></details>
+        </div>
+      </div>
+    </section>
+    <section class="library" id="brief" aria-labelledby="brief-title">
+      <div class="wrap brief-band">
+        <div>
+          <h2 id="brief-title">어떤 영상을 만들고 싶으세요?</h2>
+          <p>상담 전에 원하는 영상과 일정을 정리해 보세요.</p>
+        </div>
+        <button type="button" class="action" data-brief aria-haspopup="dialog">상담 내용 작성하기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </section>
   </main>
+  <footer class="library">
+    <div class="wrap">
+      <a class="wordmark" href="#top"><img src="assets/mark.svg" alt="" width="28" height="28"><span>BARO<span class="studio"> STUDIO</span></span></a>
+      <a href="#top">맨 위로 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </div>
+  </footer>
+
+  <dialog class="library" id="description" aria-labelledby="item-name">
+    <button type="button" class="close-panel" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <img class="item-cover" alt="">
+    <div class="panel-body">
+      <span class="format-label"></span>
+      <h2 id="item-name"></h2>
+      <div class="item-info"></div>
+      <button type="button" class="action" data-brief>이 상품으로 상담 준비하기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
+  </dialog>
+  <dialog class="library" id="viewer" aria-label="숏폼 재생">
+    <button type="button" class="close-panel" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <video controls playsinline preload="none"></video>
+  </dialog>
+  <dialog class="library" id="inquiry" aria-labelledby="inquiry-title">
+    <button type="button" class="close-panel" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <div class="panel-body">
+      <h2 id="inquiry-title">제작 상담 준비</h2>
+      <p>작성한 내용은 복사해서 상담에 활용하세요. 자동으로 전송되지 않습니다.</p>
+      <label>제작 상품<select name="product"><option>아직 정하지 못했어요</option></select></label>
+      <label>영상 용도와 분량<textarea name="goal" rows="3" placeholder="예) 신제품을 소개할 인스타그램 릴스 3편"></textarea></label>
+      <label>희망 일정<input name="deadline" placeholder="예) 다음 달 중순까지"></label>
+      <button type="button" class="action" id="copy-brief">상담 내용 복사하기</button>
+      <p role="status"></p>
+      <textarea aria-label="복사할 상담 내용" hidden readonly rows="5"></textarea>
+    </div>
+  </dialog>
 </body>
 </html>

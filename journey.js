@@ -28,24 +28,14 @@
   const jump = get('.jump');
   const board = get('.storyboard');
   const takes = list('.take');
-  const timeline = get('.timeline');
-  const cut = get('.cut-time');
-  const playhead = get('.playhead');
-  const scrub = get('.scrub');
   const film = get('.finished');
   const toggleFilm = get('.film-toggle');
   const previewToggle = get('.preview-toggle');
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const ext = film.canPlayType('video/webm; codecs="vp9"') ? 'webm' : 'mp4';
-  const stops = [0, .273, .47, .707, .97];
-  const clamp = n => Math.min(1,Math.max(0,n));
-  const range = (p,a,b) => clamp((p-a)/(b-a));
-  const ease = n => n*n*(3-2*n);
-  const fade = (p,a,b) => ease(range(p,a,b));
-  const windowAt = (p,a,b,c,d) => fade(p,a,b)*(1-fade(p,c,d));
-  const pad = n => String(n).padStart(2,'0');
-  const stamp = t => '00:'+pad(Math.floor(t))+':'+pad(Math.floor((t%1)*24));
+  const { scenes, clamp, fade, windowAt, sceneAt, filled, advance } = journeyMotion;
+  const drawTimeline = createTimeline(stage, ext);
   let compact, height, width, unit, travel, top, raf, currentScene = -1, manualScene = 0;
   let stopped = reduced.matches, inView = false, playingArea = '';
   let tileWidth, outputFrame, motionStart;
@@ -62,71 +52,6 @@
       rail.append(tile);
     });
   });
-
-  // 18fps 편집 소스에서 측정한 각 컷의 시작 프레임과 마지막 경계.
-  const frames=[0,41,53,80,108,125,144,191,224,245];
-  const total=frames[frames.length-1];
-  const editDuration=total/18;
-  const strip=get('.strip');
-  const clips=frames.slice(0,-1).map((start,i)=>{
-    const clip=document.createElement('i');
-    clip.style.flex=frames[i+1]-start;
-
-    strip.append(clip);
-    return clip;
-  });
-  function drawTimeline(progress) {
-    const frame=Math.min(total-1,Math.floor(progress*total));
-    playhead.style.left=(progress*100)+'%';
-    cut.textContent=stamp(frame/18);
-    clips.forEach((clip,i)=>{
-      clip.classList.toggle('selected',frame>=frames[i] && frame<frames[i+1]);
-      clip.classList.toggle('joined',frame<frames[i]);
-    });
-  }
-
-  const wave = get('.sound');
-  for (let n=0;n<92;n++) {
-    const bar = document.createElement('i');
-    bar.style.height = (12+78*Math.abs(Math.sin(n*.63)*Math.cos(n*.13)))+'%';
-    wave.append(bar);
-  }
-
-  // 탐색 중 쌓인 중간 프레임은 버리고 마지막 위치에 해당하는 프레임만 표시한다.
-  function track(video, name) {
-    let targetTime = 0, requested = false;
-    function seek() {
-      if (video.readyState < 1 || video.seeking) return;
-      const target = Math.min(video.duration-.09,targetTime);
-      if (Math.abs(video.currentTime-target) > .035) video.currentTime = target;
-    }
-    video.addEventListener('loadedmetadata',seek);
-    video.addEventListener('seeked',seek);
-    return time => {
-      targetTime = time;
-      if (!requested) {
-        requested = true;
-        loadPreview(video, name);
-      }
-      seek();
-    };
-  }
-  const setStoryTime = track(scrub,'story');
-  async function loadPreview(video, name) {
-    // Range 요청을 지원하지 않는 정적 서버에서도 역방향 탐색이 가능하도록 한다.
-    let source = 'discovery/'+name+'.'+ext;
-    if (location.protocol !== 'file:') {
-      try {
-        const response = await fetch(source);
-        if (response.ok) source = URL.createObjectURL(await response.blob());
-      } catch {
-        // fetch를 사용할 수 없으면 비디오 요소에 원래 경로를 넘긴다.
-      }
-    }
-    video.src = source;
-    video.preload = 'auto';
-    video.load();
-  }
 
   function updateFilmButton() {
     toggleFilm.textContent = stopped ? '영상 재생' : '영상 일시정지';
@@ -291,7 +216,9 @@
       if (i===n) link.setAttribute('aria-current','step');
       else link.removeAttribute('aria-current');
     });
-    jump.innerHTML=n===4 ? '처음으로 <span aria-hidden="true">↑</span>' : '활용 예시 <span aria-hidden="true">↓</span>';
+    const last = n === scenes.length - 1;
+    jump.firstChild.textContent = last ? '처음으로 ' : '활용 예시 ';
+    jump.querySelector('span').textContent = last ? '↑' : '↓';
   }
 
   const colors=[
@@ -307,14 +234,18 @@
     stage.style.backgroundColor='rgb('+from.map((v,k)=>Math.round(v+(to[k]-v)*t)).join(',')+')';
     stage.classList.toggle('light',p>.173&&p<.359);
     grid.style.opacity=windowAt(p,.12,.185,.29,.38);
-
   }
 
   function draw(p) {
-    const n=p<.181?0:p<.366?1:p<.59?2:p<.84?3:4;
-    setScene(n);
+    setScene(sceneAt(p));
     placeVideo(p);
     paint(p);
+    drawChapters(p);
+    drawTimeline(p);
+    updatePlayback(p);
+  }
+
+  function drawChapters(p) {
     const leave=fade(p,.023,.095);
     intro.style.opacity=1-leave;
     intro.inert=p>.079;
@@ -325,19 +256,16 @@
       windowAt(p,.585,.627,.78,.83),
       fade(p,.86,.92)
     ];
-    const sections=[0,.181,.366,.59,.84,.956];
-    links.forEach((link,i)=>link.style.setProperty('--filled',range(p,sections[i],sections[i+1])));
+    links.forEach((link, i) => link.style.setProperty('--filled', filled(p, i)));
     chapters.forEach((chapter,i)=>{
       const opacity=fades[i];
       chapter.style.opacity=opacity;
-      const offset=(p<stops[i+1]?1:-1)*(1-opacity)*45;
+      const offset=(p<scenes[i+1].stop?1:-1)*(1-opacity)*45;
       chapter.style.transform='translateY(calc('+(compact?'0%':'-50%')+' + '+offset+'px))';
     });
-    timeline.style.opacity=windowAt(p,.582,.62,.78,.811);
-    const through=range(p,.62,.78);
-    if(p>.567 && p<.82) drawTimeline(through);
-    scrub.style.opacity=p>.52 ? 1 : 0;
-    if(p>.4 && p<.86) setStoryTime(through*editDuration);
+  }
+
+  function updatePlayback(p) {
     film.style.opacity=1-fade(p,0,.015)+(p>=.84 ? 1 : 0);
     const area=p<.045?'intro':p>=.92?'final':'';
     if(area!==playingArea) {
@@ -345,7 +273,6 @@
       if(!area && film.readyState) film.currentTime=0;
       syncFilm();
     }
-
   }
 
   // 휠 한 칸으로 여러 각도를 건너뛰지 않게 회전 구간을 보간한다.
@@ -354,18 +281,10 @@
     raf=0;
     const y=window.scrollY-top;
     if (y < -height*1.3 || y > travel+height*1.3) { progress=undefined; return; }
-    const p = reduced.matches ? stops[manualScene] : clamp(y/travel);
-    const dt = Math.min(48,time-previousTime);
+    const target = reduced.matches ? scenes[manualScene].stop : clamp(y / travel);
+    progress = reduced.matches ? target : advance(progress, target, time - previousTime);
     previousTime = time;
-    if (reduced.matches || progress === undefined || Math.abs(p-progress) > .32 || y >= travel || y<=0) {
-      progress = p;
-    } else {
-      const delta = (p-progress)*(1-Math.exp(-dt/49));
-      const maxStep = dt*(.00021 + Math.abs(p-progress)*.006);
-      progress += Math.max(-maxStep,Math.min(maxStep,delta));
-      if (Math.abs(progress-p) < .00008) progress = p;
-      else schedule();
-    }
+    if (progress !== target) schedule();
     draw(progress);
   }
   function schedule() {
@@ -402,14 +321,14 @@
   function go(n) {
     if (reduced.matches) {
       manualScene=n;
-      draw(stops[manualScene]);
+      draw(scenes[manualScene].stop);
     } else {
-      window.scrollTo({top:n ? top+travel*stops[n] : 0,behavior:'smooth'});
+      window.scrollTo({top:n ? top+travel*scenes[n].stop : 0,behavior:'smooth'});
     }
   }
   get('.follow').addEventListener('click',()=>go(1));
   links.forEach(link=>link.addEventListener('click',()=>{
-    go(link===jump && currentScene===4 ? 0 : Number(link.dataset.scene));
+    go(link===jump && currentScene === scenes.length - 1 ? 0 : Number(link.dataset.scene));
   }));
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',measure);

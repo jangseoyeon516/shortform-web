@@ -7,7 +7,8 @@
   const frame = get('.glass');
   const anchor = get('.video-anchor');
   const bottle = get('.bottle-flight');
-  const wash = get('.camera-wash');
+  const studio = get('.shoot-set');
+  const studioPhoto = get('.shoot-set img');
   const feed = get('.discovery');
   const rails = list('.rail');
   const tileUI = get('.tile-ui');
@@ -27,13 +28,10 @@
   const jump = get('.jump');
   const board = get('.storyboard');
   const takes = list('.take');
-  const finder = get('.viewfinder');
-  const time = get('.timecode');
   const timeline = get('.timeline');
   const cut = get('.cut-time');
   const playhead = get('.playhead');
   const scrub = get('.scrub');
-  const detail = get('.detail');
   const film = get('.finished');
   const toggleFilm = get('.film-toggle');
   const previewToggle = get('.preview-toggle');
@@ -65,7 +63,6 @@
     });
   });
 
-
   // 18fps 편집 소스에서 측정한 각 컷의 시작 프레임과 마지막 경계.
   const frames=[0,41,53,80,108,125,144,191,224,245];
   const total=frames[frames.length-1];
@@ -87,7 +84,6 @@
       clip.classList.toggle('joined',frame<frames[i]);
     });
   }
-
 
   const wave = get('.sound');
   for (let n=0;n<92;n++) {
@@ -116,10 +112,9 @@
     };
   }
   const setStoryTime = track(scrub,'story');
-  const setProductTime = track(detail,'detail');
   async function loadPreview(video, name) {
     // Range 요청을 지원하지 않는 정적 서버에서도 역방향 탐색이 가능하도록 한다.
-    let source = (name==='story'?'discovery/':'journey/')+name+'.'+ext;
+    let source = 'discovery/'+name+'.'+ext;
     if (location.protocol !== 'file:') {
       try {
         const response = await fetch(source);
@@ -171,100 +166,74 @@
   });
   document.addEventListener('visibilitychange',syncFilm);
 
-  // 각 키프레임은 진행도, 가로·세로 이동률, X/Y/Z 각도, 배율 순서다.
-  const poses = [
-    [0,0,0,0,0,0,1],
-    [.229,21,0,0,0,0,1],
-    [.325,21,0,0,0,0,1],
-    [.379,-24,0,0,0,0,1],
-    [1,-24,0,0,0,0,1]
-  ];
-  function poseAt(p) {
-    let i=1;
-    while (i<poses.length-1 && poses[i][0]<p) i++;
-    const a=poses[i-1], b=poses[i];
-    const t=ease(range(p,a[0],b[0]));
-    return b.map((end,k)=>a[k]+(end-a[k])*t);
-  }
-  // 피드의 재생 위치와 무관하게 같은 제품 컷에서 병을 분리한다.
-  function liftFromFeed(p,feedX,feedY,angle,screenWidth) {
-    const lift=fade(p,.012,.021);
-    const release=fade(p,.404,.418);
-    const visible=lift*(1-release);
-    anchor.style.opacity=1-fade(p,.021,.044)+fade(p,.379,.404);
-    bottle.style.opacity=visible;
-    if(!visible) return;
-
-    const rise=fade(p,.021,.133);
-    const settle=fade(p,.133,.235);
-    const pan=fade(p,.315,.39);
-    const arc=Math.sin(Math.PI*rise);
-    const blend=(start,peak,plan,shoot)=>
-      start+(peak-start)*rise+(plan-peak)*settle+(shoot-plan)*pan;
-
-    // 마지막 위치는 촬영 첫 프레임에서 손에 들린 병의 중심과 일치한다.
-    const x=blend(feedX,0,compact?0:width*.21,(compact?0:-width*.24)+.085*screenWidth);
-    const y=blend(feedY,compact?-height*.058:0,compact?-height*.155:0,
-      (compact?-.15:.02)*height-.086*screenWidth);
-    const peak=Math.min(width*(compact?1.03:.66),height*(compact?.9:1.16),630);
-    const size=blend(tileWidth,peak,unit*(compact?1.63:1.79),screenWidth);
-    const tilt=blend(angle,-23,-8,-10.5);
-    const position='translate3d('+(x-arc*width*(compact?.07:.018))+'px,'+(y-arc*height*.055)+'px,0)';
-    bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/456+')';
+  // 제품 중심을 기준으로 원본 PNG를 이동한다. 병의 직립 높이는 1045px이다.
+  function showBottle(x,y,size,tilt) {
+    const position='translate3d('+x+'px,'+y+'px,0)';
+    bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/1045+')';
     light.style.transform=position;
   }
 
+  function moveBottle(p,feedX,feedY,angle) {
+    const opening=windowAt(p,.012,.021,.4,.411);
+    const toEditor=windowAt(p,.499,.509,.613,.62);
+    const toOutput=windowAt(p,.78,.785,.912,.92);
+    bottle.style.opacity=opening+toEditor+toOutput;
+    // 영상 프레임은 피드, 모니터, 활용 예시 안에서만 노출한다.
+    anchor.style.opacity=1-fade(p,.021,.044)+windowAt(p,.604,.613,.78,.792)+fade(p,.9,.912);
+    if(!opening && !toEditor && !toOutput) return;
 
-  // 편집 모니터와 최종 지면은 고정하고, 사이에서는 제품만 옮긴다.
-  function moveBottle(p) {
-    const lift=fade(p,.78,.785);
-    const land=fade(p,.9,.912);
-    const visible=lift*(1-fade(p,.912,.92));
-    bottle.style.opacity=visible;
-    anchor.style.opacity=1-fade(p,.78,.792)+land;
-    if(!visible) return;
+    const peak=Math.min(width*(compact ? .83 : .54),height*(compact ? .76 : .94),500);
+    const setX=width*setFrame.x/100;
+    const setY=height*setFrame.y/100;
+    const setSize=setFrame.scale*unit*.92;
+    if(opening) {
+      const rise=fade(p,.021,.133);
+      const settle=fade(p,.133,.235);
+      const pan=fade(p,.315,.40);
+      const arc=Math.sin(Math.PI*rise);
+      const blend=(start,center,plan,shoot)=>
+        start+(center-start)*rise+(plan-center)*settle+(shoot-plan)*pan;
+      const x=blend(feedX-tileWidth*.04,0,compact?0:width*.21,setX);
+      const y=blend(feedY-tileWidth*.035,compact?-height*.058:0,compact?-height*.155:0,setY);
+      showBottle(x-arc*width*(compact ? .07 : .018),y-arc*height*.055,
+        blend(tileWidth*.8,peak,unit*(compact?1.31:1.43),setSize),blend(angle-17,-41,-25,-29));
+      return;
+    }
 
+    const monitorWidth=monitor.scale*unit*1.125;
+    const mx=width*monitor.x/100;
+    const my=height*monitor.y/100;
+    if(toEditor) {
+      const travel=fade(p,.51,.606);
+      const arc=Math.sin(Math.PI*travel);
+      const mix=(a,b)=>a+(b-a)*travel;
+      showBottle(mix(setX,mx-monitorWidth*.04),mix(setY,my-monitorWidth*.032)-height*.07*arc,
+        mix(setSize*1.07,monitorWidth*.81)+peak*.38*arc,mix(-29,-17)+arc*9);
+      return;
+    }
+
+    const targetWidth=outputFrame.scale*unit*1.125;
     const from=fade(p,.78,.846);
     const to=fade(p,.846,.904);
-    const mix=(start,peak,end)=>start+(peak-start)*from+(end-peak)*to;
-    const sourceWidth=monitor.scale*unit*1.125;
-    const targetWidth=outputFrame.scale*unit*1.125;
-    // 확대된 마지막 컷의 중심에서 출발해 재생 직전 첫 프레임에 맞춘다.
-    const x=mix(width*.01*monitor.x+sourceWidth*.2,0,width*.01*outputFrame.x);
-    const y=mix(height*.01*monitor.y-sourceWidth*.04,compact?-.085*height:0,height*.01*outputFrame.y);
-    const peak=Math.min(width*(compact?1.08:.72),height*(compact ? .92 : 1.23),650);
-    const scale=mix(sourceWidth*2.06,peak,targetWidth)/456;
-    const tilt=mix(-12,-18,-2.8);
-    const position='translate3d('+x+'px,'+y+'px,0)';
-    bottle.style.transform=position+' rotate('+tilt+'deg) scale('+scale+')';
-    light.style.transform=position;
+    const mix=(start,center,end)=>start+(center-start)*from+(end-center)*to;
+    showBottle(mix(mx+monitorWidth*.12,0,width*outputFrame.x/100-targetWidth*.04),
+      mix(my-monitorWidth*.08,compact?-height*.085:0,height*outputFrame.y/100-targetWidth*.03),
+      mix(monitorWidth*1.65,peak,targetWidth*.81),mix(-29,-36,-20));
   }
 
+
   function placeVideo(p) {
-    let [,x,y,rx,ry,rz,scale] = poseAt(p);
-    const shoot=windowAt(p,.325,.379,.62,.69);
-    const editing=fade(p,.51,.62);
-    const destination=p<.84 ? monitor : outputFrame;
     const focus=fade(p,.045,.16);
     const entry=opening();
     if(entry<1 && p<.15) schedule();
-    if(compact) {
-      x*=.04;
-      y=y*.45-3-9*fade(p,.143,.227);
-      scale*=1.03;
-    }
-    const full=Math.max(width*(compact?1.04:.55)/1.125,height*(compact ? .36 : .53))/unit;
-    scale+=(full-scale)*shoot;
-    y+=((compact?-15:2)-y)*shoot;
-    if(compact) x*=1-shoot;
 
-    // 사각 프레임은 사라진 동안에만 다음 재생 위치로 전환한다.
-    x+=(destination.x-x)*editing;
-    y+=(destination.y-y)*editing;
-    scale+=(destination.scale-scale)*editing;
-    rx*=1-editing;
-    ry*=1-editing;
-    rz*=1-editing;
+    // 세트 안에 찍힌 제품에서 같은 비율로 촬영본을 꺼내 편집 모니터에 맞춘다.
+    const zoom=1+.07*fade(p,.411,.511);
+    studioPhoto.style.transform='scale('+zoom+')';
+    studio.style.opacity=windowAt(p,.377,.4,.507,.538);
+    const destination=p<.84 ? monitor : outputFrame;
+    const {x,y}=destination;
+    let scale=destination.scale;
 
     // 피드 중앙 열의 빈 자리와 동영상의 좌표를 공유한다.
     const settled=Math.max(entry,fade(p,0,.036));
@@ -286,18 +255,14 @@
     const py=feedY*(1-focus)+height*y*.01*focus;
     const tileScale=tileWidth/(1.125*unit);
     scale=tileScale+(scale-tileScale)*focus;
-    rz=angle+(rz-angle)*focus;
-    if(reduced.matches) rx=ry=rz=0;
+    const rz=angle*(1-focus);
     const position='translate3d('+px+'px,'+py+'px,0)';
     anchor.style.transform=position;
-    frame.style.transform='rotateZ('+rz+'deg) rotateY('+ry+'deg) rotateX('+rx+'deg) scale('+scale+')';
+    frame.style.transform='rotate('+rz+'deg) scale('+scale+')';
     light.style.transform=position;
-    if(p<.5) liftFromFeed(p,feedX,feedY,angle,full*unit*1.125);
-    else moveBottle(p);
+    moveBottle(p,feedX,feedY,angle);
     light.style.opacity=.75-.59*windowAt(p,.152,.204,.33,.39);
-    wash.style.opacity=windowAt(p,.379,.404,.522,.568);
     frame.style.setProperty('--tile',1-focus);
-    frame.style.setProperty('--flash',0);
     tileUI.style.opacity=1-fade(p,0,.022);
     previewToggle.style.transform='translate(-50%,-50%) '+position+' rotate('+rz+'deg)';
     previewToggle.style.opacity=settled*(1-fade(p,0,.043));
@@ -367,16 +332,11 @@
       const offset=(p<stops[i+1]?1:-1)*(1-opacity)*45;
       chapter.style.transform='translateY(calc('+(compact?'0%':'-50%')+' + '+offset+'px))';
     });
-    finder.style.opacity=windowAt(p,.408,.436,.512,.55);
     timeline.style.opacity=windowAt(p,.582,.62,.78,.811);
     const through=range(p,.62,.78);
     if(p>.567 && p<.82) drawTimeline(through);
-    const productTime = 0.045+range(p,.418,.61)*5.105;
-    time.textContent=stamp(productTime);
-    detail.style.opacity=p>=.35 && p<.619 ? 1 : 0;
     scrub.style.opacity=p>.52 ? 1 : 0;
-    if(p>.53 && p<.86) setStoryTime(through*editDuration);
-    if(p>.14 && p<.62) setProductTime(productTime);
+    if(p>.4 && p<.86) setStoryTime(through*editDuration);
     film.style.opacity=1-fade(p,0,.015)+(p>=.84 ? 1 : 0);
     const area=p<.045?'intro':p>=.92?'final':'';
     if(area!==playingArea) {
@@ -398,7 +358,7 @@
     if (!raf) raf=requestAnimationFrame(update);
   }
   // 실제로 표시된 미리보기의 영상 자리를 기준으로 한 개의 플레이어를 정렬한다.
-  let monitor;
+  let monitor, setFrame;
   function framingFor(element) {
     const slot=element.getBoundingClientRect();
     const frame=stage.getBoundingClientRect();
@@ -419,6 +379,7 @@
     tileWidth=parseFloat(getComputedStyle(feed).width);
     measureSlot();
     monitor=framingFor(get('.monitor-slot'));
+    setFrame=framingFor(get('.set-target'));
     travel=Math.max(1,section.offsetHeight-height);
     top=section.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height;
     schedule();

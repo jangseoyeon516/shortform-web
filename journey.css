@@ -33,7 +33,7 @@
   display:flex;
   align-items:center;
 }
-.scene-light,.scene-grid,.scene-art,.viewfinder,.guides {
+.scene-light,.scene-grid,.scene-art {
   position:absolute;
   inset:0;
   pointer-events:none;
@@ -144,20 +144,7 @@
   position:absolute; inset:0; display:block;
   width:100%; height:100%; object-fit:cover;
 }
-.finished,.detail { opacity:0; }
-
-/* 원본 제품 컷(456×810)의 뚜껑과 유리 외곽만 노출한다. */
-.bottle-flight {
-  position:absolute; top:48%; left:50%; z-index:2;
-  width:456px; height:810px; margin:-405px 0 0 -228px;
-  pointer-events:none; opacity:0;
-}
-.bottle-flight img {
-  width:100%; height:100%; display:block;
-  clip-path:path("M175 315 L194 239 C202 202 233 192 277 200 C329 210 354 231 345 278 L331 347 C357 354 371 361 370 375 L331 585 Q329 598 316 597 L80 547 Q65 544 63 536 L108 323 Q109 310 122 311 Q150 311 175 315 Z");
-}
-
-
+.finished { opacity:0; }
 
 /* 기획 시안, 촬영 프레임, 편집 타임라인 */
 .storyboard { position:absolute; inset:0; }
@@ -171,36 +158,29 @@
   translate:-50% -50%;
   box-shadow:0 16px 48px #0003;
 }
-.camera-wash {
-  position:absolute; inset:0; opacity:0;
-  background:linear-gradient(90deg,transparent 33%,#121315 53%),
-    linear-gradient(#090a0cc9,transparent 25% 70%,#090a0cf5);
+/* 제품의 중심을 기준으로 세트 사진과 촬영 영상을 정렬한다. */
+.shoot-set {
+  position:absolute; left:27%; top:46%; translate:-50% -50%;
+  width:min(48vw,78cqh,1000px); aspect-ratio:1;
+  overflow:hidden; border-radius:2.3%; opacity:0;
 }
-.viewfinder {
-  inset:15% 53% 18% 6%;
-  color:white; opacity:0;
-  font-size:min(1.25vw,2svh);
-  text-shadow:0 1px 4px #000,0 1px 10px #120621;
+.shoot-set img { width:100%; height:100%; display:block; transform-origin:55.55% 59.4%; }
+.set-target {
+  position:absolute; left:55.55%; top:59.4%; translate:-50% -50%; width:16%;
+  aspect-ratio:9/16;
 }
-.guides {
-  background:linear-gradient(90deg,#ffffff6b 1px,transparent 1px),linear-gradient(#ffffff6b 1px,transparent 1px);
-  background-size:33.3333% 33.3333%;
+.bottle-flight {
+  position:absolute; left:50%; top:48%; z-index:2; opacity:0;
+  margin:-758px 0 0 -632px; width:1065px; height:1477px; max-width:none;
+  transform-origin:632px 758px; pointer-events:none;
 }
-.viewfinder span {
-  font:600 1em/1.5 Consolas,monospace;
-  letter-spacing:.04em;
-  position:absolute;
-  top:0;
+@media (orientation:portrait) {
+  .shoot-set { left:50%; top:28%; width:min(92vw,48cqh); }
 }
-.rec { left:0; }
-.rec::before { content:""; display:inline-block; background:#ff3843; border-radius:50%; width:.72em; height:.72em; margin-right:.45em; }
-.format { right:0; }
-.viewfinder .timecode { top:auto; bottom:0; left:50%; translate:-50% 0; }
-.focus-box {
-  position:absolute; width:min(40%,24svh); aspect-ratio:1;
-  left:50%; top:50%; translate:-50% -50%; border:2px solid #ffe98c;
-  mask-image:conic-gradient(from 45deg,black,transparent 18deg 72deg,black 90deg,transparent 108deg 162deg,black 180deg,transparent 198deg 252deg,black 270deg,transparent 288deg 342deg,black);
+@media (orientation:portrait) and (max-height:680px) {
+  .shoot-set { top:26%; width:min(92vw,44cqh); }
 }
+
 /* 편집 모니터와 트랙은 같은 프레임 좌표를 사용한다. */
 .timeline {
   position:absolute; left:71.6%; top:46%; translate:-50% -50%;
@@ -296,7 +276,6 @@
   .timeline { top:26%; font-size:min(93vw,56cqh); }
 }
 
-
 @media (orientation:portrait) {
   #services { --video-unit:min(49vw,22cqh); --pad:5vw; height:515svh; }
   #process { --compact:1; }
@@ -314,8 +293,6 @@
   #process [data-scene] { text-align:center; }
   .scene-grid { mask-image:radial-gradient(ellipse 75% 50% at 50% 35%,black,transparent); }
   .scene-light { inset:-10% -55%; }
-  .viewfinder { inset:13% 8% 45%; font-size:clamp(11px,3.5vw,17px); }
-  .camera-wash { background:linear-gradient(#090a0cdb,transparent 23% 41%,#121315 68%); }
 }
 @media (max-height:680px) and (orientation:portrait) {
   #services { --video-unit:min(45vw,19cqh); }

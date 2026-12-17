@@ -251,33 +251,102 @@
   left:50%; top:50%; translate:-50% -50%; border:2px solid #ffe98c;
   mask-image:conic-gradient(from 45deg,black,transparent 18deg 72deg,black 90deg,transparent 108deg 162deg,black 180deg,transparent 198deg 252deg,black 270deg,transparent 288deg 342deg,black);
 }
+/* 편집 모니터와 트랙은 같은 프레임 좌표를 사용한다. */
 .timeline {
-  position:absolute;
-  bottom:6%; left:-30%;
-  width:160%; padding:.06em;
-  box-sizing:border-box;
-  border:1px solid #8c82bf90;
-  background:linear-gradient(130deg,#221e37fc,#100e1dfc);
-  border-radius:.05em;
-  box-shadow:0 .08em .2em #10032975;
-  color:#f3f0ff;
-  opacity:0;
+  position:absolute; left:71.6%; top:46%; translate:-50% -50%;
+  font-size:min(51vw,91cqh,1040px); width:1em; height:.794em;
+  background:#1c1d21; border-radius:.017em; opacity:0; overflow:hidden;
+  box-shadow:0 0 0 1px #ffffff36,0 .03em .09em #0007;
+  color:#e3e4e8; font-weight:520; line-height:1.25;
 }
-.editor-head { font:600 .039em/1.4 Consolas,monospace; letter-spacing:.08em; justify-content:space-between; }
-.ruler { height:.024em; margin:.04em 0 .018em; background:repeating-linear-gradient(90deg,#beb3e1 0 1px,transparent 1px 3.125%); opacity:.65; }
-.strip {
-  height:.22em;
-  background:url('discovery/strip.jpg') center/100% 100%;
-  border-radius:.014em;
-  box-shadow:inset 0 0 0 1px #d8baff;
+.timeline * { box-sizing:border-box; }
+.timeline svg { width:1.2em; height:1.2em; }
+.editor-head,.tools,.transport,.pane-title,.inspector div,.video-track>span,.audio-track>span {
+  display:flex; align-items:center; justify-content:space-between;
 }
-.sound { height:.077em; background:#42328b; margin-top:.018em; display:flex; align-items:center; gap:1px; }
-.sound i { flex:1; background:#c6b2ff; }
-.playhead {
-  position:absolute; top:25%; bottom:6%; width:2px;
-  background:white; box-shadow:0 0 4px #0006;
+.editor-head {
+  position:relative; background:#303135; font-size:.021em; height:8%;
+  padding:0 1.1em; border-bottom:1px solid #09090a;
 }
-.playhead::before { content:""; position:absolute; width:.036em; height:.043em; left:1px; translate:-50% -50%; background:white; clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%); }
+.editor-head i {
+  width:.65em; height:.65em; border-radius:50%; background:#ff7069;
+  box-shadow:1.08em 0 #ffc253,2.16em 0 #58c780;
+}
+.editor-head b { position:absolute; left:50%; translate:-50% 0; font-weight:600; }
+.editor-head span { display:flex; align-items:center; gap:.5em; font-size:.86em; }
+.workspace { display:grid; grid-template-columns:28% 44% 28%; height:55%; }
+.media-bin,.inspector { background:#242529; font-size:.019em; }
+.pane-title { padding:0 1em; height:16%; border-bottom:1px solid #121214; font-weight:650; }
+.pane-title svg { color:#afb2bb; }
+.sources { display:grid; grid-template-columns:1fr 1fr; padding:1em; gap:.86em; font-size:.88em; }
+.sources img { width:100%; height:7.05em; object-fit:cover; display:block; margin-bottom:.5em; border-radius:.26em; }
+.monitor { background:#0e0e10; position:relative; }
+.monitor-slot { position:absolute; top:3%; left:50%; translate:-50% 0; height:83%; aspect-ratio:9/16; }
+.transport {
+  position:absolute; inset:auto 0 0; height:14%; font-size:.021em;
+  justify-content:center; gap:1.3em; background:#19191c;
+}
+.transport svg:not(:last-child) { fill:currentColor; width:1em; }
+.transport svg:nth-child(3),.tools svg:nth-child(2) { transform:scaleX(-1); }
+.transport svg:last-child { position:absolute; right:1em; }
+.inspector>*:not(.pane-title) { margin:1.1em 1em; }
+.inspector b { display:block; font-size:1.02em; }
+.inspector span { background:#38393f; padding:.32em .65em; border-radius:.28em; font-size:.94em; }
+.inspector i { display:block; height:.23em; border-radius:1em; background:linear-gradient(90deg,#b6a1ff 63%,#54555c 63%); }
+.inspector i::before { content:""; display:block; width:.8em; height:.8em; border-radius:50%; background:white; translate:18% -35%; margin-left:59%; }
+.inspector i:last-child { background:#b6a1ff; }
+.inspector i:last-child::before { margin-left:94%; }
+.tools {
+  height:7.3%; padding:0 1em; background:#292a30; font-size:.021em;
+  border-block:1px solid #101014; justify-content:flex-start; gap:1em; position:relative;
+}
+.tools svg:nth-child(3) { color:#cfbbff; width:1.45em; height:1.45em; margin-left:.4em; }
+.cut-time { position:absolute; left:50%; translate:-50% 0; font:600 1.12em Consolas,monospace; }
+.magnify { margin-left:auto; color:#cacbd1; font-size:.88em; }
+.tracks { position:relative; height:27%; margin:0 2.6% 0 11%; }
+.ruler {
+  color:#b6b7bf; display:flex; height:28%; font:normal .017em/2 Consolas,monospace;
+  background:repeating-linear-gradient(90deg,#aaaab5 0 1px,transparent 1px 3.674%) left bottom/100% 21% no-repeat;
+}
+.ruler span { flex:none; width:14.694%; }
+.video-track,.audio-track { position:relative; margin-top:.007em; height:42%; }
+.audio-track { height:22%; }
+.video-track>span,.audio-track>span { position:absolute; left:-10.5%; width:8%; height:100%; font:600 .02em Consolas,monospace; }
+.strip { height:100%; display:flex; background:url('discovery/cuts.jpg') center/100% 100%; }
+.strip i {
+  position:relative;
+  box-shadow:inset .004em 0 #15151a; border-radius:.005em;
+}
+.strip i.joined { box-shadow:none; border-radius:0; }
+.strip i.selected { box-shadow:inset 0 0 0 .005em #ffda77; z-index:1; }
+.strip i.selected::after,.strip i.selected::before {
+  content:""; position:absolute; width:.008em; top:34%; bottom:34%; background:#ffda77;
+}
+.strip i.selected::after { right:0; }
+.sound { height:100%; background:#204d48; display:flex; align-items:center; gap:1px; border-radius:.005em; }
+.sound i { flex:1; background:#79d7bd; }
+.playhead { position:absolute; top:0; bottom:-2%; width:.003em; background:#ff665d; z-index:2; }
+.playhead::before {
+  content:""; position:absolute; width:.023em; height:.027em; left:50%; translate:-50% 0;
+  background:inherit; clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);
+}
+@media (orientation:portrait) {
+  .timeline { top:28%; left:50%; font-size:min(93vw,61cqh); }
+}
+@media (orientation:portrait) and (min-aspect-ratio: 1/3) and (max-aspect-ratio: 3/5) and (min-height:681px) {
+  .timeline { height:1.04em; top:31%; }
+  .workspace { height:61%; grid-template-columns:34% 66%; }
+  .inspector { display:none; }
+  .media-bin { font-size:.024em; }
+  .editor-head, .tools { font-size:.027em; }
+  .tracks { height:21%; }
+  .transport { font-size:.026em; }
+}
+@media (orientation:portrait) and (max-height:680px) {
+  .timeline { top:26%; font-size:min(93vw,56cqh); }
+}
+
+
 @media (orientation:portrait) {
   #services { --phone:min(49vw,22cqh); --pad:5vw; height:515svh; }
   #process { --compact:1; }

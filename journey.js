@@ -49,7 +49,7 @@
   const stamp = t => '00:'+pad(Math.floor(t))+':'+pad(Math.floor((t%1)*24));
   let compact, height, width, unit, travel, top, raf, currentScene = -1, manualScene = 0;
   let stopped = reduced.matches, inView = false, playingArea = '';
-  let tileWidth, slotWidth, slotX, slotY, motionStart;
+  let tileWidth, result, motionStart;
   const opening = () => reduced.matches ? 1 : fade(performance.now()-motionStart,30,2050);
   rails.forEach(rail=>{
     rail.dataset.clips.split(' ').forEach(id=>{
@@ -74,6 +74,29 @@
     layers.append(edge);
   }
   phone.prepend(layers);
+  // 18fps 편집 소스에서 측정한 각 컷의 시작 프레임과 마지막 경계.
+  const frames=[0,41,53,80,108,125,144,191,224,245];
+  const total=frames[frames.length-1];
+  const editDuration=total/18;
+  const strip=get('.strip');
+  const clips=frames.slice(0,-1).map((start,i)=>{
+    const clip=document.createElement('i');
+    clip.style.flex=frames[i+1]-start;
+
+    strip.append(clip);
+    return clip;
+  });
+  function drawTimeline(progress) {
+    const frame=Math.min(total-1,Math.floor(progress*total));
+    playhead.style.left=(progress*100)+'%';
+    cut.textContent=stamp(frame/18);
+    clips.forEach((clip,i)=>{
+      clip.classList.toggle('selected',frame>=frames[i] && frame<frames[i+1]);
+      clip.classList.toggle('joined',frame<frames[i]);
+    });
+  }
+
+
   const wave = get('.sound');
   for (let n=0;n<92;n++) {
     const bar = document.createElement('i');
@@ -182,7 +205,8 @@
   function placeVideo(p) {
     let [,x,y,rx,ry,rz,scale] = poseAt(p);
     const shoot=windowAt(p,.375,.427,.51,.568);
-    const shell=windowAt(p,.536,.57,.77,.854);
+    const editing=windowAt(p,.59,.62,.78,.845);
+    const shell=windowAt(p,.536,.57,.598,.619);
     const finish=fade(p,.827,.92);
     const focus=fade(p,.044,.135);
     const entry=opening();
@@ -193,10 +217,18 @@
       scale*=1.03;
     }
     const full=Math.max(width*(compact?1.04:.55)/1.125,height*(compact ? .36 : .53))/unit;
-    scale+=(full-scale)*shoot+(slotWidth/(unit*1.125)-scale)*finish;
-    y+=((compact?-15:2)-y)*shoot+(slotY-y)*finish;
+    scale+=(full-scale)*shoot+(outputFrame.scale-scale)*finish;
+    y+=((compact?-15:2)-y)*shoot+(outputFrame.y-y)*finish;
     if(compact) x*=1-shoot;
-    x+=(slotX-x)*finish;
+    x+=(outputFrame.x-x)*finish;
+
+    // 세로 영상이 편집 모니터에 안착하면 컷과 재생 위치를 함께 보여 준다.
+    x+=(monitor.x-x)*editing;
+    y+=(monitor.y-y)*editing;
+    scale+=(monitor.scale-scale)*editing;
+    rx*=1-editing;
+    ry+=(-360-ry)*editing;
+    rz*=1-editing;
 
     // 피드 중앙 열의 빈 자리와 동영상의 좌표를 공유한다.
     const settled=Math.max(entry,fade(p,0,.055));
@@ -287,7 +319,7 @@
     const fades=[
       windowAt(p,.185,.232,.316,.36),
       windowAt(p,.387,.438,.514,.575),
-      windowAt(p,.61,.665,.754,.811),
+      windowAt(p,.585,.627,.78,.83),
       fade(p,.86,.92)
     ];
     const sections=[0,.181,.366,.59,.84,.956];
@@ -299,17 +331,14 @@
       chapter.style.transform='translateY(calc('+(compact?'0%':'-50%')+' + '+offset+'px))';
     });
     finder.style.opacity=windowAt(p,.408,.436,.512,.55);
-    const edit=windowAt(p,.61,.675,.753,.819);
-    timeline.style.opacity=edit;
-    timeline.style.transform='translate3d('+(1-edit)*39+'%,'+(1-edit)*92+'%,.22em) rotateX(4deg) rotateZ(-3deg)';
-    const through=range(p,.598,.802);
-    playhead.style.left=(5+90*through)+'%';
-    cut.textContent=stamp(through*13.48);
+    timeline.style.opacity=windowAt(p,.596,.62,.78,.811);
+    const through=range(p,.62,.78);
+    if(p>.59 && p<.82) drawTimeline(through);
     const productTime = range(p,.37,.571)*5.15;
     time.textContent=stamp(productTime);
     detail.style.opacity=windowAt(p,.328,.368,.54,.583);
     if(p<.36 || (p>.53 && p<.86)) {
-      setStoryTime(p<.36 ? 5.95+range(p,.146,.316)*.58 : through*13.48);
+      setStoryTime(p<.36 ? 5.95+range(p,.146,.316)*.58 : through*editDuration);
     }
     if(p>.14 && p<.59) setProductTime(productTime);
     film.style.opacity=1-fade(p,.112,.165)+fade(p,.842,.89);
@@ -333,12 +362,18 @@
     if (!raf) raf=requestAnimationFrame(update);
   }
   // 실제로 표시된 미리보기의 영상 자리를 기준으로 한 개의 플레이어를 정렬한다.
-  function measureSlot() {
-    const slot=showcase.querySelector('.'+stage.dataset.use+' .slot').getBoundingClientRect();
+  let monitor;
+  function framingFor(element) {
+    const slot=element.getBoundingClientRect();
     const frame=stage.getBoundingClientRect();
-    slotWidth=slot.width;
-    slotX=(slot.left-frame.left+slot.width/2)/width*100-50;
-    slotY=(slot.top-frame.top+slot.height/2)/height*100-48;
+    return {
+      scale:slot.width/(unit*1.125),
+      x:(slot.left-frame.left+slot.width/2)/width*100-50,
+      y:(slot.top-frame.top+slot.height/2)/height*100-48
+    };
+  }
+  function measureSlot() {
+    outputFrame=framingFor(showcase.querySelector('.'+stage.dataset.use+' .slot'));
   }
   function measure() {
     compact=getComputedStyle(stage).getPropertyValue('--compact').trim()==='1';
@@ -347,6 +382,7 @@
     unit=parseFloat(getComputedStyle(anchor).width);
     tileWidth=parseFloat(getComputedStyle(feed).width);
     measureSlot();
+    monitor=framingFor(get('.monitor-slot'));
     travel=Math.max(1,section.offsetHeight-height);
     top=section.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height;
     schedule();

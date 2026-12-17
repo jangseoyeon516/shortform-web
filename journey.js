@@ -10,14 +10,12 @@
   const rails = list('.rail');
   const tileUI = get('.tile-ui');
   const showcase = get('.showcase');
-  const slot = get('.slot');
-  const social = get('.social-ui');
   const uses = list('.samples button');
   const useCopy = get('.use-copy');
   const useText = {
-    shop:'구매를 고민하는 고객에게 병의 크기와 질감을 보여줍니다.',
-    sign:'매장을 지나가는 순간에도 제품과 브랜드 이름이 함께 눈에 들어옵니다.',
-    feed:'피드를 넘기던 고객에게 짧은 움직임으로 향수의 첫인상을 남깁니다.'
+    shop:'손에 쥔 향수병을 보여주면 구매 전에 실제 크기를 가늠할 수 있어요.',
+    sign:'매장 입구에서는 소리 없이도 향수 이름이 보이도록 전광판 하단에 로고를 넣었어요.',
+    feed:'릴스의 좋아요 버튼과 계정 이름에 가리지 않도록 향수병을 화면 가운데 담았어요.'
   };
   const intro = get('.scene-intro');
   const light = get('.scene-light');
@@ -50,7 +48,7 @@
   const stamp = t => '00:'+pad(Math.floor(t))+':'+pad(Math.floor((t%1)*24));
   let compact, height, width, unit, travel, top, raf, currentScene = -1, manualScene = 0;
   let stopped = reduced.matches, inView = false, playingArea = '';
-  let tileWidth, slotWidth, motionStart;
+  let tileWidth, slotWidth, slotX, slotY, motionStart;
   const opening = () => reduced.matches ? 1 : fade(performance.now()-motionStart,30,2050);
   rails.forEach(rail=>{
     rail.dataset.clips.split(' ').forEach(id=>{
@@ -144,6 +142,7 @@
     const use = button.dataset.use;
     stage.dataset.use=use;
     useCopy.textContent=useText[use];
+    measureSlot();
     uses.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
     schedule();
   }));
@@ -194,9 +193,9 @@
     }
     const full=Math.max(width*(compact?1.04:.55)/1.125,height*(compact ? .36 : .53))/unit;
     scale+=(full-scale)*shoot+(slotWidth/(unit*1.125)-scale)*finish;
-    y+=((compact?-15:2)-y)*shoot+((compact?-16:0)-y)*finish;
-    if(compact) x*=1-Math.max(shoot,finish);
-    if(stage.dataset.use==='shop') x-=finish*slotWidth*46/width;
+    y+=((compact?-15:2)-y)*shoot+(slotY-y)*finish;
+    if(compact) x*=1-shoot;
+    x+=(slotX-x)*finish;
 
     // 피드 중앙 열의 빈 자리와 동영상의 좌표를 공유한다.
     const settled=Math.max(entry,fade(p,0,.055));
@@ -236,7 +235,6 @@
     previewToggle.inert=p>.035 || settled<.8;
     const framing=fade(p,.86,.924);
     showcase.style.opacity=framing;
-    social.style.opacity=stage.dataset.use==='feed'?framing:0;
     const spread=windowAt(p,.17,.247,.316,.372);
     board.style.transform=position;
     board.style.opacity=spread;
@@ -338,13 +336,21 @@
   function schedule() {
     if (!raf) raf=requestAnimationFrame(update);
   }
+  // 실제로 표시된 미리보기의 영상 자리를 기준으로 한 개의 플레이어를 정렬한다.
+  function measureSlot() {
+    const slot=showcase.querySelector('.'+stage.dataset.use+' .slot').getBoundingClientRect();
+    const frame=stage.getBoundingClientRect();
+    slotWidth=slot.width;
+    slotX=(slot.left-frame.left+slot.width/2)/width*100-50;
+    slotY=(slot.top-frame.top+slot.height/2)/height*100-48;
+  }
   function measure() {
     compact=getComputedStyle(stage).getPropertyValue('--compact').trim()==='1';
     height=stage.offsetHeight;
     width=stage.clientWidth;
     unit=parseFloat(getComputedStyle(anchor).width);
     tileWidth=parseFloat(getComputedStyle(feed).width);
-    slotWidth=parseFloat(getComputedStyle(slot).width);
+    measureSlot();
     travel=Math.max(1,section.offsetHeight-height-(parseFloat(stage.style.getPropertyValue('--header-space'))||0));
     top=section.getBoundingClientRect().top+window.scrollY;
     schedule();

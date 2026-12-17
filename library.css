@@ -9,7 +9,7 @@
   background:none; cursor:pointer; text-align:inherit; word-break:inherit;
 }
 .library :focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
-main > section.library {
+main > .library {
   min-height:0; border:0; background:#111214;
   padding-block:clamp(62px,6.2vw,108px);
 }

@@ -10,6 +10,8 @@
   --header-height: clamp(72px, 6vw, 84px);
   --header-space: calc(var(--header-height) + 1px);
   scroll-padding-top: var(--header-space);
+  --content-width: min(90%, 1240px);
+  --page-title: clamp(40px, 4.5vw, 68px);
   --base: #101113;
   --line: #2b2c2f;
   --accent: #b69aff;
@@ -146,14 +148,3 @@ body {
 @media (orientation: landscape) and (max-height: 560px) {
   :root { --header-height: 52px; }
 }
-
-main > section {
-  box-sizing: border-box;
-  min-height: clamp(260px, 48svh, 620px);
-}
-
-main > section + section { border-top: 1px solid var(--line); }
-main > section:first-child { background: var(--base); }
-main > section:nth-child(3) { background: #18191b; }
-#intro { min-height: clamp(300px, 56svh, 700px); }
-main > section:only-child { min-height: calc(100svh - var(--header-height) - 1px); }

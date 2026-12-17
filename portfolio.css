@@ -1,7 +1,7 @@
 .icons,.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .portfolio, .portfolio * { box-sizing:border-box; }
 .portfolio {
-  width:min(90%,1240px); margin:auto; padding:clamp(46px,5.6vw,86px) 0 clamp(60px,7vw,116px);
+  width:var(--content-width); margin:auto; padding:clamp(46px,5.6vw,86px) 0 clamp(60px,7vw,116px);
   letter-spacing:-.035em; word-break:keep-all;
 }
 .portfolio :is(button,input) {
@@ -19,7 +19,7 @@
   display:flex; align-items:center;
 }
 .mast,.toolbar,.next-step,.viewer-bar,.viewer-info { justify-content:space-between; }
-.mast h1 { font-size:clamp(40px,4.5vw,68px); letter-spacing:-.063em; line-height:1.12; font-weight:800; margin:0; }
+.mast h1 { font-size:var(--page-title); letter-spacing:-.063em; line-height:1.12; font-weight:800; margin:0; }
 .mast h1 span { color:var(--accent); }
 .portfolio .search {
   width:min(28vw,296px); height:46px; border:1px solid #38393e;
@@ -84,7 +84,7 @@
 .next-step { margin-top:clamp(58px,7vw,100px); border-top:1px solid #37373c; padding-top:46px; gap:18px; }
 .next-step a { gap:10px; color:#cebaff; text-decoration:none; white-space:nowrap; min-height:44px; }
 .next-step a:hover { color:white; }
-.portfolio + footer .wrap { width:min(90%,1240px); }
+.portfolio + footer .wrap { width:var(--content-width); }
 
 /* 선택한 영상은 잘리지 않게 전체 비율로 재생한다. */
 #viewer.cinema {

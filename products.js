@@ -1,6 +1,6 @@
 (() => {
   const grid = document.querySelector('.product-grid');
-  const template = document.querySelector('#listing');
+  const template = document.querySelector('#pick-button');
   const bar = document.querySelector('.compare-bar');
   const picked = bar.querySelector('.picked');
   const compare = document.querySelector('#compare');
@@ -8,17 +8,9 @@
   const selected = new Set();
   const picks = new Map();
 
-  for (const service of services) {
-    const card = template.content.firstElementChild.cloneNode(true);
-    card.dataset.type = service.type;
-    card.dataset.service = service.id;
-    card.querySelector('.product-open').href = 'product.html?id=' + service.id;
-    card.querySelector('.product-open').setAttribute('aria-label', service.name + ' 자세히 보기');
-    card.querySelector('img').src = 'assets/' + service.cover;
-    card.querySelector('.format-label').textContent = service.type === 'short' ? '숏폼' : '강의 영상';
-    card.querySelector('strong').prepend(service.name);
-    card.querySelector('.one-line').textContent = service.intro;
-    const pick = card.querySelector('.pick');
+  for (const card of grid.querySelectorAll('[data-service]')) {
+    const service = getService(card.dataset.service);
+    const pick = template.content.firstElementChild.cloneNode(true);
     pick.setAttribute('aria-label', service.name + ' 비교');
     pick.addEventListener('click', () => {
       if (selected.has(service)) selected.delete(service);
@@ -26,12 +18,7 @@
       updateSelection();
     });
     picks.set(service, pick);
-    grid.append(card);
-  }
-
-  for (const tab of document.querySelectorAll('[data-filter]')) {
-    const type = tab.dataset.filter;
-    tab.querySelector('span').textContent = services.filter(s => type === 'all' || s.type === type).length;
+    card.append(pick);
   }
 
   function updateSelection() {
@@ -109,7 +96,7 @@
       link.className = 'action';
       link.textContent = '상담하기';
       link.setAttribute('aria-label', service.name + ' 상담하기');
-      link.href = 'contact.html?product=' + service.id;
+      link.href = contactUrl(service);
       cell.append(link);
     });
     dialog.showModal();

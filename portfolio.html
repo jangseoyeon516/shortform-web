@@ -6,14 +6,15 @@
   <meta name="theme-color" content="#101113">
   <title>포트폴리오 | BARO STUDIO</title>
   <meta name="description" content="바로 스튜디오의 숏폼 포트폴리오입니다. 뷰티, 패션, 자동차 등 업종별 영상을 살펴보고 제작 상담에 참고할 영상을 저장하세요.">
-  <link rel="stylesheet" href="styles.css?v=catalog">
-  <link rel="stylesheet" href="library.css?v=catalog">
-  <link rel="stylesheet" href="portfolio.css?v=contact">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="portfolio.css">
   <script defer src="works.js"></script>
-  <script defer src="portfolio.js?v=contact"></script>
-  <script defer src="library.js?v=catalog"></script>
+  <script defer src="portfolio.js"></script>
+  <script defer src="library.js"></script>
 </head>
 <body id="top">
+  <!-- shared:header -->
   <header class="site-header">
     <nav aria-label="주요 메뉴">
       <a class="wordmark" href="index.html" aria-label="바로 스튜디오 홈">
@@ -33,6 +34,7 @@
       </a>
     </nav>
   </header>
+  <!-- /shared:header -->
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5.3 5a2 2 0 0 1 2-2h9.4a2 2 0 0 1 2 2v16L12 16.5 5.3 21Z"/></symbol>
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
@@ -73,6 +75,7 @@
       <button class="save"><svg aria-hidden="true"><use href="#bookmark"/></svg></button>
     </article>
   </template>
+  <!-- shared:footer -->
   <footer class="library">
     <div class="wrap">
       <div class="footer-main">
@@ -109,6 +112,7 @@
       </div>
     </div>
   </footer>
+  <!-- /shared:footer -->
 
   <dialog class="library cinema" id="viewer" aria-labelledby="film-name">
     <div class="viewer-bar">

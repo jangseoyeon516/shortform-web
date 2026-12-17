@@ -1,27 +1,6 @@
 (() => {
-  const cards = [...document.querySelectorAll('.product')];
-  const filters = document.querySelectorAll('[data-filter]');
   const viewer = document.querySelector('#viewer');
   const player = viewer?.querySelector('video');
-
-  function filterProducts(type) {
-    filters.forEach(button => button.setAttribute('aria-pressed', button.dataset.filter === type));
-    cards.forEach(card => card.hidden = type !== 'all' && card.dataset.type !== type);
-  }
-  const initialType = new URLSearchParams(location.search).get('type');
-  if (initialType === 'short' || initialType === 'class') filterProducts(initialType);
-  for (const filter of filters) {
-    filter.addEventListener('click', () => {
-      const type = filter.dataset.filter;
-      filterProducts(type);
-      if (document.querySelector('.catalog')) {
-        const url = new URL(location.href);
-        if (type === 'all') url.searchParams.delete('type');
-        else url.searchParams.set('type', type);
-        history.replaceState(null, '', url);
-      }
-    });
-  }
 
   for (const dialog of document.querySelectorAll('dialog.library')) {
     dialog.querySelector('.close-panel').addEventListener('click', () => dialog.close());

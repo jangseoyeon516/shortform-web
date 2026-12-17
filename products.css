@@ -1,9 +1,9 @@
 .catalog {
-  width:min(90%,1240px); margin:auto;
+  width:var(--content-width); margin:auto;
   padding:clamp(44px,5.6vw,86px) 0 clamp(72px,8vw,128px);
 }
 .catalog .library-head { align-items:flex-end; gap:22px; }
-.catalog h1 { font-size:clamp(40px,4.5vw,68px); letter-spacing:-.063em; line-height:1.12; font-weight:800; margin:0; }
+.catalog h1 { font-size:var(--page-title); letter-spacing:-.063em; line-height:1.12; font-weight:800; margin:0; }
 .catalog h1 span { color:var(--accent); }
 .catalog .library-head p { margin-top:15px; color:#b3b4bf; font-size:clamp(16px,1.38vw,20px); font-weight:450; }
 .catalog .filters { flex:none; }

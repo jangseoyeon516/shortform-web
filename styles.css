@@ -8,6 +8,8 @@
 :root {
   color-scheme: dark;
   --header-height: clamp(72px, 6vw, 84px);
+  --header-space: calc(var(--header-height) + 1px);
+  scroll-padding-top: var(--header-space);
   --base: #101113;
   --line: #2b2c2f;
   --accent: #b69aff;
@@ -21,6 +23,9 @@ body {
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: #0b0c0e;
   border-bottom: 1px solid #ffffff18;
 }
@@ -125,6 +130,10 @@ body {
   .contact-link svg { display: none; }
   .wordmark { font-size: 16px; gap: 3px; }
   .page-links { gap: 12px; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  :root { --header-height: 52px; }
 }
 
 main > section {

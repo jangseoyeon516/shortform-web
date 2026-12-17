@@ -1,4 +1,5 @@
 (() => {
+  const header = document.querySelector('.site-header');
   const section = document.querySelector('#services');
   const stage = section.querySelector('#process');
   const get = selector => stage.querySelector(selector);
@@ -325,11 +326,6 @@
     raf=0;
     const y=window.scrollY-top;
     if (y < -height*1.3 || y > travel+height*1.3) return;
-    // 첫 화면은 헤더 아래에 맞추고 헤더가 스크롤되면 전체 높이로 확장한다.
-    const inset = Math.max(0, -y);
-    if (stage.style.getPropertyValue('--header-space') !== inset+'px') {
-      stage.style.setProperty('--header-space',inset+'px');
-    }
     const p = reduced.matches ? stops[manualScene] : clamp(y/travel);
     draw(p);
   }
@@ -351,8 +347,8 @@
     unit=parseFloat(getComputedStyle(anchor).width);
     tileWidth=parseFloat(getComputedStyle(feed).width);
     measureSlot();
-    travel=Math.max(1,section.offsetHeight-height-(parseFloat(stage.style.getPropertyValue('--header-space'))||0));
-    top=section.getBoundingClientRect().top+window.scrollY;
+    travel=Math.max(1,section.offsetHeight-height);
+    top=section.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height;
     schedule();
   }
   function go(n) {
@@ -373,7 +369,7 @@
   const sizes = new ResizeObserver(measure);
   sizes.observe(section);
   sizes.observe(stage);
-  sizes.observe(document.querySelector('.site-header'));
+  sizes.observe(header);
   new IntersectionObserver(([entry])=>{
     inView=entry.isIntersecting;
     if(inView) schedule();

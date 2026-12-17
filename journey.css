@@ -7,11 +7,11 @@
   --tone: #bcaff8;
 }
 #process {
-  height: 100vh;
-  height: calc(100dvh - var(--header-space,0px));
+  height: calc(100vh - var(--header-space));
+  height: calc(100dvh - var(--header-space));
   container-type:size;
   position: sticky;
-  top: 0;
+  top: var(--header-space);
   isolation: isolate;
   overflow: hidden;
   background: #0b0c0e;
@@ -323,5 +323,5 @@
 
 @media (prefers-reduced-motion:reduce) {
   #services { height:auto; }
-  #process { position:relative; }
+  #process { position:relative; top:auto; }
 }

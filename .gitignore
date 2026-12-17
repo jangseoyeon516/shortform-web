@@ -12,19 +12,10 @@
 /journey/shot-*.jpg
 /journey/strip.jpg
 /journey/scrub.*
-# Product gallery posters and the finished perfume film.
+# Portfolio posters and published videos.
 /branding/*
-!/branding/02.jpg
-!/branding/08.jpg
-!/branding/09.jpg
-!/branding/10.jpg
-!/branding/15.jpg
-!/branding/20.jpg
-!/branding/11.jpg
-!/branding/02.mp4
-!/branding/15.mp4
-!/branding/20.mp4
-!/branding/11.mp4
+!/branding/[0-9][0-9].jpg
+!/branding/[0-9][0-9].mp4
 !/branding/11.webm
 !/branding/hair-care.jpg
 !/branding/hair-care.mp4

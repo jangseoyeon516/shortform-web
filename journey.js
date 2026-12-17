@@ -166,86 +166,51 @@
   });
   document.addEventListener('visibilitychange',syncFilm);
 
-  // 원본에서 측정한 병 중심(x, y), 높이, 수직으로 세우는 보정 각도.
-  const views = {
-    front: [631,759,1049,-29],
-    side:  [532,741,1355,0],
-    right: [532,743,1303,0],
-    left:  [532,746,1303,0],
-    high:  [532,745,1157,0]
-  };
-  const stills = {};
-  for (const img of bottle.querySelectorAll('img')) {
-    const name = img.dataset.view;
-    const [x,y,height,angle] = views[name];
-    img.style.transform = 'rotate('+angle+'deg) translate('+(-x)+'px,'+(-y)+'px)';
-    stills[name] = { img, height };
-    img.addEventListener('load',schedule);
-  }
-  let visible = stills.front;
+  const renderBottle = createNoctisRenderer(bottle,schedule);
 
-  // 진행 방향과 상관없이 같은 스크롤 위치에서 같은 제품 컷을 보여 준다.
-  function viewAt(p) {
-    if (p<.034) return 'front';
-    if (p<.074) return 'side';
-    if (p<.148) return 'right';
-    if (p<.187) return 'front';
-    if (p<.328) return 'left';
-    if (p<.365) return 'high';
-    if (p>=.549 && p<.586) return 'right';
-    if (p>=.799 && p<.839) return 'left';
-    if (p>=.839 && p<.885) return 'high';
-    return 'front';
-  }
-
-  function showBottle(x,y,size,tilt) {
+  function showBottle(x,y,size,tilt,turn) {
     const position='translate3d('+x+'px,'+y+'px,0)';
-    bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/visible.height+')';
+    bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/1000+')';
     light.style.transform=position;
+    renderBottle(turn,.028+.16*Math.sin(Math.PI*turn)**2,size);
   }
 
-  function moveBottle(p,feedX,feedY,angle) {
-    const opening=windowAt(p,.012,.021,.4,.411);
-    const toEditor=windowAt(p,.499,.509,.613,.62);
+  function moveBottle(p,feedX,feedY,angle,zoom) {
+    const toMonitor=windowAt(p,.012,.021,.613,.62);
     const toOutput=windowAt(p,.78,.785,.912,.92);
-    bottle.style.opacity=opening+toEditor+toOutput;
-    // 영상 프레임은 피드, 모니터, 활용 예시 안에서만 노출한다.
+    bottle.style.opacity=toMonitor+toOutput;
     anchor.style.opacity=1-fade(p,.021,.044)+windowAt(p,.604,.613,.78,.792)+fade(p,.9,.912);
-    if(!opening && !toEditor && !toOutput) return;
+    if(!toMonitor && !toOutput) return;
 
-    const next = stills[viewAt(p)];
-    if (next !== visible && next.img.naturalWidth) {
-      visible.img.hidden = true;
-      next.img.hidden = false;
-      visible = next;
-    }
     const peak=Math.min(width*(compact ? .83 : .54),height*(compact ? .76 : .94),500);
     const setX=width*setFrame.x/100;
     const setY=height*setFrame.y/100;
-    const setSize=setFrame.size;
-    if(opening) {
+    const setSize=setFrame.size*zoom;
+    if(p<.519) {
       const rise=fade(p,.021,.133);
       const settle=fade(p,.133,.235);
-      const pan=fade(p,.315,.38);
+      const pan=fade(p,.302,.386);
       const arc=Math.sin(Math.PI*rise);
       const blend=(start,center,plan,shoot)=>
         start+(center-start)*rise+(plan-center)*settle+(shoot-plan)*pan;
       const x=blend(feedX-tileWidth*.04,0,compact?0:width*.21,setX);
       const y=blend(feedY-tileWidth*.035,compact?-height*.058:0,compact?-height*.155:0,setY);
-      showBottle(x-arc*width*(compact ? .07 : .018),y-arc*height*.055,
-        blend(tileWidth*.8,peak,unit*(compact?1.31:1.43),setSize),blend(angle+12,-10,8,0));
+      const turn=p<.29 ? fade(p,.027,.129) : fade(p,.297,.375);
+      showBottle(x-arc*width*(compact ? .07 : .018),y-arc*height*.055-Math.sin(pan*Math.PI)*height*.056,
+        blend(tileWidth*.8,peak,unit*(compact?1.31:1.43),setSize)+Math.sin(pan*Math.PI)*peak*.22,
+        blend(angle+12,-10,6,0),turn);
       return;
     }
 
     const monitorWidth=monitor.scale*unit*1.125;
     const mx=width*monitor.x/100;
     const my=height*monitor.y/100;
-    if(toEditor) {
-      const travel=fade(p,.532,.606);
+    if(toMonitor) {
+      const travel=fade(p,.519,.606);
       const arc=Math.sin(Math.PI*travel);
       const mix=(a,b)=>a+(b-a)*travel;
       showBottle(mix(setX,mx-monitorWidth*.04),mix(setY,my-monitorWidth*.032)-height*.07*arc,
-        mix(setSize*1.07,monitorWidth*.81)+peak*.38*arc,mix(0,12)-arc*11);
+        mix(setSize,monitorWidth*.81)+peak*.52*arc,mix(0,12)-arc*11,fade(p,.522,.594));
       return;
     }
 
@@ -255,9 +220,8 @@
     const mix=(start,center,end)=>start+(center-start)*from+(end-center)*to;
     showBottle(mix(mx+monitorWidth*.12,0,width*outputFrame.x/100-targetWidth*.04),
       mix(my-monitorWidth*.08,compact?-height*.085:0,height*outputFrame.y/100-targetWidth*.03),
-      mix(monitorWidth*1.65,peak,targetWidth*.81),mix(0,7,9));
+      mix(monitorWidth*1.65,peak,targetWidth*.81),mix(0,7,9),fade(p,.786,.865));
   }
-
 
   function placeVideo(p) {
     const focus=fade(p,.045,.16);
@@ -267,7 +231,7 @@
     // 세트 안에 찍힌 제품에서 같은 비율로 촬영본을 꺼내 편집 모니터에 맞춘다.
     const zoom=1+.07*fade(p,.411,.511);
     studioPhoto.style.transform='scale('+zoom+')';
-    studio.style.opacity=windowAt(p,.38,.4,.507,.532);
+    studio.style.opacity=windowAt(p,.386,.403,.5,.519);
     const destination=p<.84 ? monitor : outputFrame;
     const {x,y}=destination;
     let scale=destination.scale;
@@ -297,7 +261,7 @@
     anchor.style.transform=position;
     frame.style.transform='rotate('+rz+'deg) scale('+scale+')';
     light.style.transform=position;
-    moveBottle(p,feedX,feedY,angle);
+    moveBottle(p,feedX,feedY,angle,zoom);
     light.style.opacity=.75-.59*windowAt(p,.152,.204,.33,.39);
     frame.style.setProperty('--tile',1-focus);
     tileUI.style.opacity=1-fade(p,0,.022);
@@ -384,12 +348,25 @@
 
   }
 
-  function update() {
+  // 휠 한 칸으로 여러 각도를 건너뛰지 않게 회전 구간을 보간한다.
+  let progress, previousTime = 0;
+  function update(time) {
     raf=0;
     const y=window.scrollY-top;
-    if (y < -height*1.3 || y > travel+height*1.3) return;
+    if (y < -height*1.3 || y > travel+height*1.3) { progress=undefined; return; }
     const p = reduced.matches ? stops[manualScene] : clamp(y/travel);
-    draw(p);
+    const dt = Math.min(48,time-previousTime);
+    previousTime = time;
+    if (reduced.matches || progress === undefined || Math.abs(p-progress) > .32 || y >= travel || y<=0) {
+      progress = p;
+    } else {
+      const delta = (p-progress)*(1-Math.exp(-dt/49));
+      const maxStep = dt*(.00021 + Math.abs(p-progress)*.006);
+      progress += Math.max(-maxStep,Math.min(maxStep,delta));
+      if (Math.abs(progress-p) < .00008) progress = p;
+      else schedule();
+    }
+    draw(progress);
   }
   function schedule() {
     if (!raf) raf=requestAnimationFrame(update);

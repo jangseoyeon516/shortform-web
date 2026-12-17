@@ -1,7 +1,7 @@
 /* 스크롤 거리와 화면 고정 영역 */
 #services {
   height: 485vh;
-  height: 555svh;
+  height: 650svh;
   --pad: max(6vw, (100vw - 1560px) / 2);
   --video-unit: min(22vw, clamp(26cqh, 45cqh - 126px, 30cqh), 390px);
   --tone: #bcaff8;
@@ -173,11 +173,10 @@
 }
 .bottle-flight {
   position:absolute; left:50%; top:48%; z-index:2; opacity:0;
-  transform-origin:0 0; pointer-events:none;
+  width:1000px; height:1200px; margin:-600px 0 0 -500px;
+  pointer-events:none;
 }
-.bottle-flight img {
-  max-width:none; transform-origin:0 0;
-}
+.bottle-flight canvas { display:block; width:100%; height:100%; }
 @media (orientation:portrait) {
   .shoot-set { left:50%; top:28%; width:min(92vw,48cqh); }
 }
@@ -281,7 +280,7 @@
 }
 
 @media (orientation:portrait) {
-  #services { --video-unit:min(49vw,22cqh); --pad:5vw; height:515svh; }
+  #services { --video-unit:min(49vw,22cqh); --pad:5vw; height:620svh; }
   #process { --compact:1; }
   .chapter { top:auto; text-align:center; bottom:15svh; width:90%; }
   .chapter,.chapter.capture,.chapter.delivery { left:5%; }

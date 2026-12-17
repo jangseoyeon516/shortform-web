@@ -4,18 +4,63 @@ function createStreetCanvas(canvas,poster,onProjection) {
   const clamp=x=>Math.min(1,Math.max(0,x));
   const mix=(a,b,t)=>a+(b-a)*t;
   const smooth=t=>t*t*(3-2*t);
-  // 첫 컷은 보폭과 손 위치를 맞춘 정방향 30프레임이다. 회전은 기존 스크롤 간격을 쓴다.
-  const stride=30, last=stride-1, steps=48, fps=17;
+  // 60개 보행 프레임과 배경은 서로 다른 시간으로 진행한다.
+  const stride=60, last=stride-1, steps=48;
+  const street=new Image();
+  street.src='cinema/passing/street.webp';
+  street.addEventListener('load',schedule);
   // 보행 주기의 머리 높이(864px 기준). 회전 첫 컷을 지금 보이는 높이에서 시작한다.
   const headY=[-2,-3,-5,-8,-13,-18,-20,-21,-21,-22,-23,-23,-25,-28,-30,-33,-33,-33,-36,-35,-34,-31,-28,-21,-17,-14,-12,-8,-4,-2];
   const sources=new Map(),bitmaps=new Map(),loading=new Set(),failed=new Set();
-  let queue=[],wanted=new Set(),raf=0,view,lastTime=0,phase=0;
-  let shown=-1,paintedView;
+  let queue=[],wanted=new Set(),raf=0,view,lastTime=0,phase=0,seconds=0;
+  let shown=-1;
+  const wrap=n=>(n+stride)%stride;
+  function handAt(frame){
+    const delay=3.4*Math.sin(.94*seconds)+2.7*Math.sin(1.67*seconds);
+    return wrap(frame+Math.round(delay));
+  }
+  function drawWalk(image,left,top,sw,sh){
+    if(!image || !street.naturalWidth){
+      if(poster.naturalWidth)ctx.drawImage(poster,left,top,sw,sh);
+      return;
+    }
+    ctx.save();
+    ctx.translate(left,top);
+    ctx.scale(sw/1536,sh/864);
+    // 카메라와 같은 방향으로 걷는 인물 뒤로 유리창과 나무가 계속 지나간다.
+    const distance=seconds*329+17*Math.sin(seconds*.85)+420;
+    const offset=distance%street.naturalWidth;
+    const span=Math.min(1536,street.naturalWidth-offset);
+    ctx.drawImage(street,offset,0,span,864,0,0,span,864);
+    if(span<1536)ctx.drawImage(street,0,0,1537-span,864,span-1,0,1537-span,864);
+
+    // 실제 걸음의 상하 움직임에 카메라의 작은 추적 오차만 더한다.
+    const settle=1-smooth(clamp(view.p/.008));
+    const x=(18*Math.sin(seconds*.79)+9*Math.sin(seconds*1.38))*settle;
+    const y=4.5*Math.sin(seconds*1.3)+3.4*Math.sin(phase*Math.PI/7.5);
+    ctx.translate(668+x,422+y);
+    const zoom=1.066+.014*Math.sin(seconds*.68)*settle;
+    ctx.scale(zoom,zoom);
+    ctx.translate(-668,-422);
+    // 각 파일은 상체, 손과 휴대폰, 같은 인물의 눈을 뜬 컷을 담는다.
+    ctx.drawImage(image,0,0,824,832,64,16,824,832);
+    const cycle=Math.floor(phase/stride);
+    const early=shown>=5 && shown<=14, late=shown>=41 && shown<=53;
+    const blink=early ? cycle%7===1 || cycle%7===6 : cycle%7===3;
+    if((early||late) && !blink)ctx.drawImage(image,824,400,188,216,630,188,188,216);
+
+    // 팔은 보폭에 약간 늦게 따라오며, 손목의 각도는 더 천천히 변한다.
+    const hand=bitmaps.get(handAt(shown)) || image;
+    ctx.translate(835,856);
+    ctx.rotate(-.031*Math.sin(seconds*1.07)-.019*Math.sin(seconds*1.69));
+    ctx.drawImage(hand,824,0,424,368,776-835,480-856,424,368);
+    ctx.restore();
+  }
   function schedule(){
     if(!raf && view && !document.hidden)raf=requestAnimationFrame(render);
   }
   async function decode(id){
-    const url=id===last+steps?'cinema/shoulder.webp':id<=last?'cinema/stride/'+String(id).padStart(3,'0')+'.webp?v=27':
+    const url=id===last+steps?'cinema/shoulder.webp':id<=last?'cinema/passing/'+String(id).padStart(3,'0')+'.webp?v=28b':
       'cinema/orbit/'+String(id-last).padStart(3,'0')+'.webp?v=27b';
     if(location.protocol==='file:' || !window.createImageBitmap){
       const image=new Image();
@@ -80,49 +125,55 @@ function createStreetCanvas(canvas,poster,onProjection) {
     const step=Math.round(steps*t);
     const walking=step===0 && playing;
     if(walking && lastTime && now>lastTime){
-      const id=Math.floor(phase);
-      if(shown===id || failed.has(id)){
-        // 다음 프레임을 기다리는 동안 쌓인 시간을 한꺼번에 뛰어넘지 않는다.
-        phase=(phase+Math.min(1,(now-lastTime)*fps/1000))%stride;
+      const dt=Math.min(.064,(now-lastTime)/1000);
+      const frame=Math.floor(phase)%stride;
+      if(shown===frame || failed.has(frame)){
+        seconds+=dt;
+        // 실시간으로 보폭을 조절하고 화면 밖에 있었던 시간은 건너뛴다.
+        phase+=dt*(32.5+1.9*Math.sin(seconds*1.45)+1.25*Math.sin(seconds*2.17));
       }
     }
     lastTime=walking?now:0;
-    const index=Math.floor(phase);
+    const index=Math.floor(phase)%stride;
     const order=[step?last+step:index];
+    if(!step)order.push(handAt(index));
     for(let i=1;i<=7;i++){
-      if(!step)order.push((index+i)%stride);
+      if(!step)order.push(wrap(index+i),handAt(index+i));
       if(step+i<=steps && (p>0||i<=2))order.push(last+step+i);
       if(step>i)order.push(last+step-i);
     }
     if(step && step<=7)order.push(index);
-    const previous=shown;
+
     const image=request(order);
     if(walking)schedule();
-    if(!p && previous===shown && shown>=0 && !resized && view===paintedView)return;
-    paintedView=view;
     // 귀 뒤를 지나는 동안에만 카메라가 가까워지고, 회전이 끝나면 어깨 너머 구도에 안착한다.
     const arc=Math.sin(t*Math.PI)**2;
     const join=shown>last ? 1-smooth(clamp(t/.18)) : 0;
-    const scale=Math.max((w-2*edge)/1672,h*(1-(head+foot)/100)/941)*(1+arc*(compact?.045:.16)+.035*join);
+    const scale=Math.max((w-2*edge)/1672,h*(1-(head+foot)/100)/941)*(1+arc*(compact?.045:.16)+.10*join);
     const sw=1672*scale,sh=941*scale;
     const endX=w*(compact?.695:.67)-1124*scale;
     const endY=h*.65-614*scale;
     const startX=w/2-(compact?.584:.5)*sw;
     const pan=compact?smooth(clamp(t/.43))*(1-smooth(clamp((t-.5)/.45))):arc;
     const x=mix(startX,endX,smooth(t))+sw*pan*(compact?.17:.068);
-    const y=mix(h*(.5+(head-foot)/200)-.515*sh,endY,smooth(t))+sh*(arc*.055+join*headY[index]/864);
+    const y=mix(h*(.5+(head-foot)/200)-.515*sh,endY,smooth(t))+sh*(arc*.055+join*headY[Math.floor(index/2)]/864);
     const left=Math.min(edge,Math.max(w-edge-sw,x));
     const top=Math.min(h*head/100,Math.max(h*(1-foot/100)-sh,y));
     if(image!==poster||poster.naturalWidth){
-      ctx.drawImage(image,left,top,sw,sh);
+      if(shown<=last)drawWalk(shown<0?null:image,left,top,sw,sh);
+      else ctx.drawImage(image,left,top,sw,sh);
       canvas.style.opacity='1';
     }
     onProjection(shown-last,left,top,scale);
   }
   poster.addEventListener('load',schedule);
-  return {update(state){view=state;
-    if(state.p>0 && state.p<.043){
-      cancelAnimationFrame(raf);
-      render(performance.now());
-    }else schedule();}};
+  return {
+    update(state){
+      view=state;
+      if(state.p>0 && state.p<.043){
+        cancelAnimationFrame(raf);
+        render(performance.now());
+      }else schedule();
+    }
+  };
 }

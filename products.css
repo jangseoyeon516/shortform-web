@@ -1,0 +1,76 @@
+.catalog {
+  width:min(90%,1240px); margin:auto;
+  padding:clamp(44px,5.6vw,86px) 0 clamp(72px,8vw,128px);
+}
+.catalog .library-head { align-items:flex-end; gap:22px; }
+.catalog h1 { font-size:clamp(40px,4.5vw,68px); letter-spacing:-.063em; line-height:1.12; font-weight:800; margin:0; }
+.catalog h1 span { color:var(--accent); }
+.catalog .library-head p { margin-top:15px; color:#b3b4bf; font-size:clamp(16px,1.38vw,20px); font-weight:450; }
+.catalog .filters { flex:none; }
+.catalog .filters button { min-height:44px; }
+.catalog .filters span { font-size:.9em; opacity:.74; margin-left:4px; }
+.catalog .product-grid { margin-top:clamp(28px,3.2vw,48px); row-gap:clamp(32px,3.6vw,56px); }
+.catalog .product { position:relative; }
+.catalog .product-open { text-align:left; }
+.catalog .product-open strong { font-size:clamp(22px,1.8vw,27px); }
+.catalog .product-open:hover img { transform:none; }
+.catalog .product-open:hover strong { color:#d7c7ff; }
+.catalog .product:has([aria-pressed=true]) img { outline:3px solid #b593ff; outline-offset:3px; }
+.catalog button.pick {
+  position:absolute; right:12px; top:12px; border-radius:10px; display:flex; align-items:center;
+  font-weight:600; font-size:14px; gap:6px; padding:0 12px; min-height:36px;
+  background:#101116c9; color:#fff; border:1px solid #ffffff40;
+}
+.pick svg { width:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.pick[aria-pressed=false] path { display:none; }
+.catalog .pick:not(:disabled):hover { background:#15151b; }
+.catalog .pick[aria-pressed=true],.catalog .pick[aria-pressed=true]:hover { background:#6245c2; }
+.catalog .pick:disabled { cursor:default; color:#ffffff94; }
+.catalog .brief-band { margin-top:clamp(54px,6vw,92px); }
+.compare-bar:not([hidden]) {
+  position:sticky; z-index:2; bottom:16px; display:flex; align-items:center; justify-content:space-between;
+  padding:12px; gap:16px; margin:28px auto -16px; width:fit-content; max-width:100%;
+  border:1px solid #ffffff29; border-radius:18px; background:#232429;
+  box-shadow:0 10px 40px #0007;
+}
+.compare-bar .picked, .compare-bar .picked button { display:flex; align-items:center; gap:10px; }
+.compare-bar .picked button { background:#141519; padding:6px 12px 6px 6px; border-radius:10px; font-size:21px; color:#b7b8c1; }
+.picked img { width:49px; height:34px; border-radius:6px; object-fit:cover; }
+.picked span { font-size:14px; color:#fff; }
+.compare-bar [role=status] { font-size:14px; color:#d0cfd6; }
+.compare-bar [role=status]:empty { display:none; }
+.compare-bar .action { min-height:46px; padding:10px 24px; }
+.compare-bar .action:disabled { background:#38393e; color:#bbbcc7; cursor:default; }
+dialog#comparison { width:min(92%,700px); padding:0 clamp(18px,3vw,32px) 28px; }
+.compare-head { position:sticky; top:0; background:#202125; padding:24px 0 18px; }
+.compare-head h2 { font-size:25px; }
+.compare-head .close-panel { top:18px; right:0; }
+.comparison-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(14px,2vw,28px); }
+.comparison-body img { display:block; width:100%; aspect-ratio:16/9; border-radius:10px; object-fit:cover; }
+.comparison-body strong { display:block; font-size:clamp(16px,1.7vw,21px); color:white; margin-top:10px; }
+.comparison-body h3 { grid-column:1/-1; border-top:1px solid #ffffff22; padding-top:15px; margin:16px 0 8px; font-size:14px; color:#c6b0ff; }
+.comparison-body > div { font-size:15px; font-weight:450; color:#dedee6; line-height:1.65; }
+.comparison-body ul { margin:0; padding-left:1em; }
+.comparison-body li::marker { color:var(--accent); }
+.comparison-body li + li { margin-top:4px; }
+.comparison-body .action { margin-top:24px; min-height:46px; padding:10px; }
+@media(max-width:850px) {
+  .catalog .library-head { flex-direction:column; align-items:start; }
+  .compare-bar .picked span { display:none; }
+}
+@media(max-width:600px) {
+  .catalog { width:92%; }
+  .catalog .library-head p { margin-top:12px; font-size:15px; }
+  .catalog .filters button { padding:10px 13px; }
+  .compare-bar:not([hidden]) { width:100%; gap:8px; padding:9px; bottom:10px; }
+  .compare-bar .picked,.compare-bar .picked button { gap:6px; }
+  .compare-bar .picked button { padding:5px 8px 5px 5px; }
+  .compare-bar .action { padding:10px 14px; font-size:14px; }
+  .compare-bar [role=status] { font-size:13px; }
+  .comparison-body > div { font-size:14px; }
+}
+@media(max-width:360px) {
+  .catalog .filters { gap:5px; }
+  .catalog .filters button { padding-inline:11px; }
+  .picked img { width:40px; }
+}

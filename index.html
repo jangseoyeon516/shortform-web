@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0c0e">
   <title>숏폼 · 강의 영상 제작 | BARO STUDIO</title>
-  <link rel="stylesheet" href="styles.css?v=header36">
+  <link rel="stylesheet" href="styles.css?v=catalog">
   <!-- <link rel="stylesheet" href="reels.css"> -->
   <link rel="stylesheet" href="journey.css?v=turn46">
   <link rel="stylesheet" href="discovery.css?v=feed47">
   <!-- <script src="reels.js" defer></script> -->
   <script src="noctis.js?v=turn46" defer></script>
   <script src="journey.js?v=turn46" defer></script>
-  <link rel="stylesheet" href="library.css?v=contact">
-  <script src="library.js?v=contact" defer></script>
+  <link rel="stylesheet" href="library.css?v=catalog">
+  <script src="services.js?v=catalog" defer></script>
+  <script src="library.js?v=catalog" defer></script>
 </head>
 <body id="top">
   <header class="site-header">
@@ -24,6 +25,7 @@
       </a>
       <div class="page-links">
         <a href="index.html" aria-current="page">홈</a>
+        <a href="products.html">제작 상품</a>
         <a href="portfolio.html">포트폴리오</a>
         <a href="pricing.html">요금 안내</a>
       </div>
@@ -251,7 +253,7 @@
           <h1>무심코 내리다,<br>멈춰 본 그 영상<span>.</span></h1>
           <p>피드에서 만난 향수 광고 한 편.<br>첫 장면은 어떻게 정했을까요?</p>
           <button type="button" class="follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>제작 과정 따라가기</button>
-          <a class="to-products" href="#products">상품 둘러보기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="to-products" href="products.html">상품 둘러보기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </div>
         <article class="chapter plan">
           <p class="step">01 &nbsp; / &nbsp; 기획</p>
@@ -278,7 +280,7 @@
           </div>
           <p class="use-copy" aria-live="polite">손에 쥔 향수병을 보여주면 구매 전에 실제 크기를 가늠할 수 있어요.</p>
           <button type="button" class="film-toggle">영상 일시정지</button>
-          <a class="to-products" href="#products">상품 둘러보기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="to-products" href="products.html">상품 둘러보기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </article>
         <div class="chapter-nav" role="group" aria-label="제작 단계로 이동">
           <button type="button" data-scene="0">발견</button>
@@ -292,7 +294,7 @@
     <section class="library" id="products" aria-labelledby="products-title">
       <div class="wrap">
         <div class="library-head">
-          <h2 id="products-title">영상 제작 상품</h2>
+          <h2 id="products-title"><a href="products.html">영상 제작 상품 <span aria-hidden="true">↗</span></a></h2>
           <div class="filters" role="group" aria-label="상품 종류">
             <button type="button" data-filter="all" aria-pressed="true">전체</button>
             <button type="button" data-filter="short" aria-pressed="false">숏폼</button>
@@ -307,10 +309,6 @@
               <strong>제품 광고 숏폼<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
               <span class="one-line">질감과 사용 장면으로 제품의 강점을 보여줘요.</span>
             </button>
-            <template>
-              <p>제품의 어떤 특징을 보여줄지 정하고, 클로즈업과 사용 장면을 연결합니다. 마지막 컷에 제품명과 구매 안내를 담을 수 있어요.</p>
-              <dl><dt>추천 용도</dt><dd>신제품 출시, 상세 페이지, 릴스 광고</dd><dt>준비 자료</dt><dd>제품 사진이나 샘플, 강조할 특징 한 가지</dd></dl>
-            </template>
           </article>
           <article class="product" data-service="screen" data-type="class">
             <button type="button" class="product-open" aria-haspopup="dialog" aria-label="화면 녹화 강의 자세히 보기">
@@ -319,10 +317,6 @@
               <strong>화면 녹화 강의<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
               <span class="one-line">클릭부터 결과까지 화면을 따라가며 설명해요.</span>
             </button>
-            <template>
-              <p>작업 순서를 나눠 화면을 녹화하고, 클릭 위치와 입력값을 확대해 보여줍니다. 실습이 긴 부분은 단계별로 나눕니다.</p>
-              <dl><dt>추천 용도</dt><dd>소프트웨어 교육, 사내 업무 매뉴얼</dd><dt>준비 자료</dt><dd>녹화할 프로그램, 실습 순서, 예제 파일</dd></dl>
-            </template>
           </article>
           <article class="product" data-service="motion" data-type="short">
             <button type="button" class="product-open" aria-haspopup="dialog" aria-label="모션그래픽 숏폼 자세히 보기">
@@ -331,10 +325,6 @@
               <strong>모션그래픽 숏폼<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
               <span class="one-line">숫자와 문구에 움직임을 더해 핵심을 전해요.</span>
             </button>
-            <template>
-              <p>복잡한 설명을 짧은 문장으로 정리하고, 글자와 그래픽이 등장하는 순서로 메시지를 전달합니다. 실물 촬영 없이 시작할 수 있어요.</p>
-              <dl><dt>추천 용도</dt><dd>서비스 소개, 이벤트 공지, 앱 기능 안내</dd><dt>준비 자료</dt><dd>로고, 브랜드 색상, 꼭 들어가야 하는 문구</dd></dl>
-            </template>
           </article>
           <article class="product" data-service="demo" data-type="class">
             <button type="button" class="product-open" aria-haspopup="dialog" aria-label="실습·시연 강의 자세히 보기">
@@ -343,10 +333,6 @@
               <strong>실습·시연 강의<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
               <span class="one-line">손동작과 도구 사용법을 가까이서 담아요.</span>
             </button>
-            <template>
-              <p>전체 작업대와 손끝을 번갈아 보여주며 수강생이 놓치기 쉬운 동작을 짚습니다. 준비물과 단계별 결과를 자막으로 정리합니다.</p>
-              <dl><dt>추천 용도</dt><dd>드로잉, 공예, 조리법 등 실습 수업</dd><dt>준비 자료</dt><dd>준비물 목록, 시연 순서, 완성 예시</dd></dl>
-            </template>
           </article>
           <article class="product" data-service="highlight" data-type="short">
             <button type="button" class="product-open" aria-haspopup="dialog" aria-label="강의 하이라이트 자세히 보기">
@@ -355,10 +341,6 @@
               <strong>강의 하이라이트<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
               <span class="one-line">긴 강의에서 한 가지 배움을 짧게 소개해요.</span>
             </button>
-            <template>
-              <p>기존 강의에서 질문과 답이 이어지는 구간을 골라 세로 화면으로 편집합니다. 소리 없이 봐도 이해할 수 있게 핵심 자막을 넣습니다.</p>
-              <dl><dt>추천 용도</dt><dd>강의 홍보, 세미나 요약, 미리보기 영상</dd><dt>준비 자료</dt><dd>강의 원본, 소개할 주제, 강조하고 싶은 구간</dd></dl>
-            </template>
           </article>
           <article class="product" data-service="studio" data-type="class">
             <button type="button" class="product-open" aria-haspopup="dialog" aria-label="스튜디오 강의 자세히 보기">
@@ -367,10 +349,6 @@
               <strong>스튜디오 강의<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
               <span class="one-line">강사의 설명과 수업 자료를 한 화면에 담아요.</span>
             </button>
-            <template>
-              <p>회차별 목차에 맞춰 강사의 설명을 촬영하고, 도표나 예시가 필요한 지점에 강의 슬라이드를 배치합니다.</p>
-              <dl><dt>추천 용도</dt><dd>온라인 클래스, 자격증 과정, 직무 교육</dd><dt>준비 자료</dt><dd>강의 목차, 슬라이드, 회차별 예상 분량</dd></dl>
-            </template>
           </article>
         </div>
       </div>
@@ -458,8 +436,8 @@
         <nav aria-label="하단 메뉴" class="footer-links">
           <div>
             <h3>제작 상품</h3>
-            <a href="#products" data-product="short">숏폼 영상</a>
-            <a href="#products" data-product="class">강의 영상</a>
+            <a href="products.html?type=short">숏폼 영상</a>
+            <a href="products.html?type=class">강의 영상</a>
           </div>
           <div>
             <h3>스튜디오</h3>
@@ -488,7 +466,15 @@
     <div class="panel-body">
       <span class="format-label"></span>
       <h2 id="item-name"></h2>
-      <div class="item-info"></div>
+      <div class="item-info">
+        <p></p>
+        <dl>
+          <dt>추천 용도</dt><dd data-info="uses"></dd>
+          <dt>준비 자료</dt><dd data-info="materials"></dd>
+          <dt>견적 기준</dt><dd data-info="basis"></dd>
+        </dl>
+      </div>
+      <a class="rate-link" href="pricing.html">요금 안내 보기 ↗</a>
       <a class="action" href="contact.html">이 상품으로 상담하기<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
     </div>
   </dialog>

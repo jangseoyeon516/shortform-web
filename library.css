@@ -5,7 +5,7 @@
   min-height:44px; margin-left:24px; font-size:clamp(13px,1.12vw,19px);
   color:#cbb6ff; font-weight:650; letter-spacing:-.03em; text-decoration:none;
 }
-.to-products svg { width:1.12em; transform:rotate(90deg); }
+.to-products svg { width:1.12em; transform:rotate(-45deg); }
 .to-products:hover { color:#fff; }
 .delivery .to-products { font-size:14px; }
 .library, .library * { box-sizing:border-box; }
@@ -220,3 +220,10 @@ dialog.library::backdrop { background:rgb(3 3 7 / .8); }
 }
 
 .library a.action { color:white; text-decoration:none; }
+
+#products-title a { text-decoration:none; color:inherit; }
+#products-title a span { color:var(--accent); font-size:.78em; vertical-align:middle; }
+.rate-link { display:inline-flex; align-items:center; min-height:44px; margin-top:8px; color:#c9b7ff; font-size:15px; text-decoration:none; }
+.rate-link:hover { color:white; }
+#description .action { margin-top:12px; }
+.rate:target { outline:2px solid var(--accent); outline-offset:4px; scroll-margin-top:16px; }

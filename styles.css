@@ -120,16 +120,27 @@ body {
   :root { --header-height: 64px; }
   .site-header nav { width: 92%; }
   .page-links a:first-child, .wordmark .studio { display: none; }
-  .page-links { gap: clamp(14px, 4.6vw, 24px); font-size: 14px; }
+  .page-links { font-size: 14px; }
   .wordmark img { width: 25px; height: 25px; }
   .contact-link { gap: 4px; padding-inline: 13px; }
   .contact-link svg { width: 15px; height: 15px; }
   .site-header .contact-link { min-height: 38px; }
 }
+@media (max-width: 680px) {
+  .page-links { gap: 15px; }
+}
+@media (max-width: 440px) {
+  .contact-link svg { display:none; }
+  .site-header .wordmark { font-size:16px; gap:4px; }
+  .page-links { gap:clamp(10px,3.5vw,15px); }
+  .contact-link { padding-inline:11px; }
+}
+@media (max-width: 380px) {
+  .site-header .wordmark > span { display:none; }
+  .site-header .wordmark { min-width:32px; }
+}
 @media (max-width: 360px) {
-  .contact-link svg { display: none; }
-  .wordmark { font-size: 16px; gap: 3px; }
-  .page-links { gap: 12px; }
+  .page-links { gap: 9px; font-size: 13px; }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {

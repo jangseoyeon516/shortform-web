@@ -7,6 +7,7 @@
     buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.type === type));
     const rates = services.filter(service => service.type === type).map(service => {
       const rate = card.content.firstElementChild.cloneNode(true);
+      rate.id = service.id;
       rate.querySelector('img').src = 'assets/' + service.cover;
       rate.querySelector('h2').textContent = service.name;
       rate.querySelector('p').textContent = service.intro;

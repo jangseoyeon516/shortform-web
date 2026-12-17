@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 466">
+  <defs>
+    <linearGradient id="acid" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#efff85"/><stop offset="1" stop-color="#b5f53e"/></linearGradient>
+    <path id="star" d="M0-82 10-30 47-66 26-18 79-25 32 0 79 25 26 18 47 66 10 30 0 82-10 30-47 66-26 18-79 25-32 0-79-25-26-18-47-66-10-30z"/>
+    <g id="move" fill-rule="evenodd">
+      <path d="M0 0h61l27 97 28-97h60v172h-46V79l-25 93H70L46 79v93H0z"/>
+      <path d="M264-4a83 90 0 1 0 .1 0zm0 43a31 47 0 1 0 .1 0z"/>
+      <path d="M331 0h56l30 111L445 0h55l-56 172h-58zM505 0h137v42h-85v23h77v39h-77v26h85v42H505z"/>
+    </g>
+  </defs>
+  <path fill="url(#acid)" d="M0 0h832v466H0z"/>
+  <g transform="translate(135 172) rotate(-10) skewX(-20)" stroke-linejoin="round">
+    <g stroke="#243019" stroke-width="2" fill="none">
+      <use href="#move" x="-76" y="57" opacity=".24"/><use href="#move" x="-57" y="43" opacity=".44"/><use href="#move" x="-38" y="29" opacity=".65"/><use href="#move" x="-19" y="15"/>
+    </g>
+    <use href="#move" fill="#101211"/>
+  </g>
+  <use href="#star" fill="#111413" transform="translate(128 85) rotate(9) scale(.72)"/>
+  <g fill="none" stroke="#141713" stroke-width="24">
+    <path d="m614 316 45 32-45 49m66-93 45 32-45 49m66-93 45 32-45 49"/>
+  </g>
+</svg>

@@ -6,6 +6,9 @@
 /reels/
 /studio.js
 /assets/*.webp
+!/assets/product.webp
+!/assets/drawing.webp
+!/assets/cinema.webp
 /journey/shot-*.jpg
 /journey/strip.jpg
 /journey/scrub.*
@@ -17,6 +20,10 @@
 !/branding/10.jpg
 !/branding/15.jpg
 !/branding/20.jpg
+!/branding/11.jpg
+!/branding/02.mp4
+!/branding/15.mp4
+!/branding/20.mp4
 !/branding/11.mp4
 !/branding/11.webm
 

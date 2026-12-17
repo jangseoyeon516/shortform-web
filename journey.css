@@ -137,7 +137,7 @@
   position:absolute;
   inset:0 -.0625em;
   overflow:hidden;
-  background:#151119;
+  background:#151119 url("discovery/open.jpg") center/cover no-repeat;
   isolation:isolate;
 }
 .glass video {
@@ -156,9 +156,7 @@
   width:100%; height:100%; display:block;
   clip-path:path("M175 315 L194 239 C202 202 233 192 277 200 C329 210 354 231 345 278 L331 347 C357 354 371 361 370 375 L331 585 Q329 598 316 597 L80 547 Q65 544 63 536 L108 323 Q109 310 122 311 Q150 311 175 315 Z");
 }
-@media (prefers-reduced-motion:reduce) {
-  .bottle-flight { display:none; }
-}
+
 
 
 /* 기획 시안, 촬영 프레임, 편집 타임라인 */

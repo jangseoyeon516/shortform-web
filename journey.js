@@ -50,7 +50,7 @@
   const stamp = t => '00:'+pad(Math.floor(t))+':'+pad(Math.floor((t%1)*24));
   let compact, height, width, unit, travel, top, raf, currentScene = -1, manualScene = 0;
   let stopped = reduced.matches, inView = false, playingArea = '';
-  let tileWidth, result, motionStart;
+  let tileWidth, outputFrame, motionStart;
   const opening = () => reduced.matches ? 1 : fade(performance.now()-motionStart,30,2050);
   rails.forEach(rail=>{
     rail.dataset.clips.split(' ').forEach(id=>{
@@ -174,12 +174,9 @@
   // 각 키프레임은 진행도, 가로·세로 이동률, X/Y/Z 각도, 배율 순서다.
   const poses = [
     [0,0,0,0,0,0,1],
-    [.146,0,-2,0,0,-4,1.27],
-    [.229,21,0,2,-7,3,.91],
-    [.325,21,0,0,-3,1,.91],
-    [.374,0,-1,-5,14,-6,1.14],
-    [.427,-24,0,0,0,0,1],
-    [.51,-24,0,0,0,0,1],
+    [.229,21,0,0,0,0,1],
+    [.325,21,0,0,0,0,1],
+    [.379,-24,0,0,0,0,1],
     [1,-24,0,0,0,0,1]
   ];
   function poseAt(p) {
@@ -189,6 +186,35 @@
     const t=ease(range(p,a[0],b[0]));
     return b.map((end,k)=>a[k]+(end-a[k])*t);
   }
+  // 피드의 재생 위치와 무관하게 같은 제품 컷에서 병을 분리한다.
+  function liftFromFeed(p,feedX,feedY,angle,screenWidth) {
+    const lift=fade(p,.012,.021);
+    const release=fade(p,.404,.418);
+    const visible=lift*(1-release);
+    anchor.style.opacity=1-fade(p,.021,.044)+fade(p,.379,.404);
+    bottle.style.opacity=visible;
+    if(!visible) return;
+
+    const rise=fade(p,.021,.133);
+    const settle=fade(p,.133,.235);
+    const pan=fade(p,.315,.39);
+    const arc=Math.sin(Math.PI*rise);
+    const blend=(start,peak,plan,shoot)=>
+      start+(peak-start)*rise+(plan-peak)*settle+(shoot-plan)*pan;
+
+    // 마지막 위치는 촬영 첫 프레임에서 손에 들린 병의 중심과 일치한다.
+    const x=blend(feedX,0,compact?0:width*.21,(compact?0:-width*.24)+.085*screenWidth);
+    const y=blend(feedY,compact?-height*.058:0,compact?-height*.155:0,
+      (compact?-.15:.02)*height-.086*screenWidth);
+    const peak=Math.min(width*(compact?1.03:.66),height*(compact?.9:1.16),630);
+    const size=blend(tileWidth,peak,unit*(compact?1.63:1.79),screenWidth);
+    const tilt=blend(angle,-23,-8,-10.5);
+    const position='translate3d('+(x-arc*width*(compact?.07:.018))+'px,'+(y-arc*height*.055)+'px,0)';
+    bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/456+')';
+    light.style.transform=position;
+  }
+
+
   // 편집 모니터와 최종 지면은 고정하고, 사이에서는 제품만 옮긴다.
   function moveBottle(p) {
     const lift=fade(p,.78,.785);
@@ -216,10 +242,10 @@
 
   function placeVideo(p) {
     let [,x,y,rx,ry,rz,scale] = poseAt(p);
-    const shoot=windowAt(p,.375,.427,.62,.69);
+    const shoot=windowAt(p,.325,.379,.62,.69);
     const editing=fade(p,.51,.62);
     const destination=p<.84 ? monitor : outputFrame;
-    const focus=fade(p,.044,.135);
+    const focus=fade(p,.045,.16);
     const entry=opening();
     if(entry<1 && p<.15) schedule();
     if(compact) {
@@ -241,7 +267,7 @@
     rz*=1-editing;
 
     // 피드 중앙 열의 빈 자리와 동영상의 좌표를 공유한다.
-    const settled=Math.max(entry,fade(p,0,.055));
+    const settled=Math.max(entry,fade(p,0,.036));
     const stride=tileWidth*1.86;
     const scrollIn=((1-settled)*1.05-.08*fade(p,0,.056))*stride;
     const orbit=fade(p,0,.076);
@@ -252,7 +278,7 @@
     const feedX=dx-Math.sin(tilt)*scrollIn;
     const feedY=dy+Math.cos(tilt)*scrollIn;
     feed.style.transform='translate(-50%,-50%) translate3d('+feedX+'px,'+feedY+'px,0) rotate('+angle+'deg)';
-    feed.style.opacity=1-fade(p,.025,.113);
+    feed.style.opacity=1-fade(p,.015,.084);
     stage.style.setProperty('--vignette',1-fade(p,.046,.115));
     rails[0].style.transform='translateY('+stride*(.36-.8*orbit-(1-settled)*1.8)+'px)';
     rails[2].style.transform='translateY('+stride*(-.39+.76*orbit-(1-settled)*.43)+'px)';
@@ -266,19 +292,21 @@
     anchor.style.transform=position;
     frame.style.transform='rotateZ('+rz+'deg) rotateY('+ry+'deg) rotateX('+rx+'deg) scale('+scale+')';
     light.style.transform=position;
+    if(p<.5) liftFromFeed(p,feedX,feedY,angle,full*unit*1.125);
+    else moveBottle(p);
     light.style.opacity=.75-.59*windowAt(p,.152,.204,.33,.39);
-    wash.style.opacity=windowAt(p,.375,.427,.522,.568);
+    wash.style.opacity=windowAt(p,.379,.404,.522,.568);
     frame.style.setProperty('--tile',1-focus);
-    frame.style.setProperty('--flash',windowAt(p,.011,.046,.074,.119));
-    tileUI.style.opacity=1-fade(p,.045,.104);
+    frame.style.setProperty('--flash',0);
+    tileUI.style.opacity=1-fade(p,0,.022);
     previewToggle.style.transform='translate(-50%,-50%) '+position+' rotate('+rz+'deg)';
     previewToggle.style.opacity=settled*(1-fade(p,0,.043));
     previewToggle.inert=p>.035 || settled<.8;
     const framing=fade(p,.87,.92);
     showcase.style.opacity=framing;
     stage.style.setProperty('--ad-opacity',stage.dataset.use==='sign'?framing:0);
-    const spread=windowAt(p,.17,.247,.316,.372);
-    board.style.transform=position;
+    const spread=windowAt(p,.182,.245,.307,.357);
+    board.style.transform='translate3d('+(compact?0:width*.21)+'px,'+(compact?-height*.155:0)+'px,0)';
     board.style.opacity=spread;
     takes.forEach((take,i)=>{
       const side=i===0?-1:1;
@@ -320,7 +348,6 @@
     const n=p<.181?0:p<.366?1:p<.59?2:p<.84?3:4;
     setScene(n);
     placeVideo(p);
-    moveBottle(p);
     paint(p);
     const leave=fade(p,.023,.095);
     intro.style.opacity=1-leave;
@@ -344,15 +371,14 @@
     timeline.style.opacity=windowAt(p,.582,.62,.78,.811);
     const through=range(p,.62,.78);
     if(p>.567 && p<.82) drawTimeline(through);
-    const productTime = range(p,.37,.61)*5.15;
+    const productTime = 0.045+range(p,.418,.61)*5.105;
     time.textContent=stamp(productTime);
-    detail.style.opacity=p<.619 ? fade(p,.328,.368) : 0;
-    if(p<.36 || (p>.53 && p<.86)) {
-      setStoryTime(p<.36 ? 5.95+range(p,.146,.316)*.58 : through*editDuration);
-    }
+    detail.style.opacity=p>=.35 && p<.619 ? 1 : 0;
+    scrub.style.opacity=p>.52 ? 1 : 0;
+    if(p>.53 && p<.86) setStoryTime(through*editDuration);
     if(p>.14 && p<.62) setProductTime(productTime);
-    film.style.opacity=1-fade(p,.112,.165)+(p>=.84 ? 1 : 0);
-    const area=p<.165?'intro':p>=.92?'final':'';
+    film.style.opacity=1-fade(p,0,.015)+(p>=.84 ? 1 : 0);
+    const area=p<.045?'intro':p>=.92?'final':'';
     if(area!==playingArea) {
       playingArea=area;
       if(!area && film.readyState) film.currentTime=0;

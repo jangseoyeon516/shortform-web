@@ -6,6 +6,7 @@
   const list = selector => [...stage.querySelectorAll(selector)];
   const frame = get('.glass');
   const anchor = get('.video-anchor');
+  const bottle = get('.bottle-flight');
   const wash = get('.camera-wash');
   const feed = get('.discovery');
   const rails = list('.rail');
@@ -179,11 +180,7 @@
     [.374,0,-1,-5,14,-6,1.14],
     [.427,-24,0,0,0,0,1],
     [.51,-24,0,0,0,0,1],
-    [.62,-24,0,0,0,0,1],
-    [.78,21,-2,0,0,0,1],
-    [.827,0,0,-7,22,-9,1.07],
-    [.92,-22,0,0,0,0,1],
-    [1,-22,0,0,0,0,1]
+    [1,-24,0,0,0,0,1]
   ];
   function poseAt(p) {
     let i=1;
@@ -192,11 +189,36 @@
     const t=ease(range(p,a[0],b[0]));
     return b.map((end,k)=>a[k]+(end-a[k])*t);
   }
+  // 편집 모니터와 최종 지면은 고정하고, 사이에서는 제품만 옮긴다.
+  function moveBottle(p) {
+    const lift=fade(p,.78,.785);
+    const land=fade(p,.9,.912);
+    const visible=lift*(1-fade(p,.912,.92));
+    bottle.style.opacity=visible;
+    anchor.style.opacity=1-fade(p,.78,.792)+land;
+    if(!visible) return;
+
+    const from=fade(p,.78,.846);
+    const to=fade(p,.846,.904);
+    const mix=(start,peak,end)=>start+(peak-start)*from+(end-peak)*to;
+    const sourceWidth=monitor.scale*unit*1.125;
+    const targetWidth=outputFrame.scale*unit*1.125;
+    // 확대된 마지막 컷의 중심에서 출발해 재생 직전 첫 프레임에 맞춘다.
+    const x=mix(width*.01*monitor.x+sourceWidth*.2,0,width*.01*outputFrame.x);
+    const y=mix(height*.01*monitor.y-sourceWidth*.04,compact?-.085*height:0,height*.01*outputFrame.y);
+    const peak=Math.min(width*(compact?1.08:.72),height*(compact ? .92 : 1.23),650);
+    const scale=mix(sourceWidth*2.06,peak,targetWidth)/456;
+    const tilt=mix(-12,-18,-2.8);
+    const position='translate3d('+x+'px,'+y+'px,0)';
+    bottle.style.transform=position+' rotate('+tilt+'deg) scale('+scale+')';
+    light.style.transform=position;
+  }
+
   function placeVideo(p) {
     let [,x,y,rx,ry,rz,scale] = poseAt(p);
     const shoot=windowAt(p,.375,.427,.62,.69);
-    const editing=windowAt(p,.51,.62,.78,.845);
-    const finish=fade(p,.827,.92);
+    const editing=fade(p,.51,.62);
+    const destination=p<.84 ? monitor : outputFrame;
     const focus=fade(p,.044,.135);
     const entry=opening();
     if(entry<1 && p<.15) schedule();
@@ -206,15 +228,14 @@
       scale*=1.03;
     }
     const full=Math.max(width*(compact?1.04:.55)/1.125,height*(compact ? .36 : .53))/unit;
-    scale+=(full-scale)*shoot+(outputFrame.scale-scale)*finish;
-    y+=((compact?-15:2)-y)*shoot+(outputFrame.y-y)*finish;
+    scale+=(full-scale)*shoot;
+    y+=((compact?-15:2)-y)*shoot;
     if(compact) x*=1-shoot;
-    x+=(outputFrame.x-x)*finish;
 
-    // 세로 영상이 편집 모니터에 안착하면 컷과 재생 위치를 함께 보여 준다.
-    x+=(monitor.x-x)*editing;
-    y+=(monitor.y-y)*editing;
-    scale+=(monitor.scale-scale)*editing;
+    // 사각 프레임은 사라진 동안에만 다음 재생 위치로 전환한다.
+    x+=(destination.x-x)*editing;
+    y+=(destination.y-y)*editing;
+    scale+=(destination.scale-scale)*editing;
     rx*=1-editing;
     ry*=1-editing;
     rz*=1-editing;
@@ -253,7 +274,7 @@
     previewToggle.style.transform='translate(-50%,-50%) '+position+' rotate('+rz+'deg)';
     previewToggle.style.opacity=settled*(1-fade(p,0,.043));
     previewToggle.inert=p>.035 || settled<.8;
-    const framing=fade(p,.86,.924);
+    const framing=fade(p,.87,.92);
     showcase.style.opacity=framing;
     stage.style.setProperty('--ad-opacity',stage.dataset.use==='sign'?framing:0);
     const spread=windowAt(p,.17,.247,.316,.372);
@@ -299,6 +320,7 @@
     const n=p<.181?0:p<.366?1:p<.59?2:p<.84?3:4;
     setScene(n);
     placeVideo(p);
+    moveBottle(p);
     paint(p);
     const leave=fade(p,.023,.095);
     intro.style.opacity=1-leave;
@@ -329,11 +351,11 @@
       setStoryTime(p<.36 ? 5.95+range(p,.146,.316)*.58 : through*editDuration);
     }
     if(p>.14 && p<.62) setProductTime(productTime);
-    film.style.opacity=1-fade(p,.112,.165)+fade(p,.842,.89);
-    const area=p<.165?'intro':p>.841?'final':'';
+    film.style.opacity=1-fade(p,.112,.165)+(p>=.84 ? 1 : 0);
+    const area=p<.165?'intro':p>=.92?'final':'';
     if(area!==playingArea) {
       playingArea=area;
-      if(area==='final' && film.readyState) film.currentTime=0;
+      if(!area && film.readyState) film.currentTime=0;
       syncFilm();
     }
 

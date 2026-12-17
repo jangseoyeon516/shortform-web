@@ -13,6 +13,8 @@
     filters.forEach(button => button.setAttribute('aria-pressed', button.dataset.filter === type));
     cards.forEach(card => card.hidden = type !== 'all' && card.dataset.type !== type);
   }
+  const initialType = new URLSearchParams(location.search).get('type');
+  if (initialType === 'short' || initialType === 'class') filterProducts(initialType);
   for (const filter of filters) {
     filter.addEventListener('click', () => filterProducts(filter.dataset.filter));
   }
@@ -65,8 +67,9 @@
   }
   inquiry.addEventListener('input', clearResult);
   for (const button of document.querySelectorAll('[data-brief]')) {
-    button.addEventListener('click', () => {
-      if (details.open) {
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      if (details?.open) {
         select.value = details.querySelector('h2').textContent;
         details.close();
       }
@@ -78,7 +81,9 @@
   document.querySelector('#copy-brief').addEventListener('click', async () => {
     const goal = inquiry.querySelector('[name="goal"]').value.trim();
     const deadline = inquiry.querySelector('[name="deadline"]').value.trim();
+    const reference = inquiry.querySelector('[name=reference]')?.value.trim();
     const message = ['영상 제작 상담을 요청합니다.', '제작 상품  ' + select.value,
+      ...(reference ? ['참고 영상  ' + reference] : []),
       '용도와 분량  ' + (goal || '협의 필요'), '희망 일정  ' + (deadline || '협의 필요')].join('\n');
     try {
       await navigator.clipboard.writeText(message);

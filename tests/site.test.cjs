@@ -1,0 +1,120 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { Script } = require('node:vm');
+const { services, getService, contactUrl, pricingUrl, detailUrl } = require('../services.js');
+const stories = require('../stories.js');
+const { works, getWork, savedWorks } = require('../works.js');
+const brief = require('../brief.js');
+const motion = require('../motion.js');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const checkAsset = file => assert.ok(fs.statSync(path.join(root, file)).size > 0, file);
+
+test('정적 페이지의 공통 영역이 원본과 일치한다', () => {
+  execFileSync(process.execPath, ['scripts/sync-pages.cjs', '--check'], { cwd: root });
+});
+
+test('각 페이지의 메뉴, 로컬 파일과 스크립트를 확인한다', () => {
+  for (const page of fs.readdirSync(root).filter(file => file.endsWith('.html'))) {
+    const html = read(page);
+    const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
+    assert.equal(header.match(/aria-current="page"/g)?.length, 1, page);
+    for (const [, file] of html.matchAll(/(?:src|href)="([^"?#:]+)(?:[?#][^"]*)?"/g)) {
+      checkAsset(file);
+    }
+    const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(match => match[1]);
+    // 같은 페이지에 로드되는 고전 스크립트 사이의 전역 이름 충돌도 확인한다.
+    new Script(scripts.map(read).join('\n;\n'), { filename: page });
+  }
+});
+
+test('상품마다 제작 단계와 예시, 상담·요금·상세 링크가 맞는다', () => {
+  assert.deepEqual(Object.keys(stories).sort(), services.map(s => s.id).sort());
+  for (const service of services) {
+    assert.equal(getService(service.id), service);
+    const story = stories[service.id];
+    checkAsset('assets/' + service.cover);
+    assert.equal(story.steps.length, service.scope.length);
+    if (story.films) story.films.forEach(id => assert.ok(getWork(id), id));
+    else assert.ok(story.scenes.length);
+    assert.equal(detailUrl(service), 'product.html?id=' + service.id);
+    assert.equal(contactUrl(service), 'contact.html?product=' + service.id);
+    assert.equal(pricingUrl(service), 'pricing.html?type=' + service.type + '#' + service.id);
+  }
+  assert.equal(getService('invalid'), undefined);
+});
+
+test('작품 ID가 중복되지 않고 영상과 포스터가 존재한다', () => {
+  assert.equal(new Set(works.map(w => w.id)).size, works.length);
+  for (const work of works) {
+    checkAsset(work.src);
+    checkAsset(work.poster);
+  }
+  for (const [, id] of read('index.html').matchAll(/data-reel="([^"]+)"/g)) assert.ok(getWork(id), id);
+});
+
+test('저장 목록은 중복 및 삭제된 작품을 제외하고 손상된 데이터도 처리한다', t => {
+  const storage = new Map();
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: key => storage.get(key),
+    setItem: (key, value) => storage.set(key, value),
+  } });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete globalThis.localStorage;
+  });
+  savedWorks.write([works[0].id, 'invalid', works[0].id]);
+  assert.deepEqual(savedWorks.read(), [works[0]]);
+  storage.set(savedWorks.key, '{');
+  assert.deepEqual(savedWorks.read(), []);
+});
+
+test('상담 입력에서 선택 해제, 직접 입력, 숫자 단위와 자유 문구를 보존한다', () => {
+  assert.equal(brief.format('duration', undefined, '30', '초'), '');
+  assert.equal(brief.format('duration', '5분', '30', '초'), '5분');
+  assert.equal(brief.format('duration', brief.custom, '1.5', '분'), '1.5분');
+  assert.equal(brief.format('budget', brief.custom, '1,200'), '1,200만 원');
+  assert.equal(brief.format('deadline', brief.custom, '다음 달 초'), '다음 달 초');
+});
+
+test('받는 사람이 비어 있는 이메일 초안과 복사 문구가 일치한다', () => {
+  const draft = brief.compose('제품 광고 숏폼', { goal: 'A+B & C #1', references: ['향수', '', '틴트'] });
+  const url = new URL(draft.mailto);
+  assert.equal(url.protocol, 'mailto:');
+  assert.equal(url.pathname, '');
+  assert.equal(url.searchParams.get('body'), draft.message);
+  assert.match(draft.message, /향수, 틴트/);
+  assert.match(draft.message, /제작 편수  미정/);
+});
+
+test('히어로 단계 이동 지점과 진행 표시가 일치한다', () => {
+  const buttons = [...read('index.html').matchAll(/data-scene="(\d+)"/g)].map(m => Number(m[1]));
+  assert.deepEqual(buttons, motion.scenes.map((_, i) => i));
+  motion.scenes.forEach(({ start, stop }, i) => {
+    assert.equal(motion.sceneAt(start), i);
+    assert.equal(motion.sceneAt(stop), i);
+    assert.equal(motion.filled(start, i), 0);
+    assert.equal(motion.filled(1, i), 1);
+  });
+});
+
+test('양방향 스크롤 보간은 목표를 넘지 않고 끝점과 큰 이동은 즉시 반영한다', () => {
+  for (const [start, target] of [[.3, .52], [.52, .3]]) {
+    let p = start;
+    for (let i = 0; i < 100 && p !== target; i++) {
+      const next = motion.advance(p, target, 16);
+      assert.ok((next - p) * (target - p) > 0);
+      assert.ok((target - next) * (target - p) >= 0);
+      p = next;
+    }
+    assert.equal(p, target);
+  }
+  assert.equal(motion.advance(.14, 0, 16), 0);
+  assert.equal(motion.advance(.9, 1, 16), 1);
+  assert.equal(motion.advance(.1, .8, 16), .8);
+});

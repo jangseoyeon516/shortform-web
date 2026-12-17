@@ -4,7 +4,7 @@
   const stage = section.querySelector('#process');
   const get = selector => stage.querySelector(selector);
   const list = selector => [...stage.querySelectorAll(selector)];
-  const phone = get('.handset');
+  const frame = get('.glass');
   const anchor = get('.video-anchor');
   const wash = get('.camera-wash');
   const feed = get('.discovery');
@@ -65,15 +65,6 @@
   });
 
 
-  // 여러 단면을 쌓아 단말기가 옆으로 돌아갈 때에도 테두리 두께를 유지한다.
-  const layers = document.createDocumentFragment();
-  for (let i=-9;i<=9;i++) {
-    const edge = document.createElement('div');
-    edge.className = i === 0 ? 'edge key' : 'edge';
-    edge.style.transform = 'translateZ(calc('+i*.005+'em * var(--shell)))';
-    layers.append(edge);
-  }
-  phone.prepend(layers);
   // 18fps 편집 소스에서 측정한 각 컷의 시작 프레임과 마지막 경계.
   const frames=[0,41,53,80,108,125,144,191,224,245];
   const total=frames[frames.length-1];
@@ -188,12 +179,11 @@
     [.374,0,-1,-5,14,-6,1.14],
     [.427,-24,0,0,0,0,1],
     [.51,-24,0,0,0,0,1],
-    [.59,0,-2,-11,-182,-12,.88],
-    [.665,21,-2,-4,-378,6,.97],
-    [.755,21,-2,1,-365,1,.97],
-    [.827,0,0,-7,-338,-9,1.07],
-    [.92,-22,0,0,-360,0,1],
-    [1,-22,0,0,-360,0,1]
+    [.62,-24,0,0,0,0,1],
+    [.78,21,-2,0,0,0,1],
+    [.827,0,0,-7,22,-9,1.07],
+    [.92,-22,0,0,0,0,1],
+    [1,-22,0,0,0,0,1]
   ];
   function poseAt(p) {
     let i=1;
@@ -204,9 +194,8 @@
   }
   function placeVideo(p) {
     let [,x,y,rx,ry,rz,scale] = poseAt(p);
-    const shoot=windowAt(p,.375,.427,.51,.568);
-    const editing=windowAt(p,.59,.62,.78,.845);
-    const shell=windowAt(p,.536,.57,.598,.619);
+    const shoot=windowAt(p,.375,.427,.62,.69);
+    const editing=windowAt(p,.51,.62,.78,.845);
     const finish=fade(p,.827,.92);
     const focus=fade(p,.044,.135);
     const entry=opening();
@@ -227,7 +216,7 @@
     y+=(monitor.y-y)*editing;
     scale+=(monitor.scale-scale)*editing;
     rx*=1-editing;
-    ry+=(-360-ry)*editing;
+    ry*=1-editing;
     rz*=1-editing;
 
     // 피드 중앙 열의 빈 자리와 동영상의 좌표를 공유한다.
@@ -254,14 +243,12 @@
     if(reduced.matches) rx=ry=rz=0;
     const position='translate3d('+px+'px,'+py+'px,0)';
     anchor.style.transform=position;
-    phone.style.setProperty('--shell',shell);
-    phone.classList.toggle('open',shell===0);
-    phone.style.transform='rotateZ('+rz+'deg) rotateY('+ry+'deg) rotateX('+rx+'deg) scale('+scale+')';
+    frame.style.transform='rotateZ('+rz+'deg) rotateY('+ry+'deg) rotateX('+rx+'deg) scale('+scale+')';
     light.style.transform=position;
     light.style.opacity=.75-.59*windowAt(p,.152,.204,.33,.39);
-    wash.style.opacity=shoot;
-    phone.style.setProperty('--tile',1-focus);
-    phone.style.setProperty('--flash',windowAt(p,.011,.046,.074,.119));
+    wash.style.opacity=windowAt(p,.375,.427,.522,.568);
+    frame.style.setProperty('--tile',1-focus);
+    frame.style.setProperty('--flash',windowAt(p,.011,.046,.074,.119));
     tileUI.style.opacity=1-fade(p,.045,.104);
     previewToggle.style.transform='translate(-50%,-50%) '+position+' rotate('+rz+'deg)';
     previewToggle.style.opacity=settled*(1-fade(p,0,.043));
@@ -319,7 +306,7 @@
     intro.style.transform='translateY(-50%) translate3d('+(compact?0:-60*leave)+'px,'+(compact?45*leave:0)+'px,0)';
     const fades=[
       windowAt(p,.185,.232,.316,.36),
-      windowAt(p,.387,.438,.514,.575),
+      windowAt(p,.387,.438,.51,.535),
       windowAt(p,.585,.627,.78,.83),
       fade(p,.86,.92)
     ];
@@ -332,16 +319,16 @@
       chapter.style.transform='translateY(calc('+(compact?'0%':'-50%')+' + '+offset+'px))';
     });
     finder.style.opacity=windowAt(p,.408,.436,.512,.55);
-    timeline.style.opacity=windowAt(p,.596,.62,.78,.811);
+    timeline.style.opacity=windowAt(p,.582,.62,.78,.811);
     const through=range(p,.62,.78);
-    if(p>.59 && p<.82) drawTimeline(through);
-    const productTime = range(p,.37,.571)*5.15;
+    if(p>.567 && p<.82) drawTimeline(through);
+    const productTime = range(p,.37,.61)*5.15;
     time.textContent=stamp(productTime);
-    detail.style.opacity=windowAt(p,.328,.368,.54,.583);
+    detail.style.opacity=p<.619 ? fade(p,.328,.368) : 0;
     if(p<.36 || (p>.53 && p<.86)) {
       setStoryTime(p<.36 ? 5.95+range(p,.146,.316)*.58 : through*editDuration);
     }
-    if(p>.14 && p<.59) setProductTime(productTime);
+    if(p>.14 && p<.62) setProductTime(productTime);
     film.style.opacity=1-fade(p,.112,.165)+fade(p,.842,.89);
     const area=p<.165?'intro':p>.841?'final':'';
     if(area!==playingArea) {

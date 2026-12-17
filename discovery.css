@@ -53,7 +53,7 @@
   opacity:var(--vignette,1);
 }
 .glass {
-  border-radius:calc(.148em * var(--shell) + .08em * var(--tile));
+  border-radius:calc(.08em * var(--tile));
   box-shadow:0 0 0 calc(.011em * var(--flash)) #dbcdff,0 .04em .24em rgb(0 0 0 / calc(.35 * var(--tile)));
 }
 .tile-ui {

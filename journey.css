@@ -3,7 +3,7 @@
   height: 485vh;
   height: 555svh;
   --pad: max(6vw, (100vw - 1560px) / 2);
-  --phone: min(22vw, clamp(26cqh, 45cqh - 126px, 30cqh), 390px);
+  --video-unit: min(22vw, clamp(26cqh, 45cqh - 126px, 30cqh), 390px);
   --tone: #bcaff8;
 }
 #process {
@@ -122,46 +122,20 @@
 }
 [data-scene]::after { transform-origin:left; transform:scaleX(var(--filled,0)); background:var(--tone); opacity:1; }
 
-/* 회전하는 단말기. 본체의 옆면과 앞뒷면을 서로 다른 깊이에 배치한다. */
+/* 촬영부터 편집까지 같은 세로 프레임을 이어 쓴다. */
 .video-anchor {
-  --shell:0;
   position:absolute;
   top:48%; left:50%;
-  width:var(--phone);
+  width:var(--video-unit);
   aspect-ratio:1/2;
-  margin-left:calc(var(--phone) * -.5);
-  margin-top:calc(0px - var(--phone));
-  font-size:var(--phone);
+  margin-left:calc(var(--video-unit) * -.5);
+  margin-top:calc(0px - var(--video-unit));
+  font-size:var(--video-unit);
   transform-style:preserve-3d;
 }
-.handset,.device-front,.device-back,.edge {
-  position:absolute; inset:0;
-  border-radius:.157em;
-}
-.handset { transform-style:preserve-3d; }
-.device-front,.device-back {
-  backface-visibility:hidden;
-  background:linear-gradient(120deg,#fbfaff,#605776 15%,#e4dafe 28%,#302a47 51%,#a397bd 70%,#faf5ff 82%,#655f74);
-  box-shadow:inset 0 0 0 .003em #ffffffc4;
-}
-.device-front { transform:translateZ(calc(.046em * var(--shell))); }
-.edge,.device-back,.earpiece,.glass::after { opacity:var(--shell); }
-.handset.open .edge,.handset.open .device-back { display:none; }
-.edge {
-  background:linear-gradient(#c4b7d5 0%,#6d627f 2%,#eae1ff 5%,#9487a7 8%,#38314c 23%,#58516d 58%,#ac9cbb 85%,#e2d5fa 94%,#625873 98%,#d9d2ec);
-}
-.edge.key::before,.edge.key::after {
-  content:""; position:absolute; top:22%; left:-.014em;
-  width:.026em; height:.21em; border-radius:.024em;
-  box-shadow:0 0 .01em #1a142d;
-  background:linear-gradient(90deg,#524565,#dfd7ff,#54416c);
-}
-.edge.key::after { top:34%; }
 .glass {
   position:absolute;
-  inset:calc(.012em * var(--shell)) calc(-.0625em + .0745em * var(--shell));
-  border:calc(.024em * var(--shell)) solid #07060a;
-  border-radius:calc(.148em * var(--shell));
+  inset:0 -.0625em;
   overflow:hidden;
   background:#151119;
   isolation:isolate;
@@ -170,44 +144,7 @@
   position:absolute; inset:0; display:block;
   width:100%; height:100%; object-fit:cover;
 }
-.glass::after {
-  content:""; position:absolute; inset:0;
-  background:linear-gradient(115deg,#fff3,transparent 30%,transparent 75%,#fff1);
-  pointer-events:none;
-}
-.earpiece {
-  position:absolute;
-  width:28%; height:3.9%;
-  top:1.65%; left:36%;
-  border-radius:.2em; background:#07070b;
-}
-.earpiece::after {
-  content:""; position:absolute; right:6%; top:23%; aspect-ratio:1; height:54%;
-  border-radius:50%; background:radial-gradient(circle at 66% 30%,#6355a9,#121228 35%,#242332 68%,#07070a);
-}
 .finished,.detail { opacity:0; }
-.device-back {
-  transform:rotateY(180deg) translateZ(.046em);
-  background:linear-gradient(117deg,#ece4ff,#aaa1d8 23%,#68548d 63%,#aa95db);
-  box-shadow:inset 0 0 0 .006em #efedff94,inset 0 0 0 .014em #27213970;
-}
-.device-back>img {
-  position:absolute; width:20%; top:46%; left:40%; filter:grayscale(1) brightness(.35); opacity:.65;
-}
-.cameras {
-  position:absolute; top:.066em; left:.066em; width:.46em; height:.46em;
-  border-radius:.12em; background:linear-gradient(150deg,#ece5ff,#9c90b7);
-  box-shadow:inset 0 0 0 .005em #daceef,0 .012em .022em #39286688;
-}
-.cameras i {
-  position:absolute; width:.19em; height:.19em; border-radius:50%;
-  left:.03em; top:.025em;
-  background:radial-gradient(circle at 56% 39%,#b4aff3 0%,#58477d 4%,#08091a 10%,#171c38 21%,#050513 30%,#17142b 41%,#080713 50%,#191824 59%,#292339 62%,#f8f2ff 66%,#67528a 70%);
-  box-shadow:.004em .007em .015em #100a32aa;
-}
-.cameras i:nth-child(2) { top:.244em; }
-.cameras i:nth-child(3) { left:.24em; top:.135em; }
-.cameras::after { content:""; position:absolute; right:.089em; top:.034em; width:.088em; height:.088em; border-radius:50%; background:#fff4d7; }
 
 /* 기획 시안, 촬영 프레임, 편집 타임라인 */
 .storyboard { position:absolute; inset:0; }
@@ -215,7 +152,7 @@
 .take {
   position:absolute;
   top:48%; left:50%;
-  width:calc(var(--phone) * 1.125);
+  width:calc(var(--video-unit) * 1.125);
   aspect-ratio:9/16;
   object-fit:cover;
   translate:-50% -50%;
@@ -348,7 +285,7 @@
 
 
 @media (orientation:portrait) {
-  #services { --phone:min(49vw,22cqh); --pad:5vw; height:515svh; }
+  #services { --video-unit:min(49vw,22cqh); --pad:5vw; height:515svh; }
   #process { --compact:1; }
   .chapter { top:auto; text-align:center; bottom:15svh; width:90%; }
   .chapter,.chapter.capture,.chapter.delivery { left:5%; }
@@ -368,7 +305,7 @@
   .camera-wash { background:linear-gradient(#090a0cdb,transparent 23% 41%,#121315 68%); }
 }
 @media (max-height:680px) and (orientation:portrait) {
-  #services { --phone:min(45vw,19cqh); }
+  #services { --video-unit:min(45vw,19cqh); }
   .chapter-nav { bottom:1.5svh; }
   .chapter { bottom:12svh; }
   .chapter h2 { font-size:min(5.85vw,22px); }
@@ -378,7 +315,7 @@
   #process .samples button { padding-inline:12px; font-size:14px; }
 }
 @media (max-height:560px) and (orientation:landscape) {
-  #services { --phone:26cqh; --pad:4vw; }
+  #services { --video-unit:26cqh; --pad:4vw; }
   .chapter { width:40vw; }
   .chapter .step { font-size:12px; }
   .chapter h2 { font-size:min(4.4vw,7.2svh); }

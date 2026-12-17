@@ -176,15 +176,6 @@ dialog.library::backdrop { background:rgb(3 3 7 / .8); }
 .panel-body .action { margin-top:26px; width:100%; }
 #viewer { width:min(91vw,48dvh,490px); background:#09090b; overflow:hidden; }
 #viewer video { display:block; width:100%; aspect-ratio:9/16; }
-#inquiry label { display:block; font-size:15px; margin-top:19px; }
-#inquiry :is(input,textarea,select) {
-  border:1px solid #49494f; color:#fff; padding:12px; width:100%; resize:vertical;
-  font:450 16px/1.45 Pretendard,sans-serif; letter-spacing:-.02em;
-  border-radius:9px; background:#121316; margin-top:6px;
-}
-#inquiry [role="status"]:empty { display:none; }
-#inquiry [role="status"] { text-align:center; font-size:14px; color:#d2c2ff; }
-#inquiry h2 { padding-right:28px; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .product-open img,.product-open svg,.watch-grid img { transition:transform .25s ease; }
   .product-open:hover img { transform:translateY(-4px); }
@@ -227,3 +218,5 @@ dialog.library::backdrop { background:rgb(3 3 7 / .8); }
   .to-products { margin-left:8px; gap:3px; font-size:12px; }
   .to-products svg { display:none; }
 }
+
+.library a.action { color:white; text-decoration:none; }

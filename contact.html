@@ -3,11 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0D0A14">
-  <title>상담하기 | 영상 제작 스튜디오</title>
+  <meta name="theme-color" content="#101113">
+  <title>제작 상담 | BARO STUDIO</title>
+  <meta name="description" content="제작 상품과 참고 영상을 선택하고 영상 제작 상담 내용을 작성하세요.">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="quote.css">
+  <link rel="stylesheet" href="contact.css">
+  <script defer src="services.js"></script>
+  <script defer src="works.js"></script>
+  <script defer src="contact.js"></script>
 </head>
-<body>
+<body id="top">
   <header class="site-header">
     <nav aria-label="주요 메뉴">
       <a class="wordmark" href="index.html" aria-label="바로 스튜디오 홈">
@@ -19,15 +26,105 @@
         <a href="portfolio.html">포트폴리오</a>
         <a href="pricing.html">요금 안내</a>
       </div>
-      <a class="contact-link" href="contact.html" aria-current="page">상담하기
+      <a class="contact-link" href="#top" aria-current="page">상담하기
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 19 19 5M6 5h13v13"/>
         </svg>
       </a>
     </nav>
   </header>
-  <main>
-    <section id="contact" aria-label="상담"></section>
+  <main class="quote consultation" id="contact">
+    <h1>제작 상담<span>.</span></h1>
+    <p class="intro-copy">정해진 내용만 입력하고 이메일 초안으로 열어 보세요.</p>
+    <div class="brief-grid">
+      <form id="request-form" autocomplete="off">
+        <fieldset>
+          <legend>어떤 영상을 만들고 싶으세요?</legend>
+          <div class="kind">
+            <label><input type="radio" name="kind" value="short"><span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>숏폼 영상</span></label>
+            <label><input type="radio" name="kind" value="class"><span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>강의 영상</span></label>
+            <label><input type="radio" name="kind" value="unknown" checked><span>아직 미정</span></label>
+          </div>
+          <label class="field" hidden id="product-field">제작 상품<select name="product"></select></label>
+        </fieldset>
+        <fieldset>
+          <legend>제작 범위와 일정</legend>
+          <div class="pair">
+            <label class="field">제작 편수<input name="count" maxlength="30" placeholder="예) 3편"></label>
+            <label class="field">한 편당 길이<input name="duration" maxlength="30" placeholder="예) 30초"></label>
+            <label class="field">희망 일정<input name="deadline" maxlength="40" placeholder="예) 다음 달 중순"></label>
+            <label class="field">전체 예산<input name="budget" maxlength="40" placeholder="예) 200만 원 이내"></label>
+          </div>
+          <label class="field">제작 목적과 요청사항
+            <textarea name="goal" rows="4" maxlength="1000" placeholder="어디에 올릴 영상인가요? 전달할 메시지와 준비된 자료를 알려주세요."></textarea>
+          </label>
+          <p id="prompt"></p>
+        </fieldset>
+        <fieldset>
+          <legend>참고 영상</legend>
+          <div id="references"></div>
+          <button type="button" class="text-link" id="pick" aria-haspopup="dialog">＋ 포트폴리오에서 선택</button>
+          <label class="field">외부 영상 링크 또는 제목<input name="reference" maxlength="500" placeholder="참고할 영상 주소나 제목을 입력해 주세요"></label>
+        </fieldset>
+      </form>
+      <aside class="receipt" aria-labelledby="preview-title">
+        <div class="receipt-heading">
+          <h2 id="preview-title">상담 내용 미리보기</h2>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 5h6"/></svg>
+        </div>
+        <div class="summary-item">
+          <img alt="" src="assets/mark.svg">
+          <div><small>제작 상품</small><strong></strong></div>
+        </div>
+        <dl id="summary"></dl>
+        <a class="go" id="mail"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>이메일 초안 열기</a>
+        <button type="button" id="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>상담 내용 복사</button>
+        <p role="status"></p>
+        <textarea aria-label="복사할 상담 내용" rows="6" hidden readonly></textarea>
+        <p class="hint">이메일 앱에서 받는 사람을 입력하고 직접 보내 주세요. 이 페이지에서는 전송되지 않아요.</p>
+      </aside>
+    </div>
+    <dialog id="picker" class="library" aria-labelledby="picker-title">
+      <div class="picker-header"><h2 id="picker-title">참고 영상 선택</h2><button type="button" aria-label="닫기">×</button></div>
+      <div id="work-options"></div>
+      <button type="button" class="go" id="apply">선택 완료</button>
+    </dialog>
   </main>
+  <footer class="library">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html" aria-label="바로 스튜디오 홈">
+            <img src="assets/mark.svg" alt="" width="32" height="32">
+            <span>BARO<span class="studio"> STUDIO</span></span>
+          </a>
+          <p>숏폼 광고와 강의 영상을 기획하고 제작합니다.</p>
+        </div>
+        <nav aria-label="하단 메뉴" class="footer-links">
+          <div>
+            <h3>제작 상품</h3>
+            <a href="index.html?type=short#products">숏폼 영상</a>
+            <a href="index.html?type=class#products">강의 영상</a>
+          </div>
+          <div>
+            <h3>스튜디오</h3>
+            <a href="index.html#services">제작 과정</a>
+            <a href="index.html#examples">제작 예시</a>
+          </div>
+          <div>
+            <h3>고객 지원</h3>
+            <a href="index.html#faq">자주 묻는 질문</a>
+            <a href="#top">상담하기</a>
+          </div>
+        </nav>
+      </div>
+      <div class="footer-base">
+        <small>© BARO STUDIO. All rights reserved.</small>
+        <a class="back-top" href="#top">맨 위로
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

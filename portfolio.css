@@ -155,3 +155,5 @@
   .viewer-actions .request { flex-basis:auto; order:0; font-size:14px; }
   .viewer-info h2 { font-size:17px; }
 }
+
+.cinema a.request { min-height:43px; text-decoration:none; color:#fff; display:flex; align-items:center; justify-content:center; }

@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="styles.css?v=catalog">
   <link rel="stylesheet" href="library.css?v=catalog">
   <link rel="stylesheet" href="quote.css">
-  <link rel="stylesheet" href="contact.css">
+  <link rel="stylesheet" href="contact.css?v=choices">
   <script defer src="services.js?v=catalog"></script>
   <script defer src="works.js"></script>
-  <script defer src="contact.js"></script>
+  <script defer src="contact.js?v=choices"></script>
 </head>
 <body id="top">
   <header class="site-header">
@@ -36,7 +36,7 @@
   </header>
   <main class="quote consultation" id="contact">
     <h1>제작 상담<span>.</span></h1>
-    <p class="intro-copy">정해진 내용만 입력하고 이메일 초안으로 열어 보세요.</p>
+    <p class="intro-copy">정해진 항목만 선택하면 상담 내용을 정리해 드려요.</p>
     <div class="brief-grid">
       <form id="request-form" autocomplete="off">
         <fieldset>
@@ -50,27 +50,55 @@
         </fieldset>
         <fieldset>
           <legend>제작 범위와 일정</legend>
-          <div class="pair">
-            <label class="field">제작 편수<input name="count" maxlength="30" placeholder="예) 3편"></label>
-            <label class="field">한 편당 길이<input name="duration" maxlength="30" placeholder="예) 30초"></label>
-            <label class="field">희망 일정<input name="deadline" maxlength="40" placeholder="예) 다음 달 중순"></label>
-            <label class="field">전체 예산<input name="budget" maxlength="40" placeholder="예) 200만 원 이내"></label>
+          <p class="options-help">아직 정하지 않은 항목은 건너뛰세요. 선택한 값을 다시 누르면 해제돼요.</p>
+          <div class="choice" data-key="count" role="group" aria-labelledby="count-label">
+            <span id="count-label">제작 편수</span>
+            <div class="options"></div>
+            <div class="custom" hidden>
+              <input name="count" aria-label="제작 편수 직접 입력" inputmode="numeric" maxlength="8" placeholder="편수 입력">
+              <span>편</span>
+            </div>
           </div>
-          <label class="field">제작 목적과 요청사항
+          <div class="choice" data-key="duration" role="group" aria-labelledby="duration-label">
+            <span id="duration-label">한 편당 길이</span>
+            <div class="options"></div>
+            <div class="custom" hidden>
+              <input name="duration" aria-label="한 편당 길이 직접 입력" inputmode="decimal" maxlength="10" placeholder="길이 입력">
+              <select name="unit" aria-label="길이 단위"><option>초</option><option>분</option><option>시간</option></select>
+            </div>
+          </div>
+          <div class="choice" data-key="deadline" role="group" aria-labelledby="deadline-label">
+            <span id="deadline-label">희망 일정</span>
+            <div class="options"></div>
+            <div class="custom" hidden>
+              <input name="deadline" aria-label="희망 일정 직접 입력" maxlength="60" placeholder="예) 다음 달 중순까지">
+            </div>
+          </div>
+          <div class="choice" data-key="budget" role="group" aria-labelledby="budget-label">
+            <span id="budget-label">전체 예산</span>
+            <div class="options"></div>
+            <div class="custom" hidden>
+              <input name="budget" aria-label="전체 예산 직접 입력" inputmode="decimal" maxlength="15" placeholder="예산 입력">
+              <span>만 원</span>
+            </div>
+          </div>
+          <label class="field">제작 목적과 요청사항 (선택)
             <textarea name="goal" rows="4" maxlength="1000" placeholder="어디에 올릴 영상인가요? 전달할 메시지와 준비된 자료를 알려주세요."></textarea>
           </label>
           <p id="prompt"></p>
         </fieldset>
         <fieldset>
-          <legend>참고 영상</legend>
+          <legend>참고 영상 (선택)</legend>
           <div id="references"></div>
           <button type="button" class="text-link" id="pick" aria-haspopup="dialog">＋ 포트폴리오에서 선택</button>
           <label class="field">외부 영상 링크 또는 제목<input name="reference" maxlength="500" placeholder="참고할 영상 주소나 제목을 입력해 주세요"></label>
         </fieldset>
+        <div class="quick-preview"><button type="button" id="jump">상담 내용 확인 <span aria-hidden="true">↓</span></button></div>
       </form>
-      <aside class="receipt" aria-labelledby="preview-title">
+      <aside class="receipt" tabindex="-1" aria-labelledby="preview-title">
         <div class="receipt-heading">
           <h2 id="preview-title">상담 내용 미리보기</h2>
+          <button type="button" id="edit">수정하기</button>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 5h6"/></svg>
         </div>
         <div class="summary-item">

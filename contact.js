@@ -27,7 +27,6 @@
     const options = services.filter(service => service.type === kind)
       .map(service => new Option(service.name, service.id));
     fields.product.replaceChildren(new Option('상담 후 결정', ''), ...options);
-    fields.duration.placeholder = kind === 'class' ? '예) 20분' : '예) 30초';
   }
   setProducts();
   if (initial) fields.product.value = initial.id;
@@ -86,17 +85,97 @@
     picker.close();
   });
 
+  const choices = new Map();
+  const presets = {
+    count: ['1편', '3편', '5편', '10편'],
+    deadline: ['1주 이내', '2주 이내', '한 달 이내'],
+    budget: ['50만 원 미만', '50~100만 원', '100~300만 원']
+  };
+  const lengths = {
+    short: ['15초', '30초', '60초'],
+    class: ['5분', '10분', '20분', '30분'],
+    unknown: ['30초', '1분', '5분', '10분']
+  };
+  const previous = new Map();
+  let activeKind = fields.kind.value;
+
+  function renderChoices(key) {
+    const group = find('[data-key="' + key + '"]');
+    const options = group.querySelector('.options');
+    const custom = group.querySelector('.custom');
+    const items = key === 'duration' ? lengths[fields.kind.value] : presets[key];
+    const controls = [...items, '직접 입력'].map(text => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      button.addEventListener('click', () => {
+        if (choices.get(key) === text) choices.delete(key);
+        else choices.set(key, text);
+        sync();
+        if (!custom.hidden) fields[key].focus();
+        update();
+      });
+      return button;
+    });
+    function sync() {
+      for (const button of controls) button.setAttribute('aria-pressed', choices.get(key) === button.textContent);
+      custom.hidden = choices.get(key) !== '직접 입력';
+      fields[key].disabled = custom.hidden;
+    }
+    options.replaceChildren(...controls);
+    sync();
+  }
+
+  function changeKind() {
+    previous.set(activeKind, { product: fields.product.value, length: choices.get('duration'),
+      duration: fields.duration.value, unit: fields.unit.value });
+    activeKind = fields.kind.value;
+    const state = previous.get(activeKind);
+    setProducts();
+    fields.product.value = state?.product || '';
+    fields.duration.value = state?.duration || '';
+    fields.unit.value = state?.unit || (activeKind === 'class' ? '분' : '초');
+    choices.set('duration', state?.length);
+    renderChoices('duration');
+  }
+
+  function value(key) {
+    const raw = fields[key].value.trim();
+    if (!find('[data-key="' + key + '"]')) return raw;
+    const choice = choices.get(key);
+    if (choice !== '직접 입력') return choice || '';
+    if (!raw || key === 'deadline') return raw;
+    const number = raw.replaceAll(',', '');
+    if (!/^\d+(\.\d+)?$/.test(number)) return raw;
+    const units = { count:'편', duration:fields.unit.value, budget:'만 원' };
+    return Number(number).toLocaleString('ko-KR', { maximumFractionDigits: 6 }) + units[key];
+  }
+
+  fields.unit.value = activeKind === 'class' ? '분' : '초';
+  for (const group of form.querySelectorAll('.choice')) renderChoices(group.dataset.key);
+
+  const receipt = find('.receipt');
+  const jump = find('#jump');
+  jump.addEventListener('click', () => {
+    receipt.focus({ preventScroll:true });
+    receipt.scrollIntoView({ block:'start' });
+  });
+  find('#edit').addEventListener('click', () => {
+    find('.kind input:checked').focus({ preventScroll:true });
+    form.scrollIntoView({ block:'start' });
+  });
+
   let message;
   function update() {
     const service = services.find(item => item.id === fields.product.value);
     const kind = { short:'숏폼 영상', class:'강의 영상', unknown:'상담 후 결정' }[fields.kind.value];
     const title = service?.name || kind;
     const image = find('.summary-item img');
-    image.src = 'assets/' + (service?.cover || 'mark.svg');
+    const src = 'assets/' + (service?.cover || 'mark.svg');
+    if (image.getAttribute('src') !== src) image.src = src;
     image.classList.toggle('logo', !service);
     find('.summary-item strong').textContent = title;
     find('#prompt').textContent = service?.note || '';
-    const value = key => fields[key].value.trim();
     const films = [...selectedWorks().map(work => work.title), value('reference')].filter(Boolean);
     const entries = [
       ['제작 편수', value('count')], ['한 편당 길이', value('duration')],
@@ -121,7 +200,7 @@
     status.textContent = '';
   }
   form.addEventListener('input', event => {
-    if (event.target.name === 'kind') setProducts();
+    if (event.target.name === 'kind') changeKind();
     update();
   });
   form.addEventListener('submit', event => event.preventDefault());

@@ -7,10 +7,10 @@ function createStreetCanvas(canvas,poster,onProjection) {
   // 60개 보행 프레임과 배경은 서로 다른 시간으로 진행한다.
   const stride=60, last=stride-1, steps=48;
   const street=new Image();
-  street.src='cinema/passing/street.webp';
+  street.src='cinema/passing/street.webp?v=29';
   street.addEventListener('load',schedule);
-  // 보행 주기의 머리 높이(864px 기준). 회전 첫 컷을 지금 보이는 높이에서 시작한다.
-  const headY=[-2,-3,-5,-8,-13,-18,-20,-21,-21,-22,-23,-23,-25,-28,-30,-33,-33,-33,-36,-35,-34,-31,-28,-21,-17,-14,-12,-8,-4,-2];
+  // 보행 주기의 머리 높이(941px 기준). 회전 첫 컷을 지금 보이는 높이에서 시작한다.
+  const headY=[24,24,20,17,11,7,4,2,1,0,0,-2,-4,-6,-10,-12,-14,-17,-19,-19,-18,-15,-11,-6,1,8,12,17,21,24];
   const sources=new Map(),bitmaps=new Map(),loading=new Set(),failed=new Set();
   let queue=[],wanted=new Set(),raf=0,view,lastTime=0,phase=0,seconds=0;
   let shown=-1;
@@ -26,7 +26,9 @@ function createStreetCanvas(canvas,poster,onProjection) {
     }
     ctx.save();
     ctx.translate(left,top);
-    ctx.scale(sw/1536,sh/864);
+    ctx.scale(sw/1672,sh/941);
+    ctx.save();
+    ctx.scale(1672/1536,941/864);
     // 카메라와 같은 방향으로 걷는 인물 뒤로 유리창과 나무가 계속 지나간다.
     const distance=seconds*329+17*Math.sin(seconds*.85)+420;
     const offset=distance%street.naturalWidth;
@@ -34,33 +36,35 @@ function createStreetCanvas(canvas,poster,onProjection) {
     ctx.drawImage(street,offset,0,span,864,0,0,span,864);
     if(span<1536)ctx.drawImage(street,0,0,1537-span,864,span-1,0,1537-span,864);
 
+    ctx.restore();
+
     // 실제 걸음의 상하 움직임에 카메라의 작은 추적 오차만 더한다.
     const settle=1-smooth(clamp(view.p/.008));
     const x=(18*Math.sin(seconds*.79)+9*Math.sin(seconds*1.38))*settle;
     const y=4.5*Math.sin(seconds*1.3)+3.4*Math.sin(phase*Math.PI/7.5);
     ctx.translate(668+x,422+y);
-    const zoom=1.066+.014*Math.sin(seconds*.68)*settle;
+    const zoom=1+.006*Math.sin(seconds*.68)*settle;
     ctx.scale(zoom,zoom);
     ctx.translate(-668,-422);
-    // 각 파일은 상체, 손과 휴대폰, 같은 인물의 눈을 뜬 컷을 담는다.
-    ctx.drawImage(image,0,0,824,832,64,16,824,832);
-    const cycle=Math.floor(phase/stride);
-    const early=shown>=5 && shown<=14, late=shown>=41 && shown<=53;
-    const blink=early ? cycle%7===1 || cycle%7===6 : cycle%7===3;
-    if((early||late) && !blink)ctx.drawImage(image,824,400,188,216,630,188,188,216);
 
-    // 팔은 보폭에 약간 늦게 따라오며, 손목의 각도는 더 천천히 변한다.
+    // 원본 1672×941 좌표를 유지하고, 텍스처 각 부분을 캔버스에 한 번만 그린다.
+    ctx.drawImage(image,0,0,896,992,64,0,896,992);
+    const cycle=Math.floor(phase/stride);
+    const early=shown>=6 && shown<=14, late=shown>=43 && shown<=51;
+    const blink=early ? cycle%7===1 || cycle%7===6 : cycle%7===3;
+    if((early||late) && blink)ctx.drawImage(image,896,500,200,190,674,228,200,190);
+
     const hand=bitmaps.get(handAt(shown)) || image;
-    ctx.translate(835,856);
-    ctx.rotate(-.031*Math.sin(seconds*1.07)-.019*Math.sin(seconds*1.69));
-    ctx.drawImage(hand,824,0,424,368,776-835,480-856,424,368);
+    ctx.translate(846,900);
+    ctx.rotate(-.025*Math.sin(seconds*1.07)-.016*Math.sin(seconds*1.69));
+    ctx.drawImage(hand,896,0,544,480,752-846,512-900,544,480);
     ctx.restore();
   }
   function schedule(){
     if(!raf && view && !document.hidden)raf=requestAnimationFrame(render);
   }
   async function decode(id){
-    const url=id===last+steps?'cinema/shoulder.webp':id<=last?'cinema/passing/'+String(id).padStart(3,'0')+'.webp?v=28b':
+    const url=id===last+steps?'cinema/shoulder.webp':id<=last?'cinema/passing/'+String(id).padStart(3,'0')+'.webp?v=29':
       'cinema/orbit/'+String(id-last).padStart(3,'0')+'.webp?v=27b';
     if(location.protocol==='file:' || !window.createImageBitmap){
       const image=new Image();
@@ -113,7 +117,7 @@ function createStreetCanvas(canvas,poster,onProjection) {
     raf=0;
     const {p,w,h,edge,head,foot,compact,playing}=view;
     if(p>=.043 || document.hidden || !w || !h){lastTime=0;return;}
-    const ratio=Math.min(window.devicePixelRatio||1,2304/w,2048/h);
+    const ratio=Math.min(window.devicePixelRatio||1,3360/w,2560/h,Math.sqrt(6500000/(w*h)));
     const pw=Math.round(w*ratio),ph=Math.round(h*ratio);
     const resized=canvas.width!==pw||canvas.height!==ph;
     if(resized){canvas.width=pw;canvas.height=ph;}
@@ -149,17 +153,17 @@ function createStreetCanvas(canvas,poster,onProjection) {
     // 귀 뒤를 지나는 동안에만 카메라가 가까워지고, 회전이 끝나면 어깨 너머 구도에 안착한다.
     const arc=Math.sin(t*Math.PI)**2;
     const join=shown>last ? 1-smooth(clamp(t/.18)) : 0;
-    const scale=Math.max((w-2*edge)/1672,h*(1-(head+foot)/100)/941)*(1+arc*(compact?.045:.16)+.10*join);
+    const scale=Math.max((w-2*edge)/1672,h*(1-(head+foot)/100)/941)*(1+arc*(compact?.045:.16));
     const sw=1672*scale,sh=941*scale;
     const endX=w*(compact?.695:.67)-1124*scale;
     const endY=h*.65-614*scale;
     const startX=w/2-(compact?.584:.5)*sw;
     const pan=compact?smooth(clamp(t/.43))*(1-smooth(clamp((t-.5)/.45))):arc;
     const x=mix(startX,endX,smooth(t))+sw*pan*(compact?.17:.068);
-    const y=mix(h*(.5+(head-foot)/200)-.515*sh,endY,smooth(t))+sh*(arc*.055+join*headY[Math.floor(index/2)]/864);
+    const y=mix(h*(.5+(head-foot)/200)-.515*sh,endY,smooth(t))+sh*(arc*.055+join*headY[Math.floor(index/2)]/941);
     const left=Math.min(edge,Math.max(w-edge-sw,x));
     const top=Math.min(h*head/100,Math.max(h*(1-foot/100)-sh,y));
-    if(image!==poster||poster.naturalWidth){
+    if(poster.naturalWidth || (image!==poster && (shown>last || street.naturalWidth))){
       if(shown<=last)drawWalk(shown<0?null:image,left,top,sw,sh);
       else ctx.drawImage(image,left,top,sw,sh);
       canvas.style.opacity='1';

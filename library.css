@@ -5,7 +5,7 @@
   min-height:44px; margin-left:24px; font-size:clamp(13px,1.12vw,19px);
   color:#cbb6ff; font-weight:650; letter-spacing:-.03em; text-decoration:none;
 }
-.to-products svg, footer.library svg { width:1.12em; transform:rotate(90deg); }
+.to-products svg { width:1.12em; transform:rotate(90deg); }
 .to-products:hover { color:#fff; }
 .delivery .to-products { font-size:14px; }
 .library, .library * { box-sizing:border-box; }
@@ -28,7 +28,7 @@ main > .library {
   font-size:clamp(28px,2.7vw,41px); line-height:1.23; font-weight:760;
   letter-spacing:-.055em;
 }
-.library-head,.filters,.brief-band,footer.library .wrap,.action {
+.library-head,.filters,.brief-band,.action {
   display:flex; align-items:center; justify-content:space-between;
 }
 .filters { gap:8px; }
@@ -115,12 +115,42 @@ main > .library {
 }
 .library .action:hover { background:#8365e4; }
 .action svg { width:20px; }
-footer.library { background:#0c0d0f; padding:36px 0; }
-footer.library a {
-  text-decoration:none; color:inherit; display:flex; align-items:center; min-height:44px;
+footer.library { background:#0b0c0e; border-top:1px solid #292a2d; }
+:where(footer.library) a { display:inline-flex; align-items:center; color:inherit; text-decoration:none; }
+.footer-main {
+  display:grid; grid-template-columns:1fr minmax(48%,410px); gap:32px;
+  padding-block:clamp(42px,4.6vw,72px);
 }
-footer.library a:last-child { font-size:14px; color:#bcbcc4; gap:9px; }
-footer.library svg { transform:rotate(-90deg); }
+.footer-brand .wordmark { min-height:36px; font-size:22px; gap:9px; }
+.footer-brand .studio { display:inline; }
+.footer-brand p { margin-top:12px; color:#aaaab4; font-size:15px; font-weight:450; word-break:keep-all; }
+.footer-links { display:flex; justify-content:space-between; gap:16px; }
+.footer-links h3 { font-size:15px; margin:4px 0 12px; font-weight:680; }
+.footer-links > div { display:flex; flex-direction:column; align-items:flex-start; }
+.footer-links a, .footer-links button, .footer-base a {
+  color:#b7b7c1; font-size:14px; font-weight:480; min-height:38px;
+}
+.footer-links a:hover,.footer-links button:hover,.footer-base a:hover { color:#c7afff; }
+.footer-base {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:16px 0; border-top:1px solid #292a2d;
+}
+.footer-base small { font-size:13px; color:#9899a3; font-weight:450; letter-spacing:0; }
+.footer-base .back-top { gap:8px; min-height:44px; }
+.back-top svg { width:16px; height:16px; }
+@media (max-width:800px) {
+  .footer-main { grid-template-columns:1fr; padding-block:36px 28px; }
+  .footer-brand p { margin-top:6px; font-size:14px; }
+  .footer-links { max-width:480px; }
+  .footer-links a,.footer-links button { min-height:44px; }
+  .footer-links h3 { margin-bottom:5px; }
+  .footer-base { padding-block:10px; }
+}
+@media (max-width:370px) {
+  .footer-links { gap:8px; }
+  .footer-base small { font-size:11px; }
+  .footer-base .back-top { font-size:13px; gap:4px; }
+}
 
 html:has(dialog.library[open]) { overflow:hidden; }
 dialog.library {

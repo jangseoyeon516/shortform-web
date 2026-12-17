@@ -9,12 +9,15 @@
   const viewer = document.querySelector('#viewer');
   const player = viewer.querySelector('video');
 
+  function filterProducts(type) {
+    filters.forEach(button => button.setAttribute('aria-pressed', button.dataset.filter === type));
+    cards.forEach(card => card.hidden = type !== 'all' && card.dataset.type !== type);
+  }
   for (const filter of filters) {
-    filter.addEventListener('click', () => {
-      const type = filter.dataset.filter;
-      filters.forEach(button => button.setAttribute('aria-pressed', button === filter));
-      cards.forEach(card => card.hidden = type !== 'all' && card.dataset.type !== type);
-    });
+    filter.addEventListener('click', () => filterProducts(filter.dataset.filter));
+  }
+  for (const link of document.querySelectorAll('.footer-links [data-product]')) {
+    link.addEventListener('click', () => filterProducts(link.dataset.product));
   }
 
   for (const dialog of document.querySelectorAll('dialog.library')) {

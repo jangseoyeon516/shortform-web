@@ -26,7 +26,9 @@ test('각 페이지의 메뉴, 로컬 파일과 스크립트를 확인한다', (
     for (const [, file] of html.matchAll(/(?:src|href)="([^"?#:]+)(?:[?#][^"]*)?"/g)) {
       checkAsset(file);
     }
-    const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(match => match[1]);
+    const assets = [...html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css)[^"]*)"/g)].map(match => match[1]);
+    for (const url of assets) assert.match(url, /\?v=[a-f0-9]{12}$/, page + ' ' + url);
+    const scripts = assets.map(url => url.split('?')[0]).filter(file => file.endsWith('.js'));
     // 같은 페이지에 로드되는 고전 스크립트 사이의 전역 이름 충돌도 확인한다.
     new Script(scripts.map(read).join('\n;\n'), { filename: page });
   }

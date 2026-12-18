@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { services, serviceTypes, detailUrl } = require('../services.js');
 const { getWork } = require('../works.js');
 
@@ -10,6 +11,14 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8').replaceAll('
 const header = read('partials/header.html').trim();
 const footer = read('partials/footer.html').trim();
 const card = read('partials/card.html').trim();
+
+// HTML이 바뀌어도 브라우저에 이전 버전의 스타일과 동작이 남는 것을 방지한다.
+function versionAssets(html) {
+  return html.replace(/\b(src|href)="([\w.-]+\.(?:css|js))(?:\?v=[\da-f]+)?"/g, (_, attr, file) => {
+    const hash = createHash('sha256').update(read(file)).digest('hex').slice(0, 12);
+    return `${attr}="${file}?v=${hash}"`;
+  });
+}
 
 function fill(template, values) {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
@@ -75,6 +84,7 @@ for (const page of pages) {
   let html = update(original, 'header', fill(nav, links));
   html = update(html, 'footer', fill(footer, links));
   if (home || page === 'products') html = update(html, 'cards', cards(home));
+  html = versionAssets(html);
   if (html === original) continue;
   if (check) {
     console.error(file + ' — run node scripts/sync-pages.cjs');

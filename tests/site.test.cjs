@@ -65,6 +65,21 @@ test('중고차 관련 작품은 중고차 상품으로 연결하고 신차 장�
   }
 });
 
+test('상품마다 대표 영상의 재생 구간, 활용 방법, 상담 예시를 제공한다', () => {
+  for (const service of services) {
+    const { chapters, directions, sample } = stories[service.id];
+    const duration = Number(getWork(service.films[0]).time.split(':')[1]);
+    assert.equal(chapters.length, 3);
+    assert.equal(chapters[0][0], 0);
+    chapters.forEach(([start, title, copy], i) => {
+      assert.ok(start < duration && (!i || start > chapters[i-1][0]), service.name);
+      assert.ok(title && copy);
+    });
+    assert.equal(directions.length, 2);
+    assert.ok(sample && sample.length < 1000);
+  }
+});
+
 test('작품 ID가 중복되지 않고 영상과 포스터가 존재한다', () => {
   assert.equal(new Set(works.map(w => w.id)).size, works.length);
   for (const work of works) {

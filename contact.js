@@ -4,6 +4,9 @@
   const fields = form.elements;
   const params = new URLSearchParams(location.search);
   const initial = getService(params.get('product'));
+  if (initial && params.get('sample') === '1' && !fields.goal.value) {
+    fields.goal.value = stories[initial.id].sample;
+  }
   const requestedWork = getWork(params.get('work'));
   const references = find('#references');
   const picker = find('#picker');

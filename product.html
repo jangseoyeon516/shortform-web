@@ -10,12 +10,12 @@
   <meta name="description" content="영상 제작 예시와 진행 과정, 준비 자료, 견적 기준을 확인하고 상담해 보세요.">
   <link rel="stylesheet" href="styles.css?v=a744d1c818c5">
   <link rel="stylesheet" href="library.css?v=d384440f9414">
-  <link rel="stylesheet" href="product.css?v=54d35d465485">
+  <link rel="stylesheet" href="product.css?v=294be4deb698">
   <script defer src="services.js?v=3ade10855a3d"></script>
   <script defer src="works.js?v=2a17a06a3c02"></script>
-  <script defer src="stories.js?v=46af56ff08d3"></script>
+  <script defer src="stories.js?v=7b31484a3c9f"></script>
   <script defer src="library.js?v=9c22f0d78f82"></script>
-  <script defer src="product.js?v=3d2149998f7b" blocking="render"></script>
+  <script defer src="product.js?v=95231a5f28d0" blocking="render"></script>
 </head>
 <body id="top">
   <!-- shared:header -->
@@ -57,17 +57,36 @@
     <div class="frame columns">
       <article>
         <section class="story" id="example">
-          <p class="eyebrow">숏폼 제작 예시</p>
+          <p class="eyebrow">대표 영상 살펴보기</p>
           <h2 id="hook"></h2>
-          <p class="body-copy"></p>
+          <div class="breakdown">
+            <video controls playsinline preload="metadata"></video>
+            <div>
+              <h3 class="clip-title"></h3>
+              <div class="chapters" role="group" aria-label="장면별 재생"></div>
+              <div class="chapter-caption"><strong></strong><p></p></div>
+            </div>
+          </div>
+          <p class="disclaimer" hidden></p>
           <div class="examples" data-reel-list hidden></div>
           <a href="portfolio.html" class="more">포트폴리오 전체 보기 <span aria-hidden="true">↗</span></a>
+        </section>
+        <section class="applications">
+          <p class="eyebrow">활용 방법</p>
+          <h2>어떤 장면을 담을까요?</h2>
+          <p class="body-copy"></p>
+          <div class="directions"></div>
         </section>
         <section class="process">
           <p class="eyebrow">제작 과정</p>
           <h2>이렇게 제작해요.</h2>
           <ol></ol>
           <div class="prep"><h3>상담 전 준비 자료</h3><p></p></div>
+        </section>
+        <section class="sample">
+          <h2>이렇게 의뢰해 보세요.</h2>
+          <blockquote></blockquote>
+          <a class="more" href="contact.html">이 문구로 상담 내용 작성하기 <span aria-hidden="true">↗</span></a>
         </section>
         <section class="faq">
           <h2>자주 묻는 질문</h2>

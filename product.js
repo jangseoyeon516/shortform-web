@@ -34,6 +34,65 @@
   library.list(find('.uses'), service.uses.split(', '));
   library.list(find('.included'), service.scope);
 
+  const work = getWork(featured[0]);
+  const breakdown = find('.breakdown');
+  const player = find('.breakdown video');
+  player.poster = work.poster;
+  player.src = work.src;
+  player.setAttribute('aria-label', work.title);
+  find('.clip-title').textContent = work.title + ' · ' + work.time;
+  const chapters = story.chapters.map(([start, label, description]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const time = document.createElement('span');
+    time.textContent = '0:' + String(start).padStart(2, '0');
+    const title = document.createElement('strong');
+    title.textContent = label;
+    const line = document.createElement('span');
+    line.textContent = description;
+    button.append(time, title, line);
+    button.setAttribute('aria-label', time.textContent + ' ' + label + ' 재생');
+    button.addEventListener('click', () => {
+      player.currentTime = start;
+      markChapter();
+      if (matchMedia('(max-width:600px)').matches) {
+        breakdown.scrollIntoView({ block:'nearest' });
+      }
+      player.play().catch(() => { /* 브라우저가 재생을 막으면 기본 컨트롤로 시작할 수 있다. */ });
+    });
+    find('.chapters').append(button);
+    return button;
+  });
+  let activeChapter = -1;
+  function markChapter() {
+    const current = story.chapters.findLastIndex(([start]) => start <= player.currentTime);
+    if (current < 0 || activeChapter === current) return;
+    activeChapter = current;
+    chapters.forEach((button, i) => button.setAttribute('aria-current', i === current ? 'time' : 'false'));
+    const [, title, copy] = story.chapters[current];
+    find('.chapter-caption strong').textContent = title;
+    find('.chapter-caption p').textContent = copy;
+  }
+  player.addEventListener('timeupdate', markChapter);
+  markChapter();
+  document.querySelector('#viewer video').addEventListener('play', () => player.pause());
+  if (story.disclaimer) {
+    find('.disclaimer').textContent = story.disclaimer;
+    find('.disclaimer').hidden = false;
+  }
+
+  for (const [title, copy] of story.directions) {
+    const section = document.createElement('div');
+    const heading = document.createElement('h3');
+    const description = document.createElement('p');
+    heading.textContent = title;
+    description.textContent = copy;
+    section.append(heading, description);
+    find('.directions').append(section);
+  }
+  find('.sample blockquote').textContent = story.sample;
+  find('.sample a').href = contactUrl(service) + '&sample=1';
+
   const examples = find('.examples');
   const remaining = service.films.slice(featured.length);
   examples.hidden = remaining.length === 0;

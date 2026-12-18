@@ -4,12 +4,18 @@ const brief = {
     deadline: ['1주 이내', '2주 이내', '한 달 이내'],
     budget: ['50만 원 미만', '50~100만 원', '100~300만 원'],
   },
-  lengths: {
-    short: ['15초', '30초', '60초'],
-    class: ['5분', '10분', '20분', '30분'],
-    unknown: ['30초', '1분', '5분', '10분'],
-  },
+  lengths: ['10초', '15초', '30초', '60초'],
   custom: '직접 입력',
+
+  // 요금 안내에서 선택한 값만 상담 양식의 기본값으로 사용한다.
+  quoteChoices(params) {
+    const choices = new Map();
+    for (const [key, options] of [['count', this.presets.count], ['duration', this.lengths]]) {
+      const value = params.get(key);
+      if (options.includes(value)) choices.set(key, value);
+    }
+    return choices;
+  },
 
   format(key, choice, raw, unit) {
     if (choice !== this.custom) return choice || '';
@@ -30,10 +36,10 @@ const brief = {
       ['참고 영상', values.references.filter(Boolean).join(', ')],
     ];
     const message = [
-      '안녕하세요. 영상 제작 견적을 문의드립니다.', '', '제작 상품  ' + title,
+      '안녕하세요. 숏폼 제작 견적을 문의드립니다.', '', '제작 상품  ' + title,
       ...entries.map(([label, text]) => label + '  ' + (text || '미정')),
     ].join('\r\n');
-    const mailto = 'mailto:?subject=' + encodeURIComponent('[영상 제작 문의] ' + title)
+    const mailto = 'mailto:?subject=' + encodeURIComponent('[숏폼 제작 문의] ' + title)
       + '&body=' + encodeURIComponent(message);
     return { entries, message, mailto };
   },

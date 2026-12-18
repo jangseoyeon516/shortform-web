@@ -95,6 +95,13 @@ test('상담 입력에서 선택 해제, 직접 입력, 숫자 단위와 자유 
   assert.equal(brief.format('deadline', brief.custom, '다음 달 초'), '다음 달 초');
 });
 
+test('요금 안내에서 선택한 편수와 길이만 상담에 반영한다', () => {
+  const params = new URLSearchParams('product=review&count=3편&duration=15초&budget=100');
+  assert.deepEqual([...brief.quoteChoices(params)], [['count', '3편'], ['duration', '15초']]);
+  assert.equal(brief.quoteChoices(new URLSearchParams('count=직접 입력&duration=0초')).size, 0);
+  assert.equal(brief.quoteChoices(new URLSearchParams()).size, 0);
+});
+
 test('받는 사람이 비어 있는 이메일 초안과 복사 문구가 일치한다', () => {
   const draft = brief.compose('제품 광고 숏폼', { goal: 'A+B & C #1', references: ['향수', '', '틴트'] });
   const url = new URL(draft.mailto);

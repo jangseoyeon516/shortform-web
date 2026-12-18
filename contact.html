@@ -42,17 +42,19 @@
   <!-- /shared:header -->
   <main class="quote consultation" id="contact">
     <h1>제작 상담<span>.</span></h1>
-    <p class="intro-copy">정해진 항목만 선택하면 상담 내용을 정리해 드려요.</p>
+    <p class="intro-copy">원하는 숏폼 예시를 고르거나 링크를 붙여 넣어 주세요.</p>
     <div class="brief-grid">
       <form id="request-form" autocomplete="off">
         <fieldset>
-          <legend>어떤 영상을 만들고 싶으세요?</legend>
-          <div class="kind">
-            <label><input type="radio" name="kind" value="short"><span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>숏폼 영상</span></label>
-            <label><input type="radio" name="kind" value="class"><span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>강의 영상</span></label>
-            <label><input type="radio" name="kind" value="unknown" checked><span>아직 미정</span></label>
-          </div>
-          <label class="field" hidden id="product-field">제작 상품<select name="product"></select></label>
+          <legend>어떤 숏폼을 만들고 싶으세요?</legend>
+          <div id="references"></div>
+          <button type="button" class="text-link" id="pick" aria-haspopup="dialog">＋ 포트폴리오에서 선택</button>
+          <label class="field">외부 영상 링크 또는 제목 (선택)<input name="reference" maxlength="500" placeholder="쇼츠나 릴스 링크를 붙여 넣어 주세요"></label>
+          <label class="field">숏폼 스타일<select name="product"></select></label>
+          <label class="field">브랜드와 요청사항 (선택)
+            <textarea name="goal" rows="3" maxlength="1000" placeholder="예) 향수 영상의 햇살과 물결이 좋아요. 저희 세럼 사진으로 15초짜리 인스타 릴스를 만들고 싶어요."></textarea>
+          </label>
+          <p id="prompt"></p>
         </fieldset>
         <fieldset>
           <legend>제작 범위와 일정</legend>
@@ -70,7 +72,7 @@
             <div class="options"></div>
             <div class="custom" hidden>
               <input name="duration" aria-label="한 편당 길이 직접 입력" inputmode="decimal" maxlength="10" placeholder="길이 입력">
-              <select name="unit" aria-label="길이 단위"><option>초</option><option>분</option><option>시간</option></select>
+              <select name="unit" aria-label="길이 단위"><option>초</option><option>분</option></select>
             </div>
           </div>
           <div class="choice" data-key="deadline" role="group" aria-labelledby="deadline-label">
@@ -88,16 +90,6 @@
               <span>만 원</span>
             </div>
           </div>
-          <label class="field">제작 목적과 요청사항 (선택)
-            <textarea name="goal" rows="4" maxlength="1000" placeholder="어디에 올릴 영상인가요? 전달할 메시지와 준비된 자료를 알려주세요."></textarea>
-          </label>
-          <p id="prompt"></p>
-        </fieldset>
-        <fieldset>
-          <legend>참고 영상 (선택)</legend>
-          <div id="references"></div>
-          <button type="button" class="text-link" id="pick" aria-haspopup="dialog">＋ 포트폴리오에서 선택</button>
-          <label class="field">외부 영상 링크 또는 제목<input name="reference" maxlength="500" placeholder="참고할 영상 주소나 제목을 입력해 주세요"></label>
         </fieldset>
         <div class="quick-preview"><button type="button" id="jump">상담 내용 확인 <span aria-hidden="true">↓</span></button></div>
       </form>

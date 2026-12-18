@@ -174,12 +174,19 @@ body {
   .page-links { gap:clamp(10px,3.5vw,15px); }
   .contact-link { padding-inline:11px; }
 }
-@media (max-width: 380px) {
+@media (max-width: 405px) {
   .site-header .wordmark > span { display:none; }
   .site-header .wordmark { min-width:32px; }
 }
 @media (max-width: 360px) {
   .page-links { gap: 9px; font-size: 13px; }
+  .contact-link { font-size: 13px; padding-inline: 8px; }
+}
+@media (max-width: 335px) {
+  .site-header nav { width: 96%; }
+  .site-header .wordmark { min-width: 25px; }
+  .page-links { gap: 7px; letter-spacing: -.045em; }
+  .contact-link { padding-inline: 6px; letter-spacing: -.045em; }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {

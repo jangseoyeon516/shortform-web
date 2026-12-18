@@ -15,22 +15,18 @@
   if (!requestedWork && params.get('from') === 'portfolio') {
     saved.forEach(work => selected.add(work.id));
   }
-  fields.kind.value = initial?.type || (selected.size ? 'short' : 'unknown');
-
-  function setProducts() {
-    const kind = fields.kind.value;
-    find('#product-field').hidden = kind === 'unknown';
-    const options = services.filter(service => service.type === kind)
-      .map(service => new Option(service.name, service.id));
-    fields.product.replaceChildren(new Option('상담 후 결정', ''), ...options);
-  }
-  setProducts();
-  if (initial) fields.product.value = initial.id;
+  fields.product.replaceChildren(new Option('상담 후 결정', ''),
+    ...services.map(service => new Option(service.name, service.id)));
+  // 고객이 직접 고른 스타일은 참고 영상을 바꿔도 유지한다.
+  let pinned = initial?.id;
+  fields.product.addEventListener('input', () => { pinned = fields.product.value; });
 
   function selectedWorks() {
     return works.filter(work => selected.has(work.id));
   }
   function showReferences() {
+    const styles = new Set([...selected].map(id => serviceForWork(id)?.id));
+    fields.product.value = pinned ?? (styles.size === 1 ? [...styles][0] : '');
     references.replaceChildren();
     for (const work of selectedWorks()) {
       const button = document.createElement('button');
@@ -76,15 +72,13 @@
     picker.close();
   });
 
-  const choices = new Map();
-  const previous = new Map();
-  let activeKind = fields.kind.value;
+  const choices = brief.quoteChoices(params);
 
   function renderChoices(key) {
     const group = find('[data-key="' + key + '"]');
     const options = group.querySelector('.options');
     const custom = group.querySelector('.custom');
-    const items = key === 'duration' ? brief.lengths[fields.kind.value] : brief.presets[key];
+    const items = key === 'duration' ? brief.lengths : brief.presets[key];
     const controls = [...items, brief.custom].map(text => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -107,24 +101,10 @@
     sync();
   }
 
-  function changeKind() {
-    previous.set(activeKind, { product: fields.product.value, length: choices.get('duration'),
-      duration: fields.duration.value, unit: fields.unit.value });
-    activeKind = fields.kind.value;
-    const state = previous.get(activeKind);
-    setProducts();
-    fields.product.value = state?.product || '';
-    fields.duration.value = state?.duration || '';
-    fields.unit.value = state?.unit || (activeKind === 'class' ? '분' : '초');
-    choices.set('duration', state?.length);
-    renderChoices('duration');
-  }
-
   function value(key) {
     return brief.format(key, choices.get(key), fields[key].value.trim(), fields.unit.value);
   }
 
-  fields.unit.value = activeKind === 'class' ? '분' : '초';
   for (const group of form.querySelectorAll('.choice')) renderChoices(group.dataset.key);
 
   const receipt = find('.receipt');
@@ -134,19 +114,19 @@
     receipt.scrollIntoView({ block:'start' });
   });
   find('#edit').addEventListener('click', () => {
-    find('.kind input:checked').focus({ preventScroll:true });
+    find('#pick').focus({ preventScroll:true });
     form.scrollIntoView({ block:'start' });
   });
 
   let message;
   function update() {
     const service = getService(fields.product.value);
-    const kind = serviceTypes[fields.kind.value];
-    const title = service?.name || kind;
+    const title = service?.name || '맞춤 숏폼 제작';
     const image = find('.summary-item img');
-    const src = 'assets/' + (service?.cover || 'mark.svg');
+    const example = selectedWorks()[0] || getWork(service?.films[0]);
+    const src = example?.poster || 'assets/mark.svg';
     if (image.getAttribute('src') !== src) image.src = src;
-    image.classList.toggle('logo', !service);
+    image.classList.toggle('logo', !example);
     find('.summary-item strong').textContent = title;
     find('#prompt').textContent = service?.note || '';
     const draft = brief.compose(title, {
@@ -170,10 +150,7 @@
     fallback.hidden = true;
     status.textContent = '';
   }
-  form.addEventListener('input', event => {
-    if (event.target.name === 'kind') changeKind();
-    update();
-  });
+  form.addEventListener('input', update);
   form.addEventListener('submit', event => event.preventDefault());
   find('#copy').addEventListener('click', async () => {
     try {

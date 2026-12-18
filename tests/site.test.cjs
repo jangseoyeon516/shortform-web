@@ -21,6 +21,9 @@ test('정적 페이지의 공통 영역이 원본과 일치한다', () => {
 test('각 페이지의 메뉴, 로컬 파일과 스크립트를 확인한다', () => {
   for (const page of fs.readdirSync(root).filter(file => file.endsWith('.html'))) {
     const html = read(page);
+    assert.match(html, /<script src="theme\.js\?v=\w+"><\/script>[\s\S]*?<link rel="stylesheet"/, page);
+    assert.match(html, /<link rel="stylesheet" href="theme\.css\?v=\w+">/, page);
+    assert.equal(html.match(/class="theme-toggle"/g)?.length, 1, page);
     const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
     assert.equal(header.match(/aria-current="page"/g)?.length, 1, page);
     for (const [, file] of html.matchAll(/(?:src|href)="([^"?#:]+)(?:[?#][^"]*)?"/g)) {

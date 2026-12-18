@@ -1,0 +1,169 @@
+.header-actions { display:flex; align-items:center; justify-self:end; gap:14px; }
+.theme-toggle {
+  display:grid; place-items:center; width:42px; height:42px;
+  color:inherit; background:transparent; border:1px solid var(--line);
+  cursor:pointer; border-radius:50%; padding:0;
+}
+.theme-toggle:hover { border-color:currentColor; color:var(--accent); }
+.theme-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+[data-theme="light"] .sun, [data-theme="dark"] .moon { display:none; }
+@media (max-width:900px) {
+  .site-header nav { grid-template-columns:auto auto auto; justify-content:space-between; }
+  .header-actions { gap:8px; }
+  .theme-toggle { width:38px; height:38px; }
+}
+@media (max-width:720px) {
+  .wordmark .studio { display:none; }
+  .page-links { gap:15px; }
+}
+@media (max-width:495px) {
+  .site-header .wordmark > span,.contact-link svg { display:none; }
+  .site-header nav { width:94%; }
+  .header-actions { gap:5px; }
+  .theme-toggle { width:34px; height:38px; border-color:transparent; }
+}
+@media (max-width:390px) {
+  .page-links { gap:10px; font-size:13px; }
+  .contact-link { padding-inline:8px; font-size:13px; }
+}
+@media (max-width:340px) {
+  .page-links { gap:6px; }
+  .header-actions { gap:0; }
+  .site-header nav { width:97%; }
+}
+
+/* 라이트 모드. 원본 영상과 편집 프로그램 화면은 고유한 색상을 유지한다. */
+:root[data-theme="light"] {
+  color-scheme:light;
+  --base:#fff;
+  --ink:#0c302d;
+  --muted:#526568;
+  --line:#dce7e5;
+  --accent:#00796b;
+  --deep:#005e54;
+  --soft:#e6f7f2;
+  --surface:#f4f8f7;
+  --lift:0 8px 32px #0c302d0d,0 2px 5px #0c302d04;
+
+  body,.library,.quote,main.detail {
+    --line:#dce7e5;
+    --muted:#526568;
+    --secondary:var(--muted);
+    color:var(--ink);
+  }
+  .site-header { background:white; border-color:var(--line); }
+  .wordmark img,.summary-item img.logo { filter:hue-rotate(-94deg) saturate(.95) brightness(.78); }
+  .page-links { color:#394d50; }
+  .page-links a:is(:hover,[aria-current]),.theme-toggle { color:var(--accent); }
+  .page-links a[aria-current]::after { background:var(--accent); }
+  .site-header .contact-link,.library .action,.quote .go,#jump,#viewer > .request {
+    background:var(--accent); color:white;
+  }
+  .site-header .contact-link[aria-current] { outline-color:#8dd8c9; }
+  .site-header .contact-link:hover,.library .action:hover,.quote .go:hover,#viewer > .request:hover {
+    background:var(--deep);
+  }
+
+  /* 상품 상세 */
+  .lead {
+    background:radial-gradient(ellipse 68% 135% at 80% 54%,#c2efdf,transparent 85%),
+      linear-gradient(115deg,#f7fcfa,#e8f9f5);
+    border-color:#d4ebe5;
+  }
+  .eyebrow,.hero h1 span,.process li::before,.prep h3,.story .more,.sample .more { color:var(--accent); }
+  .pitch,.estimate .rates-link,.included li,.sample blockquote { color:#365454; }
+  .uses li { color:var(--deep); background:#ffffffbf; border-color:#c8e5dd; border-radius:30px; }
+  .cover { box-shadow:0 18px 42px #0a4c4121,0 2px 6px #0a4c4110; }
+  .detail :is(.back,.more,.rates-link):hover { color:var(--deep); }
+  .included,.estimate .rates-link,.chapters button,.chapters button:last-child,
+  .applications,.sample,.process li,.detail > .related { border-color:var(--line); }
+  .chapters span:first-child { color:var(--muted); }
+  .chapters button[aria-current=time] { border-top-color:var(--accent); }
+  .chapters button[aria-current=time] :is(strong,span:first-child),.chapters button:hover strong { color:var(--accent); }
+  .prep { background:var(--surface); }
+  .mobile-bar { background:white; border-color:var(--line); box-shadow:0 -4px 18px #0c302d08; }
+  .estimate,.receipt,.compare-bar:not([hidden]) {
+    background:white; border-color:var(--line); box-shadow:var(--lift);
+  }
+  @media (max-width:700px) {
+    .chapters button[aria-current=time] { background:var(--soft); border-color:var(--accent); }
+  }
+
+  /* 제작 과정 */
+  #process {
+    --tone:var(--accent);
+    color:var(--ink);
+    background-image:linear-gradient(110deg,#fcfffe,#f1faf7);
+  }
+  .scene-light { background:radial-gradient(ellipse 40% 60%,#b1eadd99,transparent 88%); }
+  .scene-intro h1 span,.kicker,.follow svg,.to-products,.scene-prompt b { color:var(--accent); }
+  .kicker::before { background:currentColor; }
+  .scene-intro p,#process .film-toggle { color:var(--muted); }
+  .follow svg,#process .samples button { border-color:#b0d3ca; }
+  .follow:hover svg,#process .samples button:hover { background:var(--soft); border-color:var(--accent); }
+  #process .samples button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:white; }
+  .discovery::after { background:linear-gradient(90deg,#f8fdfb 20%,#f8fdfb99 30%,transparent 44% 58%,#f1faf759 74%); }
+  .scene-art::after { background:linear-gradient(0deg,#f6fcfa,#f6fcfaf5 8%,transparent 30% 88%,#f6fcfa40); }
+  .scene-prompt { background:white; color:var(--ink); border-color:var(--line); }
+  .ai-result,.reference-photo,.scene-prompt,.showcase>div { box-shadow:var(--lift); }
+  @media (orientation:portrait) {
+    .scene-art::after { background:linear-gradient(transparent 31%,#f6fcfa 56%); }
+  }
+
+  /* 영상과 상품 목록 */
+  main > .library { background:white; }
+  #examples,footer.library { background:var(--surface); }
+  .brief-band { background:linear-gradient(110deg,#f0faf7,#d6f4ec); }
+  .library details,.footer-base,footer.library,.next-step { border-color:var(--line); }
+  .library summary::after {
+    background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
+  }
+  .library details[open] summary,.format-label,.product-open:hover svg,
+  .footer-links :is(a,button):hover,.footer-base a:hover { color:var(--accent); }
+  [data-type="story"] .format-label { color:#2765a1; }
+  .library details p,.brief-band p,.footer-brand p,.footer-links a,.footer-links button,.footer-base :is(a,small),
+  .catalog .library-head p,.project small,#empty p,.next-step p,.product-open svg,.card-actions .pick { color:var(--muted); }
+  .watch-grid .caption,.library .close-panel { color:white; }
+  .film-strip { background:var(--line); }
+  .film-strip button:hover::before,.examples button:hover span,.featured-reel:hover .duration { background:var(--accent); }
+  .filters button,#categories button,.compare-bar .picked button { background:#edf3f1; color:var(--muted); }
+  .filters button:hover,#categories button:hover { background:var(--soft); color:var(--deep); }
+  .filters button[aria-pressed=true],#categories button[aria-pressed=true] { background:var(--ink); color:white; }
+  .catalog .filters button { color:var(--muted); background:none; }
+  .catalog .filters button:is(:hover,[aria-pressed=true]),.catalog .filters [aria-pressed=true] span,
+  .card-actions .pick:is([aria-pressed=true],:hover),.card-actions .product-open:hover,
+  .card-actions .product-open:hover svg,.watch:hover strong,#empty button,.next-step a { color:var(--accent); }
+  .compare-bar .action:disabled { background:#e6eeec; color:#657472; }
+  .picked span,.comparison-body strong,.portfolio .search input,.portfolio #favorites { color:var(--ink); }
+  .compare-bar [role=status],.comparison-body > div { color:var(--muted); }
+  #comparison,#picker { background:white; }
+  .compare-head { background:var(--surface); }
+  .comparison-body h3 { border-color:var(--line); color:var(--accent); }
+  .portfolio .search { background:var(--surface); border-color:var(--line); color:var(--muted); }
+  .portfolio .search:focus-within { border-color:var(--accent); }
+  .portfolio .search input::placeholder,.consultation ::placeholder { color:#6b7a7a; }
+  #favorites span,.portfolio #favorites:is([aria-pressed=true],:hover) { color:var(--accent); }
+  .project .save[aria-pressed=true] { background:var(--deep); color:white; }
+  #viewer { color-scheme:dark; color:white; }
+  .viewer-actions .request { background:#abedde; color:var(--ink); }
+  .viewer-actions .request:hover { background:#ccfaf0; }
+  .viewer-info .industry,.viewer-actions .save[aria-pressed=true] { color:#abedde; }
+  .viewer-actions .save[aria-pressed=true] { background:#80ddc622; border-color:#80ddc699; }
+
+  /* 요금과 상담 */
+  .intro-copy strong,.rate-filters button:is(:hover,[aria-pressed=true]),.field:not([hidden]),
+  .custom span,.estimate ul,.estimate .detail:hover { color:var(--ink); }
+  .quote .text-link,.estimate .rate-title + h3,#edit,#work-options small,.receipt [role=status]:not(:empty) { color:var(--accent); }
+  .quote .text-link:hover,.next-step a:hover,.to-products:hover { color:var(--deep); }
+  .rate-labels,.basis,.basis::before,.estimate .detail,#summary dt,#summary .unset,.receipt .hint { color:var(--muted); }
+  .rate:not([hidden]) ~ .rate,#work-options label,#summary { border-color:var(--line); }
+  .rate label:hover,#copy:hover,.custom select,#references button { background:var(--surface); }
+  .rate label:has(:checked),#work-options label:has(:checked),.summary-item img.logo { background:var(--soft); }
+  .rate input:checked { background:white; }
+  .options button,.options button:last-child,.field :is(input,select,textarea),.receipt textarea,
+  .custom:not([hidden]),#pick,#copy { color:var(--ink); border-color:#c8d7d4; background:white; }
+  .options button:hover,.field :is(input,select,textarea):focus,.custom:focus-within { border-color:var(--accent); }
+  .options button[aria-pressed=true] { border-color:var(--accent); color:var(--deep); background:var(--soft); }
+  #work-options input { accent-color:var(--accent); }
+}

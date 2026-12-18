@@ -33,6 +33,20 @@ const library = {
     return image;
   },
 
+  posters(service) {
+    return service.films.slice(0, 3).map(id => this.image(getWork(id).poster));
+  },
+
+  preview(work, image = this.image(work.poster)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.reel = work.id;
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-label', work.title + ' 재생');
+    button.append(image);
+    return button;
+  },
+
   list(container, entries) {
     container.replaceChildren(...entries.map(text => {
       const item = document.createElement('li');
@@ -77,6 +91,7 @@ for (const container of document.querySelectorAll('[data-reel-list]')) {
     const work = getWork(button.dataset.reel);
     if (!work) return;
     viewer.setAttribute('aria-label', button.getAttribute('aria-label'));
+    viewer.querySelector('.request').href = 'contact.html?work=' + encodeURIComponent(work.id);
     viewer.showModal();
     library.play(player, work);
   });

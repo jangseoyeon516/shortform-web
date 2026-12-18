@@ -1,0 +1,19 @@
+<article class="product" data-service="{{id}}" data-type="{{type}}">
+  <div class="reel-cover">
+    <button type="button" class="featured-reel" data-reel="{{film}}" aria-haspopup="dialog" aria-label="{{title}} 재생">
+      <img src="{{poster}}" alt="" width="432" height="768">
+      <span class="duration">{{time}}</span>
+    </button>
+    <div class="other-reels" role="group" aria-label="{{name}} 다른 예시">
+      <!-- previews -->
+    </div>
+  </div>
+  <div class="card-actions">
+    <h2>
+      <a class="product-open" href="{{href}}" aria-label="{{name}} 상세 보기">{{name}}
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+    </h2>
+  </div>
+  <p class="one-line">{{copy}}</p>
+</article>

@@ -4,7 +4,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Script } = require('node:vm');
-const { services, getService, contactUrl, pricingUrl, detailUrl } = require('../services.js');
+const { services, getService, serviceForWork, contactUrl, pricingUrl, detailUrl } = require('../services.js');
 const stories = require('../stories.js');
 const { works, getWork, savedWorks } = require('../works.js');
 const brief = require('../brief.js');
@@ -37,15 +37,19 @@ test('상품마다 제작 단계와 예시, 상담·요금·상세 링크가 맞
   for (const service of services) {
     assert.equal(getService(service.id), service);
     const story = stories[service.id];
-    checkAsset('assets/' + service.cover);
+    assert.ok(service.films.length >= 3);
     assert.equal(story.steps.length, service.scope.length);
-    if (story.films) story.films.forEach(id => assert.ok(getWork(id), id));
-    else assert.ok(story.scenes.length);
+    for (const id of service.films) {
+      assert.ok(getWork(id), id);
+      assert.equal(serviceForWork(id), service);
+    }
     assert.equal(detailUrl(service), 'product.html?id=' + service.id);
     assert.equal(contactUrl(service), 'contact.html?product=' + service.id);
     assert.equal(pricingUrl(service), 'pricing.html?type=' + service.type + '#' + service.id);
   }
+  assert.deepEqual(services.flatMap(s => s.films).sort(), works.map(w => w.id).sort());
   assert.equal(getService('invalid'), undefined);
+  assert.equal(serviceForWork('invalid'), undefined);
 });
 
 test('작품 ID가 중복되지 않고 영상과 포스터가 존재한다', () => {
@@ -55,6 +59,15 @@ test('작품 ID가 중복되지 않고 영상과 포스터가 존재한다', () 
     checkAsset(work.poster);
   }
   for (const [, id] of read('index.html').matchAll(/data-reel="([^"]+)"/g)) assert.ok(getWork(id), id);
+});
+
+test('제작 상품 목록에서 모든 예시 영상을 해당 스타일로 재생할 수 있다', () => {
+  const cards = [...read('products.html').matchAll(/<article class="product" data-service="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(cards.length, services.length);
+  for (const [, id, body] of cards) {
+    const ids = [...body.matchAll(/data-reel="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(ids, getService(id).films);
+  }
 });
 
 test('저장 목록은 중복 및 삭제된 작품을 제외하고 손상된 데이터도 처리한다', t => {

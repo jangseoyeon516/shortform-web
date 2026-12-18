@@ -6,11 +6,12 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#101113">
   <link rel="preload" href="assets/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <title>제작 상품 | BARO STUDIO</title>
-  <meta name="description" content="제품 광고, 모션그래픽, 강의 하이라이트부터 화면 녹화와 실습, 스튜디오 강의까지 제작 상품별 용도와 준비 자료를 비교해 보세요.">
+  <title>숏폼 제작 상품 | BARO STUDIO</title>
+  <meta name="description" content="포트폴리오에서 원하는 숏폼을 고르고 내 브랜드에 맞게 제작을 의뢰하세요. 스타일별 예시와 준비 자료를 비교해 보세요.">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="library.css">
   <link rel="stylesheet" href="products.css">
+  <script defer src="works.js"></script>
   <script defer src="services.js"></script>
   <script defer src="library.js"></script>
   <script defer src="catalog.js"></script>
@@ -41,64 +42,143 @@
   <main class="catalog library">
     <div class="library-head">
       <div>
-        <h1>제작 상품<span>.</span></h1>
-        <p>두 상품을 선택해 제작 방식과 준비할 자료를 비교해 보세요.</p>
+        <h1>숏폼 제작 상품<span>.</span></h1>
+        <p>우리 브랜드에 맞는 영상 스타일을 골라 보세요.</p>
       </div>
-      <div class="filters" role="group" aria-label="상품 종류">
+      <div class="filters" role="group" aria-label="숏폼 스타일">
         <button type="button" data-filter="all" aria-pressed="true">전체 <span></span></button>
-        <button type="button" data-filter="short" aria-pressed="false">숏폼 <span></span></button>
-        <button type="button" data-filter="class" aria-pressed="false">강의 영상 <span></span></button>
+        <button type="button" data-filter="visual" aria-pressed="false">광고·룩북 <span></span></button>
+        <button type="button" data-filter="story" aria-pressed="false">리뷰·스토리 <span></span></button>
       </div>
     </div>
-    <div class="product-grid" aria-label="제작 상품 목록" role="region">
+    <div class="product-grid" data-reel-list aria-label="제작 상품 목록" role="region">
       <!-- shared:cards -->
-      <article class="product" data-service="product" data-type="short">
-        <a class="product-open" href="product.html?id=product" aria-label="제품 광고 숏폼 자세히 보기">
-          <img src="assets/product.webp" alt="" width="832" height="466">
-          <span class="format-label">숏폼</span>
-          <strong>제품 광고 숏폼<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-          <span class="one-line">제품의 질감과 사용 장면을 담는 광고</span>
-        </a>
+      <article class="product" data-service="product" data-type="visual">
+        <div class="reel-cover">
+          <button type="button" class="featured-reel" data-reel="11" aria-haspopup="dialog" aria-label="녹티스 오 드 퍼퓸 재생">
+            <img src="branding/11.jpg" alt="" width="432" height="768">
+            <span class="duration">0:14</span>
+          </button>
+          <div class="other-reels" role="group" aria-label="제품 광고 숏폼 다른 예시">
+            <button type="button" data-reel="14" aria-haspopup="dialog" aria-label="수국 정원 속 세럼 재생"><img src="branding/14.jpg" alt=""></button>
+            <button type="button" data-reel="08" aria-haspopup="dialog" aria-label="헤어 마스크의 질감 재생"><img src="branding/08.jpg" alt=""></button>
+            <button type="button" data-reel="09" aria-haspopup="dialog" aria-label="립스틱 컬러 컬렉션 재생"><img src="branding/09.jpg" alt=""></button>
+            <button type="button" data-reel="17" aria-haspopup="dialog" aria-label="우리 집 스마트 TV 재생"><img src="branding/17.jpg" alt=""></button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <h2>
+            <a class="product-open" href="product.html?id=product" aria-label="제품 광고 숏폼 상세 보기">제품 광고 숏폼
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+          </h2>
+        </div>
+        <p class="one-line">빛과 배경으로 제품의 매력을 보여주는 광고</p>
       </article>
-      <article class="product" data-service="motion" data-type="short">
-        <a class="product-open" href="product.html?id=motion" aria-label="모션그래픽 숏폼 자세히 보기">
-          <img src="assets/motion.svg" alt="" width="832" height="466">
-          <span class="format-label">숏폼</span>
-          <strong>모션그래픽 숏폼<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-          <span class="one-line">글자와 그래픽으로 설명하는 서비스 소개</span>
-        </a>
+      <article class="product" data-service="fantasy" data-type="visual">
+        <div class="reel-cover">
+          <button type="button" class="featured-reel" data-reel="20" aria-haspopup="dialog" aria-label="도심 속 초대형 텀블러 재생">
+            <img src="branding/20.jpg" alt="" width="432" height="768">
+            <span class="duration">0:08</span>
+          </button>
+          <div class="other-reels" role="group" aria-label="초현실 광고 숏폼 다른 예시">
+            <button type="button" data-reel="02" aria-haspopup="dialog" aria-label="한 대의 차가 되기까지 재생"><img src="branding/02.jpg" alt=""></button>
+            <button type="button" data-reel="15" aria-haspopup="dialog" aria-label="장미 이슬에서 한 방울로 재생"><img src="branding/15.jpg" alt=""></button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <h2>
+            <a class="product-open" href="product.html?id=fantasy" aria-label="초현실 광고 숏폼 상세 보기">초현실 광고 숏폼
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+          </h2>
+        </div>
+        <p class="one-line">크기와 움직임을 과장해 눈길을 끄는 광고</p>
       </article>
-      <article class="product" data-service="highlight" data-type="short">
-        <a class="product-open" href="product.html?id=highlight" aria-label="강의 하이라이트 자세히 보기">
-          <img src="assets/highlight.svg" alt="" width="832" height="466">
-          <span class="format-label">숏폼</span>
-          <strong>강의 하이라이트<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-          <span class="one-line">긴 강의에서 핵심만 뽑은 미리보기</span>
-        </a>
+      <article class="product" data-service="lookbook" data-type="visual">
+        <div class="reel-cover">
+          <button type="button" class="featured-reel" data-reel="05" aria-haspopup="dialog" aria-label="키네틱스 패션 룩북 재생">
+            <img src="branding/05.jpg" alt="" width="432" height="768">
+            <span class="duration">0:13</span>
+          </button>
+          <div class="other-reels" role="group" aria-label="패션 룩북 숏폼 다른 예시">
+            <button type="button" data-reel="18" aria-haspopup="dialog" aria-label="블랑세 선글라스 재생"><img src="branding/18.jpg" alt=""></button>
+            <button type="button" data-reel="16" aria-haspopup="dialog" aria-label="러닝화 스타일링 재생"><img src="branding/16.jpg" alt=""></button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <h2>
+            <a class="product-open" href="product.html?id=lookbook" aria-label="패션 룩북 숏폼 상세 보기">패션 룩북 숏폼
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+          </h2>
+        </div>
+        <p class="one-line">여러 스타일을 음악에 맞춰 보여주는 룩북</p>
       </article>
-      <article class="product" data-service="screen" data-type="class">
-        <a class="product-open" href="product.html?id=screen" aria-label="화면 녹화 강의 자세히 보기">
-          <img src="assets/screen.svg" alt="" width="832" height="466">
-          <span class="format-label">강의 영상</span>
-          <strong>화면 녹화 강의<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-          <span class="one-line">클릭 순서를 따라가는 프로그램 사용법</span>
-        </a>
+      <article class="product" data-service="review" data-type="story">
+        <div class="reel-cover">
+          <button type="button" class="featured-reel" data-reel="lip-tint" aria-haspopup="dialog" aria-label="겨울 쿨톤 틴트 발색 재생">
+            <img src="branding/lip-tint.jpg" alt="" width="432" height="768">
+            <span class="duration">0:26</span>
+          </button>
+          <div class="other-reels" role="group" aria-label="사용 리뷰 숏폼 다른 예시">
+            <button type="button" data-reel="color-lenses" aria-haspopup="dialog" aria-label="컬러 렌즈 착용 비교 재생"><img src="branding/color-lenses.jpg" alt=""></button>
+            <button type="button" data-reel="skin-care" aria-haspopup="dialog" aria-label="토너 패드 사용법 재생"><img src="branding/skin-care.jpg" alt=""></button>
+            <button type="button" data-reel="hair-care" aria-haspopup="dialog" aria-label="겨울철 헤어 케어 재생"><img src="branding/hair-care.jpg" alt=""></button>
+            <button type="button" data-reel="10" aria-haspopup="dialog" aria-label="보습 크림 사용법 재생"><img src="branding/10.jpg" alt=""></button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <h2>
+            <a class="product-open" href="product.html?id=review" aria-label="사용 리뷰 숏폼 상세 보기">사용 리뷰 숏폼
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+          </h2>
+        </div>
+        <p class="one-line">제품을 쓰는 과정을 가까이서 보여주는 리뷰</p>
       </article>
-      <article class="product" data-service="demo" data-type="class">
-        <a class="product-open" href="product.html?id=demo" aria-label="실습·시연 강의 자세히 보기">
-          <img src="assets/drawing.webp" alt="" width="832" height="466">
-          <span class="format-label">강의 영상</span>
-          <strong>실습·시연 강의<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-          <span class="one-line">손동작과 도구 사용법을 보여주는 수업</span>
-        </a>
+      <article class="product" data-service="daily" data-type="story">
+        <div class="reel-cover">
+          <button type="button" class="featured-reel" data-reel="06" aria-haspopup="dialog" aria-label="아침부터 출근까지 재생">
+            <img src="branding/06.jpg" alt="" width="432" height="768">
+            <span class="duration">0:11</span>
+          </button>
+          <div class="other-reels" role="group" aria-label="일상 브이로그 숏폼 다른 예시">
+            <button type="button" data-reel="07" aria-haspopup="dialog" aria-label="을지로 단골 맛집 재생"><img src="branding/07.jpg" alt=""></button>
+            <button type="button" data-reel="19" aria-haspopup="dialog" aria-label="휴식의 온기 재생"><img src="branding/19.jpg" alt=""></button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <h2>
+            <a class="product-open" href="product.html?id=daily" aria-label="일상 브이로그 숏폼 상세 보기">일상 브이로그 숏폼
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+          </h2>
+        </div>
+        <p class="one-line">하루의 한 장면에 제품이나 가게를 담는 영상</p>
       </article>
-      <article class="product" data-service="studio" data-type="class">
-        <a class="product-open" href="product.html?id=studio" aria-label="스튜디오 강의 자세히 보기">
-          <img src="assets/cinema.webp" alt="" width="832" height="466">
-          <span class="format-label">강의 영상</span>
-          <strong>스튜디오 강의<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-          <span class="one-line">강사의 설명과 수업 자료를 함께 보는 강의</span>
-        </a>
+      <article class="product" data-service="scenario" data-type="story">
+        <div class="reel-cover">
+          <button type="button" class="featured-reel" data-reel="13" aria-haspopup="dialog" aria-label="강아지의 차 고르기 재생">
+            <img src="branding/13.jpg" alt="" width="432" height="768">
+            <span class="duration">0:23</span>
+          </button>
+          <div class="other-reels" role="group" aria-label="서비스 소개 숏폼 다른 예시">
+            <button type="button" data-reel="01" aria-haspopup="dialog" aria-label="장기렌트 견적 비교 재생"><img src="branding/01.jpg" alt=""></button>
+            <button type="button" data-reel="03" aria-haspopup="dialog" aria-label="자동차 리스 상담기 재생"><img src="branding/03.jpg" alt=""></button>
+            <button type="button" data-reel="04" aria-haspopup="dialog" aria-label="신차를 뽑는다면? 재생"><img src="branding/04.jpg" alt=""></button>
+            <button type="button" data-reel="12" aria-haspopup="dialog" aria-label="신차 장기렌트 알아보기 재생"><img src="branding/12.jpg" alt=""></button>
+            <button type="button" data-reel="21" aria-haspopup="dialog" aria-label="G80 중고차 리스 재생"><img src="branding/21.jpg" alt=""></button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <h2>
+            <a class="product-open" href="product.html?id=scenario" aria-label="서비스 소개 숏폼 상세 보기">서비스 소개 숏폼
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+          </h2>
+        </div>
+        <p class="one-line">상황극과 비교로 서비스 선택을 돕는 영상</p>
       </article>
       <!-- /shared:cards -->
     </div>
@@ -113,10 +193,15 @@
       <button class="action" type="button" id="compare" aria-haspopup="dialog" disabled>비교하기</button>
     </div>
     <div class="brief-band">
-      <div><h2>어떤 상품을 고를지 고민되세요?</h2><p>영상의 용도와 가지고 계신 자료만 알려주셔도 돼요.</p></div>
+      <div><h2>다른 스타일을 원하시나요?</h2><p>참고할 쇼츠나 릴스 링크와 마음에 든 부분을 알려주세요.</p></div>
       <a class="action" href="contact.html">제작 상담하기 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
     </div>
   </main>
+  <dialog class="library" id="viewer" aria-label="숏폼 재생">
+    <button type="button" class="close-panel" aria-label="닫기" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <video controls playsinline preload="none"></video>
+    <a class="request" href="contact.html">이 스타일로 제작 상담 <span aria-hidden="true">↗</span></a>
+  </dialog>
   <dialog class="library" id="comparison" aria-labelledby="compare-title">
     <div class="compare-head">
       <h2 id="compare-title">상품 비교</h2>
@@ -133,13 +218,13 @@
             <img src="assets/mark.svg" alt="" width="32" height="32">
             <span>BARO<span class="studio"> STUDIO</span></span>
           </a>
-          <p>숏폼 광고와 강의 영상을 기획하고 제작합니다.</p>
+          <p>원하는 예시를 바탕으로 브랜드에 맞는 숏폼을 만듭니다.</p>
         </div>
         <nav aria-label="하단 메뉴" class="footer-links">
           <div>
             <h3>제작 상품</h3>
-            <a href="products.html?type=short">숏폼 영상</a>
-            <a href="products.html?type=class">강의 영상</a>
+            <a href="products.html?type=visual">광고·룩북</a>
+            <a href="products.html?type=story">리뷰·스토리</a>
           </div>
           <div>
             <h3>스튜디오</h3>

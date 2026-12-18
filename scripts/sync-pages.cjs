@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { services, serviceTypes, detailUrl } = require('../services.js');
+const { getWork } = require('../works.js');
 
 const root = path.resolve(__dirname, '..');
 const check = process.argv.includes('--check');
@@ -18,17 +19,32 @@ function fill(template, values) {
   });
 }
 
+const catalogCard = read('partials/catalog-card.html').trim();
+const preview = '<button type="button" data-reel="{{id}}" aria-haspopup="dialog" aria-label="{{title}} 재생"><img src="{{poster}}" alt=""></button>';
+
 function cards(home) {
   const list = home ? [...services].sort((a, b) => a.homeOrder - b.homeOrder) : services;
-  return list.map(service => fill(card.replace('{{lazy}}', home ? ' loading="lazy"' : ''), {
-    id: service.id,
-    type: service.type,
-    href: detailUrl(service),
-    name: service.name,
-    cover: 'assets/' + service.cover,
-    label: service.type === 'short' ? '숏폼' : serviceTypes[service.type],
-    copy: home ? service.homeIntro : service.intro,
-  })).join('\n');
+  return list.map(service => {
+    const [lead, ...others] = service.films.map(getWork);
+    const info = {
+      id: service.id,
+      type: service.type,
+      href: detailUrl(service),
+      name: service.name,
+      label: serviceTypes[service.type],
+    };
+    if (home) {
+      return fill(card.replaceAll('{{lazy}}', ' loading="lazy"'), {
+        ...info, copy: service.homeIntro,
+        first: lead.poster, second: others[0].poster, third: others[1].poster,
+      });
+    }
+    const clips = others.map(work => fill(preview, work)).join('\n      ');
+    return fill(catalogCard, {
+      ...info, copy: service.intro,
+      film: lead.id, title: lead.title, poster: lead.poster, time: lead.time,
+    }).replace('<!-- previews -->', () => clips);
+  }).join('\n');
 }
 
 // 지정한 주석 안쪽만 갱신해 페이지별 본문과 정적 링크를 보존한다.

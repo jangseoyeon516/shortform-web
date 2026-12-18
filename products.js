@@ -18,7 +18,7 @@
       updateSelection();
     });
     picks.set(service, pick);
-    card.append(pick);
+    card.querySelector('.card-actions').append(pick);
   }
 
   function updateSelection() {
@@ -35,7 +35,7 @@
       const remove = document.createElement('button');
       remove.setAttribute('aria-label', service.name + ' 비교에서 제외');
       remove.title = service.name + ' 제외';
-      const cover = library.image('assets/' + service.cover);
+      const cover = library.image(getWork(service.films[0]).poster);
       const label = document.createElement('span');
       label.textContent = service.name;
       remove.append(cover, label, '×');
@@ -67,7 +67,7 @@
       }
     }
     row('', (cell, service) => {
-      const cover = library.image('assets/' + service.cover);
+      const cover = library.image(getWork(service.films[0]).poster);
       const name = document.createElement('strong');
       name.textContent = service.name;
       cell.append(cover, name);

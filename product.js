@@ -19,7 +19,8 @@
     link.href = contactUrl(service);
   }
   find('.rates-link').href = pricingUrl(service);
-  find('.cover').src = 'assets/' + service.cover;
+  const featured = service.films.slice(0, 3);
+  find('.cover').append(...featured.map(id => library.preview(getWork(id))));
   const words = service.name.split(' ');
   const accent = document.createElement('span');
   accent.textContent = words.pop();
@@ -33,41 +34,16 @@
   library.list(find('.uses'), service.uses.split(', '));
   library.list(find('.included'), service.scope);
 
-  if (story.films) {
-    find('#type-label').textContent = '제작 영상';
-    const examples = find('.examples');
-    examples.hidden = false;
-    for (const filmId of story.films) {
-      const work = getWork(filmId);
-      const button = document.createElement('button');
-      button.dataset.reel = work.id;
-      button.setAttribute('aria-haspopup', 'dialog');
-      button.setAttribute('aria-label', work.title + ' 재생');
-      const image = library.image(work.poster);
-      const duration = document.createElement('span');
-      duration.textContent = work.time;
-      button.append(image, duration);
-      examples.append(button);
-    }
-  } else {
-    find('#type-label').textContent = story.example;
-    find('.demo').hidden = false;
-    const buttons = story.scenes.map(([label], i) => {
-      const button = document.createElement('button');
-      button.textContent = '0' + (i + 1) + '  ' + label;
-      button.addEventListener('click', () => changeScene(i));
-      find('.steps').append(button);
-      return button;
-    });
-    function changeScene(i) {
-      buttons.forEach((button, n) => button.setAttribute('aria-pressed', n === i));
-      const [label, title, line] = story.scenes[i];
-      find('.display').dataset.scene = i;
-      find('.slide small').textContent = label;
-      find('.slide strong').textContent = title;
-      find('.slide p').textContent = line;
-    }
-    changeScene(0);
+  const examples = find('.examples');
+  const remaining = service.films.slice(featured.length);
+  examples.hidden = remaining.length === 0;
+  for (const filmId of remaining) {
+    const work = getWork(filmId);
+    const button = library.preview(work);
+    const duration = document.createElement('span');
+    duration.textContent = work.time;
+    button.append(duration);
+    examples.append(button);
   }
 
   service.scope.forEach((task, i) => {
@@ -96,7 +72,7 @@
   for (const item of services.filter(item => item.type === service.type && item.id !== id)) {
     const link = document.createElement('a');
     link.href = detailUrl(item);
-    const image = library.image('assets/' + item.cover);
+    const image = library.image(getWork(item.films[0]).poster);
     image.loading = 'lazy';
     link.append(image, item.name);
     find('.related div').append(link);

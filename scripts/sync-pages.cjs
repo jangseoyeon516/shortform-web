@@ -43,10 +43,9 @@ function cards(home) {
       label: serviceTypes[service.type],
     };
     if (home) {
-      return fill(card.replaceAll('{{lazy}}', ' loading="lazy"'), {
-        ...info, copy: service.homeIntro,
-        first: lead.poster, second: others[0].poster, third: others[1].poster,
-      });
+      const posters = [lead, ...others.slice(0, 2)]
+        .map(work => fill('<img src="{{poster}}" alt="" loading="lazy">', work)).join('\n      ');
+      return fill(card, { ...info, copy: service.homeIntro }).replace('<!-- posters -->', () => posters);
     }
     const clips = others.map(work => fill(preview, work)).join('\n      ');
     return fill(catalogCard, {

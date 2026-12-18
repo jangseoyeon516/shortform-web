@@ -39,7 +39,7 @@ test('상품마다 제작 단계와 예시, 상담·요금·상세 링크가 맞
   for (const service of services) {
     assert.equal(getService(service.id), service);
     const story = stories[service.id];
-    assert.ok(service.films.length >= 3);
+    assert.ok(service.films.length >= 2);
     assert.equal(story.steps.length, service.scope.length);
     for (const id of service.films) {
       assert.ok(getWork(id), id);
@@ -52,6 +52,17 @@ test('상품마다 제작 단계와 예시, 상담·요금·상세 링크가 맞
   assert.deepEqual(services.flatMap(s => s.films).sort(), works.map(w => w.id).sort());
   assert.equal(getService('invalid'), undefined);
   assert.equal(serviceForWork('invalid'), undefined);
+});
+
+test('중고차 관련 작품은 중고차 상품으로 연결하고 신차 장기렌트는 구분한다', () => {
+  const car = getService('used-car');
+  assert.equal(car.name, '중고차 숏폼');
+  for (const id of ['21','03']) assert.equal(serviceForWork(id), car);
+  for (const id of ['01','12']) assert.equal(serviceForWork(id).id, 'scenario');
+  for (const file of ['index.html','products.html']) {
+    assert.match(read(file), /href="product\.html\?id=used-car"/);
+    assert.doesNotMatch(read(file), /src="(?:undefined|)"/);
+  }
 });
 
 test('작품 ID가 중복되지 않고 영상과 포스터가 존재한다', () => {

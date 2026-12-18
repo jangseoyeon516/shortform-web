@@ -16,6 +16,7 @@ function createTimeline(stage, extension) {
   const cut = stage.querySelector('.cut-time');
   const playhead = stage.querySelector('.playhead');
   const video = stage.querySelector('.scrub');
+  const result = stage.querySelector('.ai-result canvas');
   const strip = stage.querySelector('.strip');
   const wave = stage.querySelector('.sound');
 
@@ -59,15 +60,27 @@ function createTimeline(stage, extension) {
     if (Math.abs(video.currentTime - target) > .035) video.currentTime = target;
   }
   video.addEventListener('loadedmetadata', seek);
-  video.addEventListener('seeked', seek);
+  // 편집 영상의 돌 받침대 장면만 별도 캔버스에 표시해 같은 영상을 다시 내려받지 않는다.
+  const previewStart = frames[7] + 1;
+  const previewEnd = frames[8] - 2;
+  video.addEventListener('seeked', () => {
+    const frame = Math.round(video.currentTime * fps);
+    if (frame >= previewStart && frame <= previewEnd && video.readyState >= 2) {
+      result.getContext('2d').drawImage(video, 0, 0, result.width, result.height);
+    }
+    seek();
+  });
 
   return function drawTimeline(p) {
     timeline.style.opacity = journeyMotion.windowAt(p, .582, .62, .78, .811);
     video.style.opacity = p > .52 ? 1 : 0;
-    if (p <= .4 || p >= .86) return;
+    if (p <= .36 || p >= .86) return;
     const through = journeyMotion.range(p, .62, .78);
     if (p > .567 && p < .82) paint(through);
-    targetTime = through * total / fps;
+    const preview = journeyMotion.range(p, .39, .51);
+    targetTime = p < .52
+      ? (previewStart + preview * (previewEnd - previewStart)) / fps
+      : through * total / fps;
     if (!requested) {
       requested = true;
       loadStory(video, 'discovery/story.' + extension);

@@ -7,8 +7,8 @@
   const frame = get('.glass');
   const anchor = get('.video-anchor');
   const bottle = get('.bottle-flight');
-  const studio = get('.shoot-set');
-  const studioPhoto = get('.shoot-set img');
+  const aiScene = get('.ai-scene');
+  const aiResult = get('.ai-result');
   const feed = get('.discovery');
   const rails = list('.rail');
   const tileUI = get('.tile-ui');
@@ -100,7 +100,7 @@
     renderBottle(turn,.028+.16*Math.sin(Math.PI*turn)**2,size);
   }
 
-  function moveBottle(p,feedX,feedY,angle,zoom) {
+  function moveBottle(p,feedX,feedY,angle) {
     const toMonitor=windowAt(p,.012,.021,.613,.62);
     const toOutput=windowAt(p,.78,.785,.912,.92);
     bottle.style.opacity=toMonitor+toOutput;
@@ -110,14 +110,14 @@
     const peak=Math.min(width*(compact ? .83 : .54),height*(compact ? .76 : .94),500);
     const setX=width*setFrame.x/100;
     const setY=height*setFrame.y/100;
-    const setSize=setFrame.size*zoom;
+    const setSize=setFrame.size;
     if(p<.519) {
       const rise=fade(p,.021,.133);
       const settle=fade(p,.133,.235);
       const pan=fade(p,.302,.386);
       const arc=Math.sin(Math.PI*rise);
-      const blend=(start,center,plan,shoot)=>
-        start+(center-start)*rise+(plan-center)*settle+(shoot-plan)*pan;
+      const blend=(start,center,plan,source)=>
+        start+(center-start)*rise+(plan-center)*settle+(source-plan)*pan;
       const x=blend(feedX-tileWidth*.04,0,compact?0:width*.21,setX);
       const y=blend(feedY-tileWidth*.035,compact?-height*.058:0,compact?-height*.155:0,setY);
       const turn=p<.29 ? fade(p,.027,.129) : fade(p,.297,.375);
@@ -153,10 +153,9 @@
     const entry=opening();
     if(entry<1 && p<.15) schedule();
 
-    // 세트 안에 찍힌 제품에서 같은 비율로 촬영본을 꺼내 편집 모니터에 맞춘다.
-    const zoom=1+.07*fade(p,.411,.511);
-    studioPhoto.style.transform='scale('+zoom+')';
-    studio.style.opacity=windowAt(p,.386,.403,.5,.519);
+    // 왼쪽 원본에는 회전하던 향수병을 유지하고 오른쪽에 연출 장면을 펼친다.
+    aiScene.style.opacity=windowAt(p,.372,.405,.5,.519);
+    aiResult.style.clipPath='inset(0 '+100*(1-fade(p,.387,.447))+'% 0 0)';
     const destination=p<.84 ? monitor : outputFrame;
     const {x,y}=destination;
     let scale=destination.scale;
@@ -186,7 +185,7 @@
     anchor.style.transform=position;
     frame.style.transform='rotate('+rz+'deg) scale('+scale+')';
     light.style.transform=position;
-    moveBottle(p,feedX,feedY,angle,zoom);
+    moveBottle(p,feedX,feedY,angle);
     light.style.opacity=.75-.59*windowAt(p,.152,.204,.33,.39);
     frame.style.setProperty('--tile',1-focus);
     tileUI.style.opacity=1-fade(p,0,.022);

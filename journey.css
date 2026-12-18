@@ -13,7 +13,9 @@
   position: sticky;
   top: var(--header-space);
   isolation: isolate;
+  /* 단계 버튼으로 포커스가 이동해도 고정 장면 내부가 스크롤되지 않게 한다. */
   overflow: hidden;
+  overflow: clip;
   background: #0b0c0e;
   color: #fff;
 }
@@ -59,7 +61,7 @@
   pointer-events:none;
 }
 .chapter.active { pointer-events:auto; }
-.chapter.capture,.chapter.delivery { left:56%; }
+.chapter.generation,.chapter.delivery { left:56%; }
 .chapter p { margin:0; }
 .chapter .step { font-size:clamp(14px,1.25vw,21px); font-weight:750; color:var(--tone); }
 .chapter h2 {
@@ -122,7 +124,7 @@
 }
 [data-scene]::after { transform-origin:left; transform:scaleX(var(--filled,0)); background:var(--tone); opacity:1; }
 
-/* 촬영부터 편집까지 같은 세로 프레임을 이어 쓴다. */
+/* AI 제작부터 편집까지 같은 세로 프레임을 이어 쓴다. */
 .video-anchor {
   position:absolute;
   top:48%; left:50%;
@@ -146,7 +148,7 @@
 }
 .finished { opacity:0; }
 
-/* 기획 시안, 촬영 프레임, 편집 타임라인 */
+/* 기획 시안, AI 연출 예시, 편집 타임라인 */
 .storyboard { position:absolute; inset:0; }
 
 .take {
@@ -158,18 +160,35 @@
   translate:-50% -50%;
   box-shadow:0 16px 48px #0003;
 }
-/* 제품의 중심을 기준으로 세트 사진과 촬영 영상을 정렬한다. */
-.shoot-set {
-  /* 촬영 사진에서 병 중심은 (762, 674), 높이는 190px이다. */
-  --bottle-x:60.77%; --bottle-y:53.75%;
+.ai-scene {
   position:absolute; left:27%; top:46%; translate:-50% -50%;
-  width:min(48vw,78cqh,1000px); aspect-ratio:1;
-  overflow:hidden; border-radius:2.3%; opacity:0;
+  display:grid; grid-template-columns:43% 53%; gap:4%; align-items:center;
+  width:min(46vw,75cqh,810px); opacity:0; container-type:inline-size;
 }
-.shoot-set img { width:100%; height:100%; display:block; transform-origin:var(--bottle-x) var(--bottle-y); }
+.ai-reference { display:grid; gap:2cqw; }
+.reference-photo {
+  position:relative; aspect-ratio:1/1.12; border-radius:3cqw;
+  background:radial-gradient(ellipse 32% 3% at 50% 87%,#37271540,transparent),#f5f4f2;
+}
 .set-target {
-  position:absolute; left:var(--bottle-x); top:var(--bottle-y); translate:-50% -50%; width:15.15%;
-  aspect-ratio:1;
+  position:absolute; left:50%; top:49%; translate:-50% -50%; width:79%; aspect-ratio:1;
+}
+.scene-prompt {
+  padding:3.3cqw; background:#26272b; border-radius:3cqw; border:1px solid #ffffff21;
+  color:#f3f3fa; font-size:clamp(12px,3.3cqw,21px); line-height:1.48;
+  font-weight:470; word-break:keep-all; letter-spacing:-.025em;
+}
+.scene-prompt b { display:flex; gap:.45em; align-items:center; margin-bottom:.5em; font-size:.9em; color:#ccbaff; }
+.scene-prompt svg { width:1em; }
+.ai-result {
+  position:relative; border-radius:3cqw; aspect-ratio:9/16; overflow:hidden;
+  background:#dbccb8 url("discovery/end.jpg") center/cover no-repeat;
+}
+.ai-result canvas { display:block; width:100%; height:100%; }
+.ai-result span {
+  position:absolute; left:50%; bottom:4%; translate:-50% 0; white-space:nowrap;
+  font-size:clamp(11px,2.75cqw,16px); padding:.48em .95em;
+  color:#fff; background:#161413cf; border-radius:2em;
 }
 .bottle-flight {
   position:absolute; left:50%; top:48%; z-index:2; opacity:0;
@@ -178,10 +197,11 @@
 }
 .bottle-flight canvas { display:block; width:100%; height:100%; }
 @media (orientation:portrait) {
-  .shoot-set { left:50%; top:28%; width:min(92vw,48cqh); }
+  .ai-scene { left:50%; top:29%; width:min(88vw,51cqh); }
 }
 @media (orientation:portrait) and (max-height:680px) {
-  .shoot-set { top:26%; width:min(92vw,44cqh); }
+  .ai-scene { top:27%; width:min(90vw,46cqh); }
+  .scene-prompt { font-size:clamp(10px,4.3cqw,12px); }
 }
 
 /* 편집 모니터와 트랙은 같은 프레임 좌표를 사용한다. */
@@ -283,7 +303,7 @@
   #services { --video-unit:min(49vw,22cqh); --pad:5vw; height:620svh; }
   #process { --compact:1; }
   .chapter { top:auto; text-align:center; bottom:15svh; width:90%; }
-  .chapter,.chapter.capture,.chapter.delivery { left:5%; }
+  .chapter,.chapter.generation,.chapter.delivery { left:5%; }
   .chapter .step { font-size:clamp(12px,1.7svh,18px); }
   .chapter h2 { font-size:min(5.85vw,3.8svh,46px); margin:.32em 0; }
   .chapter h2 br { display:none; }

@@ -3,7 +3,7 @@ const journeyMotion = (() => {
   const scenes = [
     { start: 0, stop: 0 },        // 발견
     { start: .181, stop: .273 }, // 기획
-    { start: .366, stop: .47 },  // 촬영
+    { start: .366, stop: .47 },  // AI 영상 제작
     { start: .59, stop: .707 },  // 편집
     { start: .84, stop: .97 },   // 활용 예시
   ];

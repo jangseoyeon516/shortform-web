@@ -26,7 +26,6 @@
   accent.textContent = words.pop();
   find('h1').append(words.join(' ') + ' ', accent);
   find('.pitch').textContent = story.pitch;
-  find('#hook').textContent = story.hook;
   find('.body-copy').textContent = service.description;
   find('.prep p').textContent = service.materials;
   find('.basis').textContent = '견적 기준 · ' + service.basis;
@@ -34,46 +33,6 @@
   library.list(find('.uses'), service.uses.split(', '));
   library.list(find('.included'), service.scope);
 
-  const work = getWork(featured[0]);
-  const player = find('.breakdown video');
-  player.poster = work.poster;
-  player.src = work.src;
-  player.setAttribute('aria-label', work.title);
-  find('.clip-title').textContent = work.title + ' · ' + work.time;
-  const chapters = story.chapters.map(([start, label, description]) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    const time = document.createElement('span');
-    time.textContent = '0:' + String(start).padStart(2, '0');
-    const title = document.createElement('strong');
-    title.textContent = label;
-    const line = document.createElement('span');
-    line.textContent = description;
-    button.append(time, title, line);
-    button.setAttribute('aria-label', time.textContent + ' ' + label + ' 재생');
-    button.addEventListener('click', () => {
-      player.currentTime = start;
-      markChapter();
-      // 설명까지 포함한 영역이 화면보다 길어도 재생할 장면은 모두 보이게 한다.
-      player.scrollIntoView({ block:'nearest' });
-      player.play().catch(() => { /* 브라우저가 재생을 막으면 기본 컨트롤로 시작할 수 있다. */ });
-    });
-    find('.chapters').append(button);
-    return button;
-  });
-  let activeChapter = -1;
-  function markChapter() {
-    const current = story.chapters.findLastIndex(([start]) => start <= player.currentTime);
-    if (current < 0 || activeChapter === current) return;
-    activeChapter = current;
-    chapters.forEach((button, i) => button.setAttribute('aria-current', i === current ? 'time' : 'false'));
-    const [, title, copy] = story.chapters[current];
-    find('.chapter-caption strong').textContent = title;
-    find('.chapter-caption p').textContent = copy;
-  }
-  player.addEventListener('timeupdate', markChapter);
-  markChapter();
-  document.querySelector('#viewer video').addEventListener('play', () => player.pause());
   if (story.disclaimer) {
     find('.disclaimer').textContent = story.disclaimer;
     find('.disclaimer').hidden = false;
@@ -92,9 +51,10 @@
   find('.sample a').href = contactUrl(service) + '&sample=1';
 
   const examples = find('.examples');
-  const remaining = service.films.slice(featured.length);
-  examples.hidden = remaining.length === 0;
-  for (const filmId of remaining) {
+  find('.work-count').textContent = service.films.length + '편';
+  // 대표작 옆에 상단에서 보이지 않은 작품을 먼저 배치한다.
+  const films = [featured[0], ...service.films.slice(featured.length), ...featured.slice(1)];
+  for (const filmId of films) {
     const work = getWork(filmId);
     const button = library.preview(work);
     const duration = document.createElement('span');
@@ -102,6 +62,24 @@
     button.append(duration);
     examples.append(button);
   }
+
+  const nav = find('.gallery-nav');
+  const [prev, next] = nav.querySelectorAll('button');
+  function updateGallery() {
+    const end = examples.scrollWidth - examples.clientWidth;
+    nav.hidden = end <= 1;
+    prev.disabled = examples.scrollLeft <= 1;
+    next.disabled = examples.scrollLeft >= end - 1;
+  }
+  function moveGallery(direction) {
+    const [first, second] = examples.children;
+    const stride = second.offsetLeft - first.offsetLeft;
+    examples.scrollBy({ left: direction * stride });
+  }
+  prev.addEventListener('click', () => moveGallery(-1));
+  next.addEventListener('click', () => moveGallery(1));
+  examples.addEventListener('scroll', updateGallery, { passive:true });
+  new ResizeObserver(updateGallery).observe(examples);
 
   service.scope.forEach((task, i) => {
     const item = document.createElement('li');

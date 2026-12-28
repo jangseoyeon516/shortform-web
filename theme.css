@@ -47,21 +47,14 @@
   }
 
   /* 상품 상세 */
-  .eyebrow,.process li::before,.prep h3,.story .more,.sample .more { color:var(--accent); }
+  .eyebrow,.process li::before,.prep h3,.sample .more { color:var(--accent); }
   .estimate .rates-link,.included li,.sample blockquote { color:#504b61; }
   .detail :is(.more,.rates-link):hover { color:var(--deep); }
-  .included,.estimate .rates-link,.chapters button,.chapters button:last-child,
-  .applications,.sample,.process li,.detail > .related { border-color:var(--line); }
-  .chapters span:first-child { color:var(--muted); }
-  .chapters button[aria-current=time] { border-top-color:var(--accent); }
-  .chapters button[aria-current=time] :is(strong,span:first-child),.chapters button:hover strong { color:var(--accent); }
+  .included,.estimate .rates-link,.applications,.sample,.process li { border-color:var(--line); }
   .prep { background:var(--surface); }
   .mobile-bar { background:white; border-color:var(--line); box-shadow:0 -4px 18px #261c4908; }
   .estimate,.receipt,.compare-bar:not([hidden]) {
     background:white; border-color:var(--line); box-shadow:var(--lift);
-  }
-  @media (max-width:700px) {
-    .chapters button[aria-current=time] { background:var(--soft); border-color:var(--accent); }
   }
 }
 

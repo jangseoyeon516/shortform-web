@@ -9,14 +9,14 @@
   <title>숏폼 제작 상품 상세 | BARO SHORT</title>
   <meta name="description" content="영상 제작 예시와 진행 과정, 준비 자료, 견적 기준을 확인하고 상담해 보세요.">
   <link rel="stylesheet" href="styles.css?v=db06361f84d6">
-  <link rel="stylesheet" href="library.css?v=d29eebba0a0d">
-  <link rel="stylesheet" href="product.css?v=0115a1a353f8">
-  <link rel="stylesheet" href="theme.css?v=d3f0dfbb3f92">
+  <link rel="stylesheet" href="library.css?v=e32f3e996541">
+  <link rel="stylesheet" href="product.css?v=e8acab378d77">
+  <link rel="stylesheet" href="theme.css?v=a170a2404145">
   <script defer src="services.js?v=3ade10855a3d"></script>
   <script defer src="works.js?v=2a17a06a3c02"></script>
-  <script defer src="stories.js?v=7b31484a3c9f"></script>
+  <script defer src="stories.js?v=dfcbae12577b"></script>
   <script defer src="library.js?v=1e0c4f1300be"></script>
-  <script defer src="product.js?v=df64f93610bd" blocking="render"></script>
+  <script defer src="product.js?v=da3b520b1645" blocking="render"></script>
 </head>
 <body id="top">
   <!-- shared:header -->
@@ -63,19 +63,16 @@
     </div>
     <div class="frame columns">
       <article>
-        <section class="story" id="example">
-          <p class="eyebrow">대표 영상 살펴보기</p>
-          <h2 id="hook"></h2>
-          <div class="breakdown">
-            <video controls playsinline preload="metadata"></video>
-            <div>
-              <h3 class="clip-title"></h3>
-              <div class="chapters" role="group" aria-label="장면별 재생"></div>
-              <div class="chapter-caption"><strong></strong><p></p></div>
+        <section class="deliverables" id="example" aria-labelledby="result-title">
+          <div class="gallery-heading">
+            <h2 id="result-title">제작 예시 <span class="work-count"></span></h2>
+            <div class="gallery-nav" hidden>
+              <button type="button" aria-label="이전 제작 예시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <button type="button" aria-label="다음 제작 예시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
             </div>
           </div>
+          <div class="examples" data-reel-list></div>
           <p class="disclaimer" hidden></p>
-          <div class="examples" data-reel-list hidden></div>
           <a href="portfolio.html" class="more">포트폴리오 전체 보기 <span aria-hidden="true">↗</span></a>
         </section>
         <section class="applications">

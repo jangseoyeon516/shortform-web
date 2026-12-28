@@ -68,16 +68,13 @@ test('중고차 관련 작품은 중고차 상품으로 연결하고 신차 장�
   }
 });
 
-test('상품마다 대표 영상의 재생 구간, 활용 방법, 상담 예시를 제공한다', () => {
+test('상세에서는 영상 해설 없이 완성작 목록을 제공한다', () => {
+  const detail = read('product.html').match(/<section class="deliverables"[\s\S]*?<\/section>/)[0];
+  assert.match(detail, /class="examples" data-reel-list/);
+  assert.doesNotMatch(detail, /장면별 재생|대표 영상 살펴보기|chapter-caption|<video/);
   for (const service of services) {
-    const { chapters, directions, sample } = stories[service.id];
-    const duration = Number(getWork(service.films[0]).time.split(':')[1]);
-    assert.equal(chapters.length, 3);
-    assert.equal(chapters[0][0], 0);
-    chapters.forEach(([start, title, copy], i) => {
-      assert.ok(start < duration && (!i || start > chapters[i-1][0]), service.name);
-      assert.ok(title && copy);
-    });
+    const { directions, sample } = stories[service.id];
+    assert.equal(new Set(service.films).size, service.films.length);
     assert.equal(directions.length, 2);
     assert.ok(sample && sample.length < 1000);
   }

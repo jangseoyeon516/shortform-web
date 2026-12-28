@@ -35,9 +35,16 @@
 .estimate .rates-link { display:grid; place-items:center; border:1px solid #ffffff30; height:46px; border-radius:11px; color:#d2d0dc; font-size:15px; }
 .columns article { min-width:0; }
 .deliverables { padding-top:6px; }
-.gallery-heading,.gallery-heading h2,.gallery-nav:not([hidden]) { display:flex; align-items:center; gap:8px; }
+.deliverables h2 { margin-top:10px; line-height:1.3; text-wrap:balance; }
+.deliverables .outcome { margin-top:14px; line-height:1.75; font-size:clamp(16px,1.3vw,18px); font-weight:460; color:var(--muted); }
+.deliverables .specs { margin-top:24px; padding:3px clamp(18px,2vw,28px); background:var(--surface); border-radius:14px; }
+.specs > div { display:grid; grid-template-columns:5.7em 1fr; padding-block:16px; line-height:1.65; font-size:clamp(15px,1.15vw,17px); }
+.specs > div + div { border-top:1px solid var(--line); }
+.specs dt { font-weight:680; color:var(--ink); }
+.specs dd { font-weight:450; color:var(--muted); }
+.gallery-heading,.gallery-heading h3,.gallery-nav:not([hidden]) { display:flex; align-items:center; gap:8px; }
 .gallery-heading { margin:28px 0 14px; justify-content:space-between; min-height:40px; }
-.gallery-heading h2 { margin:0; font-size:20px; letter-spacing:-.04em; }
+.gallery-heading h3 { margin:0; font-size:20px; letter-spacing:-.04em; }
 .work-count { color:var(--accent); font-size:15px; font-weight:650; }
 .deliverables .gallery-nav button {
   display:grid; place-items:center; width:40px; height:40px; color:var(--ink);
@@ -129,9 +136,12 @@
 @media(max-width:600px) {
   .detail .frame { width:92%; }
   .cover { border-radius:15px; }
-  .body-copy,.directions p,.sample blockquote { font-size:15px; }
+  .body-copy,.directions p,.sample blockquote,.deliverables .outcome { font-size:15px; }
+  .deliverables h2 { font-size:clamp(22px,5.9vw,27px); }
+  .deliverables .specs { margin-top:18px; padding:2px 16px; }
+  .specs > div { grid-template-columns:1fr; gap:4px; padding-block:14px; font-size:15px; }
   .gallery-heading { margin:20px 0 12px; }
-  .gallery-heading h2 { font-size:18px; }
+  .gallery-heading h3 { font-size:18px; }
   .examples,.examples:has(> :nth-child(2):last-child) { --gap:10px; grid-auto-columns:calc((100% - var(--gap)) / 2); }
   .examples button { border-radius:10px; }
   .directions { grid-template-columns:1fr; gap:20px; }

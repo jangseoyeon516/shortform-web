@@ -28,7 +28,7 @@ node scripts/sync-pages.cjs
 
 각 HTML에서 `<!-- shared:... -->`와 종료 주석 사이의 내용과 로컬 CSS·JavaScript 주소의 버전이 자동으로 갱신됩니다. 버전은 파일 내용으로 계산하므로 변경된 파일만 새로 내려받습니다. 페이지별 본문은 주석 밖에서 직접 수정합니다. 홈과 목록의 카드 순서 및 설명은 각각 `homeOrder`·`homeIntro`와 배열 순서·`intro`를 사용합니다.
 
-상품을 추가할 때는 `services.js`와 `stories.js`에 같은 ID를 쓰고 제작 범위와 단계 설명의 순서를 맞춥니다. `stories.js`에 상품별 활용 방법(`directions`), 상담 요청 예시(`sample`)를 작성하세요.
+상품을 추가할 때는 `services.js`와 `stories.js`에 같은 ID를 쓰고 제작 범위와 단계 설명의 순서를 맞춥니다. `stories.js`에 상품별 제목(`headline`), 제작 결과물과 추천 대상(`outcome`), 맞춤 범위(`customization`), 분량 예시(`volume`), 견적 기준(`quoteGuide`), 활용 방법(`directions`), 상담 요청 예시(`sample`)를 작성하세요.
 
 각 스타일의 `films`에 `works.js`의 영상 ID를 최소 두 편 넣습니다. 상세 페이지 상단에는 최대 세 편을, 제작 예시에는 해당 상품의 모든 영상을 표시합니다. 영상 선택 시 상담 스타일이 자동으로 정해지므로 각 영상은 한 상품에만 연결합니다. 저장된 영상 ID는 브라우저에 남아 있으므로 기존 ID를 다른 영상에 재사용하지 않습니다.
 

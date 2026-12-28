@@ -26,6 +26,11 @@
   accent.textContent = words.pop();
   find('h1').append(words.join(' ') + ' ', accent);
   find('.pitch').textContent = story.pitch;
+  find('#result-title').textContent = story.headline;
+  find('.outcome').textContent = story.outcome;
+  find('.customization').textContent = story.customization;
+  find('.volume').textContent = story.volume;
+  find('.quote-guide').textContent = story.quoteGuide;
   find('.body-copy').textContent = service.description;
   find('.prep p').textContent = service.materials;
   find('.basis').textContent = '견적 기준 · ' + service.basis;

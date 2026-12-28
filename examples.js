@@ -10,6 +10,7 @@
   const previews = cards.map(card => createPreview(card.querySelector('video')));
   let inView = false;
   let paused = reduced.matches;
+  let waitingForGesture = false;
   let pitch, center, position, first, frame, lastTime, drag, keyboardFocus, playbackCheck;
   let remaining = 0;
 
@@ -99,7 +100,8 @@
     inView = entries[entries.length - 1].isIntersecting;
     sync();
   });
-  function setPaused(value) {
+  function setPaused(value, autoplayBlocked = false) {
+    waitingForGesture = autoplayBlocked;
     paused = value;
     toggle.classList.toggle('paused', paused);
     toggle.setAttribute('aria-label', paused ? '미리보기 자동 재생' : '미리보기 일시정지');
@@ -166,7 +168,11 @@
   window.addEventListener('pageshow', sync);
   sectionObserver.observe(viewport);
   // 자동 재생이 제한된 환경에서는 사용자가 직접 조작할 때 다시 시도한다.
-  function resumeBlocked() {
+  function resumeBlocked(event) {
+    if (waitingForGesture && active() && !toggle.contains(event.target)) {
+      setPaused(false);
+      return;
+    }
     for (const preview of previews) preview.resume();
   }
   window.addEventListener('pointerup', resumeBlocked);
@@ -223,6 +229,7 @@
       video.play().catch(error => {
         if (!enabled || !video.paused || error.name === 'AbortError') return;
         blocked = error.name === 'NotAllowedError';
+        if (blocked && previews.every(preview => !preview.playable())) setPaused(true, true);
       });
     }
 
@@ -268,6 +275,6 @@
       blocked = false;
       renderFrames(true);
     });
-    return { enable, check, resume };
+    return { enable, check, resume, playable:() => enabled && !blocked };
   }
 })();

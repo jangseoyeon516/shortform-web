@@ -283,7 +283,7 @@
 
   // 휠 한 칸으로 여러 각도를 건너뛰지 않게 회전 구간을 보간한다.
   let progress, pinnedProgress, previousTime = 0;
-  let examplesStart, examplesHeight, examplesOffset;
+  let examplesStart, examplesHeight, examplesOffset, lightHeaderOffset;
   function update(time) {
     raf=0;
     const y=window.scrollY-top;
@@ -292,7 +292,7 @@
     const offset = y - examplesStart;
     examplesOffset = offset > -height && offset < examplesHeight
       ? offset / (offset < 0 ? height : examplesHeight) : undefined;
-    header.classList.toggle('on-paper',offset >= -1);
+    header.classList.toggle('on-paper',offset >= lightHeaderOffset);
     if (y < -height*1.3 || y > travel+height*1.3) {
       if (progress !== undefined) drawTimeline(0);
       progress=undefined;
@@ -339,6 +339,9 @@
     setFrame=framingFor(get('.set-target'));
     examplesStart=section.offsetHeight;
     examplesHeight=examples.offsetHeight;
+    // 예시 제목이 지나가고 첫 줄 영상의 배경이 밝아질 때 헤더를 전환한다.
+    const reel=examples.querySelector('.reel-frame').getBoundingClientRect();
+    lightHeaderOffset=reel.top-examples.getBoundingClientRect().top+reel.height*.4;
     travel=Math.max(1,examplesStart-height);
     top=section.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height;
     // 방향 전환으로 히어로 높이가 달라져도 예시가 푸터나 히어로로 밀려나지 않게 한다.

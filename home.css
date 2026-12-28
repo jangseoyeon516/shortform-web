@@ -10,14 +10,20 @@
   content:""; display:inline-block; width:.14em; height:.14em;
   border-radius:50%; background:var(--brand); margin-left:.09em;
 }
-/* 제목, 영상, 캡션을 하나의 밝은 면에 놓고 상품 목록으로 이어 준다. */
+/* 히어로에서 이어지는 검은 배경을 영상 뒤에서만 밝게 전환한다. */
 :root.home #examples {
-  padding:0;
+  padding:0 0 clamp(24px,3vw,44px);
   background:white;
 }
 .reel-stage {
-  padding-block:clamp(28px,5svh,58px) clamp(24px,3vw,44px);
-  background:linear-gradient(var(--surface),white 75%);
+  padding-top:clamp(12px,2svh,28px);
+  background:var(--night);
+}
+.home #examples-title { color:white; }
+.home #examples-title::after { background:var(--brand-light); }
+.home .reel-heading p {
+  margin-top:10px; color:#c8c4d4; font-size:clamp(14px,1.4vw,19px);
+  line-height:1.5; text-wrap:balance;
 }
 .home .watch-grid {
   --inset:max(6.5%, (100% - 1280px) / 2);
@@ -39,6 +45,12 @@
 .home .reel-window {
   width:100%; margin-top:clamp(18px,2vw,32px);
   overflow:clip;
+  background:linear-gradient(var(--night),#201737 24%,#dcd2fa 72%,white)
+    top / 100% 68% no-repeat white;
+}
+@media (prefers-reduced-motion:reduce) {
+  /* 여러 줄일 때도 첫 번째 줄의 캡션은 흰 배경에 놓인다. */
+  .home .reel-window { background-size:100% min(48vw,260px); }
 }
 .home .reel-frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .home .reel-frame canvas {
@@ -173,7 +185,8 @@
   #products .product-open strong { font-size:15px; }
 }
 @media (orientation:landscape) and (max-height:560px) {
-  .reel-stage { padding-block:10px; }
+  .reel-stage { padding-top:10px; }
+  .home .reel-heading p { display:none; }
   .home #examples-title { font-size:24px; }
   .home .reel-window { margin-top:6px; padding-block:5px; }
   .home .watch-grid button {

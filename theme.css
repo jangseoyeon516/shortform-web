@@ -124,7 +124,7 @@
   [data-type="story"] .format-label { color:#2765a1; }
   .library details p,.brief-band p,.footer-brand p,.footer-links a,.footer-links button,.footer-base :is(a,small),
   .catalog .library-head p,.project small,#empty p,.next-step p,.product-open svg,.card-actions .pick { color:var(--muted); }
-  .watch-grid .caption,.library .close-panel { color:white; }
+  .library .close-panel { color:white; }
   .film-strip { background:var(--line); }
   .film-strip button:hover::before,.examples button:hover span,.featured-reel:hover .duration { background:var(--accent); }
   .filters button,#categories button,.compare-bar .picked button { background:#edf3f1; color:var(--muted); }

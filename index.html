@@ -12,10 +12,11 @@
   <link rel="stylesheet" href="styles.css?v=a744d1c818c5">
   <link rel="stylesheet" href="journey.css?v=2e203f76901d">
   <link rel="stylesheet" href="discovery.css?v=c6b3db2fd8bc">
-  <link rel="stylesheet" href="library.css?v=d3b6bb0d5662">
-  <link rel="stylesheet" href="theme.css?v=4c0e0bfa4a86">
+  <link rel="stylesheet" href="library.css?v=f0a09d046ecb">
+  <link rel="stylesheet" href="theme.css?v=029f7e91a38e">
   <script defer src="works.js?v=2a17a06a3c02"></script>
   <script defer src="library.js?v=69ac8436e790"></script>
+  <script defer src="examples.js?v=26d873f767e2"></script>
   <script defer src="catalog.js?v=7a1b7beb34bb"></script>
   <script defer src="motion.js?v=cc94161f3261"></script>
   <script defer src="timeline.js?v=657fc9a3bb97"></script>
@@ -208,6 +209,56 @@
         </div>
       </div>
     </section>
+
+    <section class="library" id="examples" aria-labelledby="examples-title">
+      <div class="wrap reel-heading">
+        <h2 id="examples-title">숏폼 제작 예시</h2>
+        <div class="reel-controls" role="group" aria-label="숏폼 미리보기 조작" hidden>
+          <button type="button" data-step="-1" aria-label="이전 예시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+          <button type="button" class="reel-toggle" aria-label="미리보기 일시정지">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="M7 5v14l11-7Z"/></svg>
+          </button>
+          <button type="button" data-step="1" aria-label="다음 예시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="reel-window">
+        <div class="watch-grid" data-reel-list>
+          <button type="button" data-reel="11" aria-label="향수 숏폼 재생" aria-haspopup="dialog">
+            <video muted loop playsinline preload="none" aria-hidden="true" poster="branding/11.jpg" src="branding/11.mp4"></video>
+            <span class="caption"><small>향수</small><strong>빛과 물결로 표현한 향</strong></span>
+          </button>
+          <button type="button" data-reel="20" aria-label="텀블러 숏폼 재생" aria-haspopup="dialog">
+            <video muted loop playsinline preload="none" aria-hidden="true" poster="branding/20.jpg" src="branding/20.mp4"></video>
+            <span class="caption"><small>텀블러</small><strong>거리 한가운데 뜬 텀블러</strong></span>
+          </button>
+          <button type="button" data-reel="15" aria-label="세럼 숏폼 재생" aria-haspopup="dialog">
+            <video muted loop playsinline preload="none" aria-hidden="true" poster="branding/15.jpg" src="branding/15.mp4"></video>
+            <span class="caption"><small>세럼</small><strong>장미 이슬에서 한 방울로</strong></span>
+          </button>
+          <button type="button" data-reel="02" aria-label="자동차 숏폼 재생" aria-haspopup="dialog">
+            <video muted loop playsinline preload="none" aria-hidden="true" poster="branding/02.jpg" src="branding/02.mp4"></video>
+            <span class="caption"><small>자동차</small><strong>부품이 모여 한 대의 차로</strong></span>
+          </button>
+          <button type="button" data-reel="hair-care" aria-label="헤어 케어 숏폼 재생" aria-haspopup="dialog">
+            <video muted loop playsinline preload="none" aria-hidden="true" poster="branding/hair-care.jpg" src="previews/hair-care.mp4"></video>
+            <span class="caption"><small>헤어 케어</small><strong>겨울철 모발 관리법</strong></span>
+          </button>
+          <button type="button" data-reel="color-lenses" aria-label="컬러 렌즈 숏폼 재생" aria-haspopup="dialog">
+            <video muted loop playsinline preload="none" aria-hidden="true" poster="branding/color-lenses.jpg" src="previews/color-lenses.mp4"></video>
+            <span class="caption"><small>컬러 렌즈</small><strong>색상별 착용 비교</strong></span>
+          </button>
+          <button type="button" data-reel="skin-care" aria-label="스킨케어 숏폼 재생" aria-haspopup="dialog">
+            <video muted loop playsinline preload="none" aria-hidden="true" poster="branding/skin-care.jpg" src="previews/skin-care.mp4"></video>
+            <span class="caption"><small>스킨케어</small><strong>토너 패드 사용법</strong></span>
+          </button>
+          <button type="button" data-reel="lip-tint" aria-label="립 틴트 숏폼 재생" aria-haspopup="dialog">
+            <video muted loop playsinline preload="none" aria-hidden="true" poster="branding/lip-tint.jpg" src="previews/lip-tint.mp4"></video>
+            <span class="caption"><small>립 틴트</small><strong>겨울 쿨톤 발색 리뷰</strong></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section class="library" id="products" aria-labelledby="products-title">
       <div class="wrap">
         <div class="library-head">
@@ -304,54 +355,6 @@
             </a>
           </article>
           <!-- /shared:cards -->
-        </div>
-      </div>
-    </section>
-
-    <section class="library" id="examples" aria-labelledby="examples-title">
-      <div class="wrap">
-        <h2 id="examples-title">숏폼 제작 예시</h2>
-        <div class="watch-grid" data-reel-list>
-          <button type="button" data-reel="11" aria-label="향수 숏폼 재생" aria-haspopup="dialog">
-            <img loading="lazy" src="branding/11.jpg" alt="" width="432" height="768">
-            <span class="play-mark" aria-hidden="true"></span>
-            <span class="caption"><small>향수</small><strong>빛과 물결로 표현한 향</strong></span>
-          </button>
-          <button type="button" data-reel="20" aria-label="텀블러 숏폼 재생" aria-haspopup="dialog">
-            <img loading="lazy" src="branding/20.jpg" alt="" width="432" height="768">
-            <span class="play-mark" aria-hidden="true"></span>
-            <span class="caption"><small>텀블러</small><strong>거리 한가운데 뜬 텀블러</strong></span>
-          </button>
-          <button type="button" data-reel="15" aria-label="세럼 숏폼 재생" aria-haspopup="dialog">
-            <img loading="lazy" src="branding/15.jpg" alt="" width="432" height="768">
-            <span class="play-mark" aria-hidden="true"></span>
-            <span class="caption"><small>세럼</small><strong>장미 이슬에서 한 방울로</strong></span>
-          </button>
-          <button type="button" data-reel="02" aria-label="자동차 숏폼 재생" aria-haspopup="dialog">
-            <img loading="lazy" src="branding/02.jpg" alt="" width="432" height="768">
-            <span class="play-mark" aria-hidden="true"></span>
-            <span class="caption"><small>자동차</small><strong>부품이 모여 한 대의 차로</strong></span>
-          </button>
-          <button type="button" data-reel="hair-care" aria-label="헤어 케어 숏폼 재생" aria-haspopup="dialog">
-            <img loading="lazy" src="branding/hair-care.jpg" alt="" width="540" height="960">
-            <span class="play-mark" aria-hidden="true"></span>
-            <span class="caption"><small>헤어 케어</small><strong>겨울철 모발 관리법</strong></span>
-          </button>
-          <button type="button" data-reel="color-lenses" aria-label="컬러 렌즈 숏폼 재생" aria-haspopup="dialog">
-            <img loading="lazy" src="branding/color-lenses.jpg" alt="" width="540" height="960">
-            <span class="play-mark" aria-hidden="true"></span>
-            <span class="caption"><small>컬러 렌즈</small><strong>색상별 착용 비교</strong></span>
-          </button>
-          <button type="button" data-reel="skin-care" aria-label="스킨케어 숏폼 재생" aria-haspopup="dialog">
-            <img loading="lazy" src="branding/skin-care.jpg" alt="" width="540" height="960">
-            <span class="play-mark" aria-hidden="true"></span>
-            <span class="caption"><small>스킨케어</small><strong>토너 패드 사용법</strong></span>
-          </button>
-          <button type="button" data-reel="lip-tint" aria-label="립 틴트 숏폼 재생" aria-haspopup="dialog">
-            <img loading="lazy" src="branding/lip-tint.jpg" alt="" width="540" height="960">
-            <span class="play-mark" aria-hidden="true"></span>
-            <span class="caption"><small>립 틴트</small><strong>겨울 쿨톤 발색 리뷰</strong></span>
-          </button>
         </div>
       </div>
     </section>

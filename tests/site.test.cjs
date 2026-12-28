@@ -92,6 +92,23 @@ test('작품 ID가 중복되지 않고 영상과 포스터가 존재한다', () 
   for (const [, id] of read('index.html').matchAll(/data-reel="([^"]+)"/g)) assert.ok(getWork(id), id);
 });
 
+test('히어로 바로 아래에서 무음 미리보기와 전체 영상이 같은 작품을 가리킨다', () => {
+  const home = read('index.html');
+  const sections = [...home.matchAll(/<section [^>]*id="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(sections.slice(0, 3), ['services', 'examples', 'products']);
+  const examples = home.match(/<section [^>]*id="examples"[^>]*>([\s\S]*?)<\/section>/)[1];
+  const cards = [...examples.matchAll(/<button [^>]*data-reel="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
+  assert.equal(new Set(cards.map(([, id]) => id)).size, 8);
+  for (const [, id, body] of cards) {
+    const video = body.match(/<video [^>]*>/)[0];
+    for (const attr of ['muted', 'loop', 'playsinline', 'preload="none"']) assert.ok(video.includes(attr));
+    assert.ok(video.includes('poster="' + getWork(id).poster + '"'));
+    const src = video.match(/src="([^"]+)"/)[1];
+    assert.ok(src === getWork(id).src || src === 'previews/' + id + '.mp4');
+    checkAsset(src);
+  }
+});
+
 test('제작 상품 목록에서 모든 예시 영상을 해당 스타일로 재생할 수 있다', () => {
   const cards = [...read('products.html').matchAll(/<article class="product" data-service="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.equal(cards.length, services.length);

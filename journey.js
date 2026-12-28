@@ -8,8 +8,6 @@
   const frame = get('.glass');
   const anchor = get('.video-anchor');
   const bottle = get('.bottle-flight');
-  const aiScene = get('.ai-scene');
-  const aiResult = get('.ai-result');
   const feed = get('.discovery');
   const rails = list('.rail');
   const tileUI = get('.tile-ui');
@@ -177,9 +175,6 @@
     const entry=opening();
     if(entry<1 && p<.15) schedule();
 
-    // 왼쪽 원본에는 회전하던 향수병을 유지하고 오른쪽에 연출 장면을 펼친다.
-    aiScene.style.opacity=windowAt(p,.372,.405,.5,.519);
-    aiResult.style.clipPath='inset(0 '+100*(1-fade(p,.387,.447))+'% 0 0)';
     const destination=p<.84 ? monitor : outputFrame;
     const {x,y}=destination;
     let scale=destination.scale;
@@ -299,6 +294,7 @@
       ? offset / (offset < 0 ? height : examplesHeight) : undefined;
     header.classList.toggle('on-paper',offset >= -1);
     if (y < -height*1.3 || y > travel+height*1.3) {
+      if (progress !== undefined) drawTimeline(0);
       progress=undefined;
       liquid=undefined;
       return;
@@ -363,6 +359,10 @@
     }
   }
   get('.follow').addEventListener('click',()=>go(1));
+  get('.directions').addEventListener('click', event=>{
+    // 전환 도중 연출을 고르면 결과 전체를 볼 수 있는 위치에 맞춘다.
+    if (event.target.closest('button') && (progress < .438 || progress > .5)) go(2);
+  });
   links.forEach(link=>link.addEventListener('click',()=>{
     go(link===jump && currentScene === scenes.length - 1 ? 0 : Number(link.dataset.scene));
   }));

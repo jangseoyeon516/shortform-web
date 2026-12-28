@@ -16,7 +16,14 @@ function createTimeline(stage, extension) {
   const cut = stage.querySelector('.cut-time');
   const playhead = stage.querySelector('.playhead');
   const video = stage.querySelector('.scrub');
-  const result = stage.querySelector('.ai-result canvas');
+  const scene = stage.querySelector('.ai-scene');
+  const result = scene.querySelector('.ai-result');
+  const canvas = result.querySelector('canvas');
+  const context = canvas.getContext('2d');
+  const prompt = scene.querySelector('.scene-prompt span');
+  const description = stage.querySelector('.direction-description');
+  const directions = [...stage.querySelectorAll('.directions button')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const strip = stage.querySelector('.strip');
   const wave = stage.querySelector('.sound');
 
@@ -60,13 +67,47 @@ function createTimeline(stage, extension) {
     if (Math.abs(video.currentTime - target) > .035) video.currentTime = target;
   }
   video.addEventListener('loadedmetadata', seek);
-  // 편집 영상의 돌 받침대 장면만 별도 캔버스에 표시해 같은 영상을 다시 내려받지 않는다.
-  const previewStart = frames[7] + 1;
-  const previewEnd = frames[8] - 2;
+  // 같은 편집 소스에서 선택한 컷만 왕복 재생한다. 앞뒤의 다른 컷은 보이지 않게 한다.
+  let previewStart, previewEnd, previewActive = false, startedAt, animation;
+  function selectDirection(button) {
+    const index = Number(button.dataset.cut);
+    previewStart = frames[index] + 1;
+    previewEnd = frames[index + 1] - 2;
+    result.dataset.cut = button.dataset.cut;
+    prompt.textContent = button.dataset.prompt;
+    description.textContent = '프롬프트 예시. ' + button.dataset.prompt;
+    directions.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    if (previewActive) {
+      scene.classList.remove('reveal');
+      void scene.offsetWidth;
+      startPreview();
+    }
+  }
+  directions.forEach(button => button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') !== 'true') selectDirection(button);
+  }));
+  selectDirection(directions[0]);
+
+  function preview(time) {
+    const span = previewEnd - previewStart;
+    const step = Math.floor(Math.max(0, time - startedAt) * fps / 1000) % (2 * span);
+    const frame = reduced.matches ? Math.round(span / 2) : span - Math.abs(step - span);
+    targetTime = (previewStart + frame) / fps;
+    seek();
+    if (!reduced.matches) animation = requestAnimationFrame(preview);
+  }
+  function startPreview() {
+    cancelAnimationFrame(animation);
+    scene.classList.add('reveal');
+    startedAt = performance.now();
+    preview(startedAt);
+  }
+  reduced.addEventListener('change', () => { if (previewActive) startPreview(); });
   video.addEventListener('seeked', () => {
     const frame = Math.round(video.currentTime * fps);
-    if (frame >= previewStart && frame <= previewEnd && video.readyState >= 2) {
-      result.getContext('2d').drawImage(video, 0, 0, result.width, result.height);
+    if (previewActive && frame >= previewStart && frame <= previewEnd && video.readyState >= 2) {
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
     }
     seek();
   });
@@ -74,17 +115,26 @@ function createTimeline(stage, extension) {
   return function drawTimeline(p) {
     timeline.style.opacity = journeyMotion.windowAt(p, .582, .62, .78, .811);
     video.style.opacity = p > .52 ? 1 : 0;
+    const visibility = journeyMotion.windowAt(p, .372, .405, .5, .519);
+    scene.style.opacity = visibility;
+    if (previewActive !== (visibility > 0)) {
+      previewActive = visibility > 0;
+      if (previewActive) startPreview();
+      else {
+        cancelAnimationFrame(animation);
+        scene.classList.remove('reveal');
+      }
+    }
     if (p <= .36 || p >= .86) return;
     const through = journeyMotion.range(p, .62, .78);
     if (p > .567 && p < .82) paint(through);
-    const preview = journeyMotion.range(p, .39, .51);
-    targetTime = p < .52
-      ? (previewStart + preview * (previewEnd - previewStart)) / fps
-      : through * total / fps;
     if (!requested) {
       requested = true;
       loadStory(video, 'discovery/story.' + extension);
     }
-    seek();
+    if (!previewActive) {
+      targetTime = through * total / fps;
+      seek();
+    }
   };
 }

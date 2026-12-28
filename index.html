@@ -9,7 +9,7 @@
   <title>맞춤 숏폼 제작 | BARO SHORT</title>
   <meta name="description" content="마음에 드는 숏폼을 골라 보세요. 제품 사진과 참고 영상을 바탕으로 AI 이미지와 가상 장면을 활용해 브랜드에 맞는 숏폼을 제작합니다.">
   <link rel="stylesheet" href="styles.css?v=db06361f84d6">
-  <link rel="stylesheet" href="journey.css?v=634e59f3ced4">
+  <link rel="stylesheet" href="journey.css?v=597eb5b6d7bb">
   <link rel="stylesheet" href="discovery.css?v=fb4f0e326cb1">
   <link rel="stylesheet" href="library.css?v=e76fb4c9a403">
   <link rel="stylesheet" href="theme.css?v=a170a2404145">
@@ -19,9 +19,9 @@
   <script defer src="examples.js?v=007dc22ed147"></script>
   <script defer src="catalog.js?v=7a1b7beb34bb"></script>
   <script defer src="motion.js?v=803c2733e0c1"></script>
-  <script defer src="timeline.js?v=657fc9a3bb97"></script>
+  <script defer src="timeline.js?v=2be5b29eb04a"></script>
   <script defer src="noctis.js?v=d9673919d004"></script>
-  <script defer src="journey.js?v=db3fbfdd8527" blocking="render"></script>
+  <script defer src="journey.js?v=4ecc8608bcc4" blocking="render"></script>
 </head>
 <body id="top">
   <!-- shared:header -->
@@ -133,15 +133,16 @@
           </div>
           <div class="ai-scene">
             <div class="ai-reference">
-              <div class="reference-photo"><div class="set-target"></div></div>
+              <div class="reference-photo"><span>제품 사진</span><div class="set-target"></div></div>
               <div class="scene-prompt">
                 <b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 3C11 11 12 12 20 13C12 14 11 15 10 23C9 15 8 14 0 13C8 12 9 11 10 3ZM19 0C19.5 4 20 4.5 24 5C20 5.5 19.5 6 19 10C18.5 6 18 5.5 14 5C18 4.5 18.5 4 19 0Z"/></svg>프롬프트 예시</b>
-                밝은 돌 위에 향수병을 놓고, 나뭇잎 그림자가 천천히 움직이게 해 줘.
+                <span></span>
               </div>
             </div>
+            <svg class="ai-arrow" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h25m-10-10 10 10-10 10"/></svg>
             <div class="ai-result">
               <canvas width="450" height="800"></canvas>
-              <span>AI 연출 예시</span>
+              <span><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 1.8v12.4L14 8Z"/></svg>결과 영상</span>
             </div>
           </div>
           <div class="video-anchor">
@@ -177,8 +178,20 @@
         </article>
         <article class="chapter generation">
           <p class="step">02 &nbsp; / &nbsp; AI 영상 제작</p>
-          <h2>제품 사진에 <br>움직임을 더해요.</h2>
-          <p>AI로 향수병 뒤에 햇살이 비치는 배경을 만들고 그림자에 움직임을 더해요. 실제 사용 모습이 필요할 땐 직접 촬영해요.</p>
+          <h2>사진은 한 장, <br>연출은 세 가지.</h2>
+          <p>AI에 제품 사진을 올리고 원하는 배경과 움직임을 적어요. 연출을 골라 결과를 비교해 보세요.</p>
+          <div class="directions" role="group" aria-label="AI 연출 예시 선택">
+            <button type="button" aria-pressed="true" data-cut="7" data-prompt="햇살이 드는 돌 위에 병을 세우고 잎 그림자를 흔들어 줘.">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>햇살
+            </button>
+            <button type="button" aria-pressed="false" data-cut="0" data-prompt="얕은 물에 병을 눕히고 빛나는 잔물결을 만들어 줘.">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 18q2.5-3 5 0t5 0 5 0 5 0"/></svg>물결
+            </button>
+            <button type="button" aria-pressed="false" data-cut="6" data-prompt="흰 배경에 병을 띄우고 오른쪽으로 천천히 기울여 줘.">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-9 7 9M12 3v13M4 20q8 2 16 0"/></svg>공중 부양
+            </button>
+          </div>
+          <span class="direction-description" aria-live="polite"></span>
         </article>
         <article class="chapter edit">
           <p class="step">03 &nbsp; / &nbsp; 편집</p>

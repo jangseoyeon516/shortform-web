@@ -1,4 +1,4 @@
-# BARO STUDIO
+# BARO SHORT (바로숏)
 
 프로젝트 루트를 정적 HTTP 서버로 열면 됩니다. 배포용 HTML, CSS, JavaScript가 저장소에 포함되어 있어 사이트를 실행할 때 패키지 설치나 빌드가 필요 없습니다.
 

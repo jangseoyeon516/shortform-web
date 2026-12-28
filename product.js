@@ -11,7 +11,7 @@
   const kind = serviceTypes[service.type];
   const main = find('.detail');
   main.dataset.service = id;
-  document.title = service.name + ' 제작 | BARO STUDIO';
+  document.title = service.name + ' 제작 | BARO SHORT';
   find('meta[name=description]').content = service.intro + '. ' + service.description;
   for (const label of document.querySelectorAll('.category')) label.textContent = kind;
   for (const label of document.querySelectorAll('.name')) label.textContent = service.name;

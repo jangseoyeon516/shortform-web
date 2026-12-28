@@ -2,7 +2,7 @@
   .site-header nav { grid-template-columns:auto auto auto; justify-content:space-between; }
 }
 @media (max-width:720px) {
-  .wordmark .studio { display:none; }
+  .wordmark-suffix { display:none; }
   .page-links { gap:15px; }
 }
 

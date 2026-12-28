@@ -288,10 +288,15 @@
 
   // 휠 한 칸으로 여러 각도를 건너뛰지 않게 회전 구간을 보간한다.
   let progress, pinnedProgress, previousTime = 0;
+  let examplesStart, examplesHeight, examplesOffset;
   function update(time) {
     raf=0;
     const y=window.scrollY-top;
     pinnedProgress=!reduced.matches && y>0 && y<=travel ? y/travel : undefined;
+    // 히어로가 끝난 뒤에는 화면에 들어온 예시 섹션을 기준으로 스크롤 위치를 기억한다.
+    const offset = y - examplesStart;
+    examplesOffset = offset > -height && offset < examplesHeight
+      ? offset / (offset < 0 ? height : examplesHeight) : undefined;
     header.classList.toggle('on-paper',y >= paperStart);
     if (y < -height*1.3 || y > travel+height*1.3) {
       progress=undefined;
@@ -324,7 +329,7 @@
   }
   function measure() {
     liquid=undefined;
-    const previousTravel=travel;
+    const previousTravel=travel, previousWidth=width;
     compact=getComputedStyle(stage).getPropertyValue('--compact').trim()==='1';
     height=stage.offsetHeight;
     width=stage.clientWidth;
@@ -336,15 +341,20 @@
     measureSlot();
     monitor=framingFor(get('.monitor-slot'));
     setFrame=framingFor(get('.set-target'));
-    travel=Math.max(1,section.offsetHeight-height);
+    examplesStart=section.offsetHeight;
+    examplesHeight=examples.offsetHeight;
+    travel=Math.max(1,examplesStart-height);
     top=section.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height;
-    // 화면 높이나 방향이 바뀌어도 고정 구간 안에서만 같은 장면을 유지한다.
-    if (previousTravel!==travel && pinnedProgress!==undefined && !reduced.matches) {
+    // 방향 전환으로 히어로 높이가 달라져도 예시가 푸터나 히어로로 밀려나지 않게 한다.
+    if (previousWidth!==width && examplesOffset!==undefined) {
+      const offset = examplesOffset * (examplesOffset < 0 ? height : examplesHeight);
+      window.scrollTo({top:top+examplesStart+offset,behavior:'instant'});
+    } else if (previousTravel!==travel && pinnedProgress!==undefined && !reduced.matches) {
       window.scrollTo({top:top+travel*pinnedProgress,behavior:'instant'});
     }
     // 영상 뒤의 밝은 배경이 헤더에 닿을 때 색을 전환한다.
     const nightShare=Number(getComputedStyle(examples).getPropertyValue('--night-share'));
-    paperStart=section.offsetHeight+examples.offsetHeight*nightShare;
+    paperStart=examplesStart+examplesHeight*nightShare;
     schedule();
   }
   function go(n) {

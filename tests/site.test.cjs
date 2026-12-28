@@ -101,6 +101,9 @@ test('히어로 바로 아래에서 무음 미리보기와 전체 영상이 같�
   const cards = [...examples.matchAll(/<button [^>]*data-reel="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
   assert.equal(new Set(cards.map(([, id]) => id)).size, 8);
   for (const [, id, body] of cards) {
+    const cover = body.match(/<img [^>]*src="([^"]+)"/)?.[1];
+    assert.equal(cover, getWork(id).poster);
+    checkAsset(cover);
     const video = body.match(/<video [^>]*>/)[0];
     for (const attr of ['muted', 'loop', 'playsinline', 'preload="none"']) assert.ok(video.includes(attr));
     assert.ok(video.includes('poster="' + getWork(id).poster + '"'));

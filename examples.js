@@ -68,7 +68,9 @@
     }
     for (const video of visible) {
       if (paused || !active()) video.pause();
-      else if (video.paused) video.play().catch(() => { /* 자동 재생 제한 시 포스터 유지 */ });
+      else if (video.paused) video.play().catch(() => {
+        if (video.paused) video.classList.remove('playing');
+      });
     }
   }
 
@@ -146,8 +148,17 @@
   new ResizeObserver(measure).observe(viewport);
   new MutationObserver(sync).observe(viewer, { attributes:true, attributeFilter:['open'] });
   document.addEventListener('visibilitychange', sync);
+  window.addEventListener('pageshow', sync);
   for (const video of track.querySelectorAll('video')) {
     video.muted = true;
+    // 브라우저의 poster는 첫 재생 이후 사라지므로 별도 이미지 위에 준비된 영상만 표시한다.
+    video.addEventListener('playing', () => {
+      if (!video.paused && video.readyState >= video.HAVE_CURRENT_DATA) video.classList.add('playing');
+    });
+    const showCover = () => video.classList.remove('playing');
+    for (const event of ['waiting', 'pause', 'error', 'emptied', 'abort']) {
+      video.addEventListener(event, showCover);
+    }
     observer.observe(video);
   }
 })();

@@ -94,7 +94,7 @@
 .custom select { cursor:pointer; background:#292a30; border-radius:0 10px 10px 0; }
 .custom span { padding-right:16px; flex:none; color:#d0ced9; }
 #request-form, .receipt, .choice { scroll-margin-top:18px; }
-#request-form :is(input,textarea,select,button) { scroll-margin-block:32px 98px; }
+#request-form :is(input,textarea,select,button) { scroll-margin-block:32px; }
 .quick-preview, #edit { display:none; }
 #pick { background:#222128; border:1px solid #454050; border-radius:10px; padding:0 16px; min-height:46px; }
 #work-options label { min-height:54px; }
@@ -106,17 +106,12 @@
   .brief-grid { gap:44px; }
   #edit { display:block; font-size:15px; color:#c9b7ff; min-height:44px; padding:0 6px; }
   .receipt-heading svg { display:none; }
-  .quick-preview {
-    display:block; position:sticky; bottom:0; z-index:3; margin-top:14px;
-    background:var(--base); padding:10px 0 max(10px,env(safe-area-inset-bottom));
-    box-shadow:0 -10px 16px var(--base);
-  }
+  .quick-preview { display:block; margin-top:6px; }
   #jump {
     display:flex; align-items:center; justify-content:center; gap:10px;
     min-height:48px; width:100%; border-radius:12px; background:#6a50ca; color:white;
     white-space:nowrap; font-size:15px; font-weight:620;
   }
-  #request-form:has(input:not([type=radio]):focus,textarea:focus,select:focus) .quick-preview { position:static; }
 }
 @media(max-width:600px) {
   .options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }

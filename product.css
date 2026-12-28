@@ -75,7 +75,7 @@
 .prep { padding:23px 26px; border-radius:14px; background:#1e1e25; }
 .prep h3 { font-size:16px; color:#d5c3ff; }
 .faq h2 { margin-bottom:16px; }
-.detail > .related { min-height:0; background:transparent; border-top:1px solid #ffffff22; padding:48px 0 80px; }
+.detail > .related { min-height:0; background:transparent; padding:48px 0 80px; }
 .related div { margin-top:24px; display:grid; grid-template-columns:1fr 1fr; gap:25px; }
 .related a { display:flex; gap:20px; align-items:center; font-size:clamp(18px,1.5vw,23px); font-weight:700; }
 .related img { object-fit:cover; width:34%; aspect-ratio:16/9; border-radius:10px; }

@@ -95,11 +95,14 @@
   document.addEventListener('visibilitychange',syncFilm);
 
   const renderBottle = createNoctisRenderer(bottle,schedule);
+  let liquid;
 
   function showBottle(x,y,size,tilt,turn) {
     const position='translate3d('+x+'px,'+y+'px,0)';
     bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/1000+')';
-    renderBottle(turn,.028+.16*Math.sin(Math.PI*turn)**2,size);
+    liquid=journeyMotion.liquidStep(liquid,{x,y,size,tilt,turn},previousTime,reduced.matches);
+    renderBottle(turn,.028+.16*Math.sin(Math.PI*turn)**2,size,liquid);
+    if(liquid.moving) schedule();
   }
 
   function moveBottle(p,feedX,feedY,angle) {
@@ -107,7 +110,10 @@
     const toOutput=windowAt(p,.78,.785,.912,.92);
     bottle.style.opacity=toMonitor+toOutput;
     anchor.style.opacity=1-fade(p,.021,.044)+windowAt(p,.604,.613,.78,.792)+fade(p,.9,.912);
-    if(!toMonitor && !toOutput) return;
+    if(!toMonitor && !toOutput) {
+      liquid=undefined;
+      return;
+    }
 
     const peak=Math.min(width*(compact ? .83 : .54),height*(compact ? .76 : .94),500);
     const setX=width*setFrame.x/100;
@@ -266,6 +272,7 @@
     header.classList.toggle('on-paper',y >= paperStart);
     if (y < -height*1.3 || y > travel+height*1.3) {
       progress=undefined;
+      liquid=undefined;
       return;
     }
     const target = reduced.matches ? scenes[manualScene].stop : clamp(y / travel);
@@ -293,6 +300,7 @@
     outputFrame=framingFor(showcase.querySelector('.'+stage.dataset.use+' .slot'));
   }
   function measure() {
+    liquid=undefined;
     const previousTravel=travel;
     compact=getComputedStyle(stage).getPropertyValue('--compact').trim()==='1';
     height=stage.offsetHeight;

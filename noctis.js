@@ -69,11 +69,85 @@ function createNoctisRenderer(container, invalidate) {
     ctx.restore();
   }
 
-  function draw(turn, elevation, size) {
+  // 같은 위치에서도 가까운 유리와 뒤쪽 유리에 닿은 물결의 높이는 다르다.
+  function drawLiquid(extent, offset, up, pitch, c, s, liquid) {
+    const radius = extent * .875;
+    const rim = new Path2D(), surface = new Path2D(), cavity = new Path2D();
+    const samples = 64;
+    const farEdge = [], floor = [];
+    for (let i = 0; i <= samples; i++) {
+      const u = 2*i/samples - 1;
+      const x = radius*u;
+      const near = offset(extent*u) * .875 / pitch;
+      const far = -offset(-extent*u) * .875 / pitch;
+      const wall = u**16;
+      const middle = (near+far)*.5;
+      const depth = (near-far)*.5*Math.sqrt(1-wall);
+      const frontZ = middle+depth, backZ = middle-depth;
+      const project = z => {
+        const y = journeyMotion.liquidHeight(liquid,x,z,c,s);
+        // 벽을 타고 살짝 올라가고 어깨 근처에서는 완만하게 꺾인다.
+        const height = y < -58 ? -58 + 21*Math.tanh((y+58)/21) : y;
+        return (height+3-8*wall)*up + z*pitch;
+      };
+      const frontY = project(frontZ);
+      // 앞쪽 파도가 뒤쪽을 가리면 표면이 뒤집히지 않도록 한다.
+      rim.lineTo(x,frontY);
+      farEdge.push(Math.min(frontY,project(backZ)));
+      surface.lineTo(x,farEdge[i]);
+      cavity.lineTo(x,(shoulder+46)*up + backZ*pitch + 20*wall);
+      floor.push((base-113)*up + frontZ*pitch - 30*wall);
+    }
+    const body = new Path2D(rim);
+    body.lineTo(radius,base);
+    body.lineTo(-radius,base);
+    body.closePath();
+    const top = new Path2D(rim);
+    for (let i = samples; i >= 0; i--) {
+      const u = 2*i/samples - 1;
+      const x = radius*u;
+      cavity.lineTo(x,floor[i]);
+      top.lineTo(x,farEdge[i]);
+    }
+    cavity.closePath();
+    top.closePath();
+
+    ctx.save();
+    ctx.clip(cavity);
+    // 투명한 유리와 잉크의 명암은 유지한 채 액체에만 따뜻한 색을 입힌다.
+    ctx.globalCompositeOperation='saturation';
+    ctx.fillStyle='rgba(255,255,255,.6)';
+    ctx.fill(cavity);
+    ctx.globalCompositeOperation='multiply';
+    highlights([[0,'#bf731057'],[.12,'#e89c292e'],[.56,'#ffb33738'],[.91,'#e99d2730'],[1,'#b46c1359']],-radius,0,radius,0);
+    ctx.fill(body);
+    ctx.lineJoin='round';
+    ctx.lineWidth=11;
+    ctx.strokeStyle='#ae691428';
+    ctx.stroke(rim);
+    ctx.lineWidth=4;
+    ctx.strokeStyle='#95541595';
+    ctx.stroke(rim);
+    ctx.lineWidth=3;
+    ctx.strokeStyle='#b273313d';
+    ctx.stroke(surface);
+    ctx.globalCompositeOperation='source-over';
+    highlights([[0,'#edb66033'],[.25,'#fffbee6b'],[.66,'#dfa64924'],[1,'#fffcef66']],-radius,0,radius,0);
+    ctx.fill(top);
+    ctx.globalCompositeOperation='screen';
+    ctx.translate(0,-4);
+    ctx.lineWidth=4;
+    highlights([[0,'#fffce955'],[.19,'#fffdf1ed'],[.52,'#fffad84a'],[.84,'#fffaf3df'],[1,'#fff8dc33']],-radius,0,radius,0);
+    ctx.strokeStyle=ctx.fillStyle;
+    ctx.stroke(rim);
+    ctx.restore();
+  }
+
+  function draw(turn, elevation, size, liquid) {
     if (!front.naturalWidth || !side.naturalWidth) return;
     // 작은 병을 화면에 직접 축소하면 얇은 라벨이 깜빡이므로 표시 배율에 맞춰 먼저 샘플링한다.
     const pixels=Math.min(900, Math.ceil(size*devicePixelRatio/50)*50);
-    const pose = turn+':'+elevation+':'+pixels;
+    const pose = liquid.moving ? liquid : [turn,elevation,pixels,liquid.level].join(':');
     if (pose===lastPose) return;
     lastPose=pose;
     const s=Math.sin(turn*tau), c=Math.cos(turn*tau);
@@ -122,6 +196,7 @@ function createNoctisRenderer(container, invalidate) {
     face('back',halfWidth,halfDepth,s,-c,pitch,up);
     face('right',halfDepth,halfWidth,c,s,pitch,up);
     face('left',halfDepth,halfWidth,-c,-s,pitch,up);
+    drawLiquid(extent,offset,up,pitch,c,s,liquid);
     const bevel=Math.min(1,Math.abs(s*c)*5);
     if (bevel>0) {
       ctx.globalAlpha=bevel;

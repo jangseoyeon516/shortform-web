@@ -7,28 +7,42 @@
   transform:translateY(-50%); letter-spacing:-.036em;
 }
 .kicker {
-  display:flex; gap:10px; align-items:center;
-  color:var(--brand-light); font-size:clamp(14px,1.15vw,20px); font-weight:660;
+  display:flex; gap:.6em; align-items:center;
+  color:#d2c0ff; font-size:clamp(14px,1.2vw,19px); font-weight:640; letter-spacing:-.018em;
 }
-.kicker::before {
-  content:""; width:1.35em; height:1em; transform:skew(-20deg);
-  background:linear-gradient(90deg,#7a49ea 23%,transparent 23% 38%,#a979ff 38% 61%,transparent 61% 76%,currentColor 76%);
-}
+.kicker svg { width:1.8em; height:1.35em; color:#ac87ff; }
 .scene-intro h1 {
-  margin:.28em 0 .34em; font-size:min(6.58vw,11.6cqh,108px); line-height:1.08;
-  letter-spacing:-.065em; font-weight:805; word-break:keep-all;
+  margin:.27em 0 .46em; font-size:min(6.58vw,11.6cqh,108px); line-height:1.12;
+  letter-spacing:-.062em; font-weight:780; word-break:keep-all;
 }
-.scene-intro h1 span { color:var(--brand-light); }
-.scene-intro p { color:#c5c3cc; font-size:clamp(15px,1.36vw,21px); font-weight:450; line-height:1.64; margin:0; }
-#process .follow {
-  display:inline-flex; align-items:center; gap:14px; margin-top:4.6cqh;
-  font-size:clamp(15px,1.18vw,18px); font-weight:680; letter-spacing:-.025em;
-  padding:.94em 1.5em; border-radius:99px; background:var(--brand-light); color:var(--night);
+.scene-intro h1 span { display:inline-block; position:relative; color:var(--brand-light); }
+.scene-intro h1 svg {
+  position:absolute; left:-1%; width:102%; height:.19em; bottom:-.12em; color:#9669ff;
 }
-.follow svg { width:1.22em; height:1.22em; order:1; stroke-width:2; }
-#process .follow:hover { background:#dfd0ff; }
-.scene-intro .to-products { color:white; padding-block:.85em; min-height:0; }
-.scene-intro .to-products:hover,.scene-intro .to-products svg { color:var(--brand-light); }
+.scene-intro p {
+  color:#c8c7d1; font-size:clamp(15px,1.46vw,22px); font-weight:460; letter-spacing:-.028em;
+  line-height:1.62; margin:0; word-break:keep-all;
+}
+.intro-actions {
+  display:flex; gap:clamp(10px,1vw,16px); margin-top:clamp(26px,4cqh,48px);
+  font-size:clamp(15px,1.26vw,19px);
+}
+#process .intro-actions :is(.follow,.to-products) {
+  display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+  padding:0 1.32em; min-height:clamp(50px,4.2vw,66px); margin:0; gap:.7em;
+  border-radius:99px; font-size:inherit; font-weight:660; letter-spacing:-.025em;
+  white-space:nowrap; color:white;
+}
+#process .follow { background:var(--brand); }
+.intro-actions .to-products { background:#101014; border:1px solid #434348; }
+.intro-actions svg { width:1.15em; height:1.15em; }
+#process .follow:hover { background:#7952ef; }
+.intro-actions .to-products:hover { border-color:#a7a4b6; background:#202026; }
+@media (prefers-reduced-motion:no-preference) {
+  .scene-intro h1 svg { animation:underline-reveal .55s .2s both ease-out; }
+  .intro-actions :is(.follow,.to-products) { transition:background-color .18s,border-color .18s; }
+  @keyframes underline-reveal { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+}
 
 .discovery {
   width:var(--card); aspect-ratio:9/16; position:absolute; top:48%; left:50%;
@@ -204,10 +218,11 @@
   .scene-intro { top:68.5%; text-align:center; width:94%; left:3%; }
   .scene-intro h1 { font-size:min(10.5vw,5.8cqh); line-height:1.09; margin:0; }
   .kicker { justify-content:center; font-size:clamp(12px,1.75cqh,18px); margin-bottom:1.15cqh; }
-  .kicker::before { display:none; }
-  .scene-intro p { margin-top:1.5cqh; font-size:clamp(14px,1.75cqh,19px); line-height:1.45; }
-  #process .follow { margin-top:2cqh; gap:7px; padding:.75em 1.2em; font-size:clamp(14px,1.75cqh,18px); }
-  .scene-intro .to-products { padding-block:0; min-height:44px; }
+  .scene-intro p { margin-top:2.2cqh; font-size:clamp(14px,1.75cqh,19px); line-height:1.45; }
+  .intro-actions { justify-content:center; margin-top:2.1cqh; font-size:clamp(13px,3.6vw,18px); }
+  #process .intro-actions :is(.follow,.to-products) {
+    padding-inline:1em; min-height:clamp(44px,6cqh,58px); gap:.45em;
+  }
   .scene-art::after { background:linear-gradient(transparent 31%,var(--night) 53%); }
   .showcase { left:50%; top:29%; --preview:min(91vw,48cqh); --reel:min(52vw,21.8cqh); }
   .take { padding:2.4% 2.4% 1.8%; }
@@ -222,7 +237,7 @@
 }
 @media (orientation:portrait) and (max-height:720px) {
   .showcase { top:27%; --preview:min(91vw,45cqh); --reel:min(51vw,20.6cqh); }
-  #process .follow { margin-top:1cqh; }
+  .intro-actions { margin-top:2.8cqh; }
   #process .samples button { min-height:38px; }
   .delivery .samples { margin:.9cqh 0; }
   #process [data-scene] { font-size:12px; }
@@ -244,15 +259,17 @@
   .delivery .samples { gap:5px; margin:14px 0; }
   #process .samples button { padding-inline:1.3vw; font-size:clamp(12px,1.7vw,15px); }
   .chapter p:not(.step) { max-width:100%; font-size:clamp(14px,1.8vw,16px); }
-  .scene-intro .to-products,.delivery .to-products { margin-left:12px; }
+  .delivery .to-products { margin-left:12px; }
+  .intro-actions { font-size:clamp(13px,1.75vw,15px); }
+  #process .intro-actions :is(.follow,.to-products) { padding-inline:1em; gap:.5em; min-height:44px; }
 }
 @media (orientation:landscape) and (max-height:560px) {
   .showcase { top:42%; --preview:min(46vw,70cqh); --reel:30cqh; }
   .scene-intro { top:44%; }
   .scene-intro p { font-size:13px; }
   .kicker { font-size:12px; }
-  #process .follow { margin-top:2cqh; font-size:12px; padding:.45em 1em; min-height:36px; }
-  .scene-intro .to-products { padding-block:0; min-height:36px; }
+  .intro-actions { margin-top:4cqh; font-size:12px; gap:7px; }
+  #process .intro-actions :is(.follow,.to-products) { min-height:36px; }
   .chapter.delivery { top:44%; }
   .chapter p:not(.step) { font-size:13px; }
   .delivery .samples { gap:4px; margin:8px 0 4px; }
@@ -264,9 +281,9 @@
 }
 @media (orientation:landscape) and (max-width:630px) {
   .scene-intro p { display:none; }
-  .scene-intro .to-products,.delivery .to-products { margin-left:6px; font-size:12px; }
+  .delivery .to-products { margin-left:6px; font-size:12px; }
   .to-products svg { display:none; }
-  #process .follow { padding-inline:10px; gap:4px; }
+  #process .intro-actions :is(.follow,.to-products) { padding-inline:10px; gap:4px; }
   #process .samples button { letter-spacing:-.06em; padding-inline:5px; }
 }
 @media (prefers-reduced-motion:reduce) {

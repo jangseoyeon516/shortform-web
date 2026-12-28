@@ -172,18 +172,57 @@
   window.addEventListener('pointerup', resumeBlocked);
   window.addEventListener('keydown', resumeBlocked);
 
+  // 이동하는 카드에서 브라우저가 영상 레이어 대신 포스터만 그리는 경우가 있다.
+  // 실제 영상 프레임을 카드에 직접 그리며 일시정지와 반복 경계에서는 마지막 컷을 유지한다.
+  function frameRenderer(video) {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    const context = canvas.getContext('2d');
+    if (!context) return () => {};
+    let pending, lastTime;
+    const nativeFrames = typeof video.requestVideoFrameCallback === 'function';
+
+    function draw() {
+      if (video.readyState < video.HAVE_CURRENT_DATA || !video.videoWidth || video.seeking) return;
+      if (lastTime === video.currentTime) return;
+      if (!canvas.parentNode) {
+        canvas.width = Math.min(432, video.videoWidth);
+        canvas.height = Math.round(canvas.width * video.videoHeight / video.videoWidth);
+      }
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      lastTime = video.currentTime;
+      if (!canvas.parentNode) video.after(canvas);
+    }
+
+    function next() {
+      pending = undefined;
+      if (video.paused) return;
+      draw();
+      pending = nativeFrames ? video.requestVideoFrameCallback(next) : requestAnimationFrame(next);
+    }
+    // 일부 웹뷰는 화면 합성 중 프레임 콜백을 중단해도 재생 시간 이벤트는 보낸다.
+    video.addEventListener('timeupdate', draw);
+    return playing => {
+      if (playing && pending === undefined) next();
+      if (!playing && pending !== undefined) {
+        if (nativeFrames) video.cancelVideoFrameCallback(pending);
+        else cancelAnimationFrame(pending);
+        pending = undefined;
+      }
+    };
+  }
+
   function createPreview(video) {
     let enabled = false, blocked = false, lastPosition, stagnant = 0, retries = 0;
+    const renderFrames = frameRenderer(video);
     video.muted = true;
     video.playsInline = true;
 
     function start() {
-      video.classList.remove('show-cover');
       video.muted = true;
       video.play().catch(error => {
         if (!enabled || !video.paused || error.name === 'AbortError') return;
         blocked = error.name === 'NotAllowedError';
-        video.classList.add('show-cover');
       });
     }
 
@@ -196,8 +235,8 @@
       lastPosition = video.currentTime;
       if (enabled) start();
       else {
+        renderFrames(false);
         video.pause();
-        video.classList.add('show-cover');
       }
     }
 
@@ -227,9 +266,8 @@
     video.addEventListener('playing', () => {
       if (!enabled) { video.pause(); return; }
       blocked = false;
-      video.classList.remove('show-cover');
+      renderFrames(true);
     });
-    video.addEventListener('error', () => video.classList.add('show-cover'));
     return { enable, check, resume };
   }
 })();

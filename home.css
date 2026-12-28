@@ -25,7 +25,9 @@
 .home .watch-grid { gap:clamp(14px,1.6vw,28px); }
 .home .reel-window { margin-top:clamp(24px,2.8vw,42px); }
 .home .reel-frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.home .reel-frame video.show-cover { opacity:0; }
+.home .reel-frame canvas {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1;
+}
 .home .watch-grid .caption { gap:5px; padding-top:17px; }
 .home .caption small { color:var(--brand); font-size:14px; font-weight:650; }
 .home .caption strong { font-size:clamp(17px,1.55vw,23px); font-weight:715; }

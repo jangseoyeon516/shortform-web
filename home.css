@@ -44,6 +44,10 @@
 .home .reel-frame canvas {
   position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1;
 }
+/* 세럼 원본 양쪽의 검은 띠를 썸네일과 재생 화면에서 같은 범위로 잘라낸다. */
+.home [data-reel="15"] .reel-frame > :is(img,video,canvas) {
+  inset:0; width:100%; height:100%; scale:1.025;
+}
 .home .watch-grid .caption { gap:4px; padding-top:14px; }
 .home .caption small { color:var(--brand); font-size:14px; font-weight:650; }
 .home .caption strong { font-size:clamp(16px,1.35vw,20px); font-weight:715; }

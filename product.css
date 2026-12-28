@@ -117,18 +117,13 @@
   .uses li { padding:6px 9px; font-size:13px; }
   .columns { padding-block:24px 44px; }
   .estimate { position:static; }
-  .estimate .consult { display:none; }
-  .estimate .rates-link { margin-top:20px; }
   .mobile-bar {
-    display:flex; justify-content:space-between; gap:10px; z-index:8; align-items:center;
-    position:fixed; bottom:0; left:0; right:0; background:#15161afc; border-top:1px solid #ffffff20;
-    padding:12px 5% max(12px,env(safe-area-inset-bottom));
+    display:flex; justify-content:space-between; gap:10px; align-items:center;
+    padding-block:18px; border-bottom:1px solid var(--line);
   }
   .mobile-bar small { display:block; color:var(--muted); font-size:13px; }
   .mobile-bar strong { font-size:17px; }
-  .mobile-bar .action { gap:7px; padding:12px 17px; min-height:48px; }
-  .detail:not([hidden]) ~ footer { padding-bottom:calc(86px + env(safe-area-inset-bottom)); }
-  html { --bar-space:max(96px,74px + env(safe-area-inset-bottom)); scroll-padding-bottom:var(--bar-space); }
+  .mobile-bar .action { flex:none; gap:7px; padding:12px 17px; min-height:48px; }
   .related div { grid-template-columns:1fr; gap:16px; }
   .related img { max-width:160px; }
   .detail > .related { padding:36px 0 56px; }
@@ -153,9 +148,4 @@
   .mobile-bar .action { padding:10px; font-size:14px; }
   .mobile-bar .action svg { display:none; }
   .mobile-bar small { font-size:12px; }
-}
-@media(max-width:800px) and (orientation:landscape) and (max-height:500px) {
-  .mobile-bar { position:static; }
-  .detail:not([hidden]) ~ footer { padding-bottom:0; }
-  html { --bar-space:0px; }
 }

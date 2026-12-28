@@ -195,3 +195,55 @@ test('양방향 스크롤 보간은 목표를 넘지 않고 끝점과 큰 이동
   assert.equal(motion.advance(.9, 1, 16), 1);
   assert.equal(motion.advance(.1, .8, 16), .8);
 });
+
+test('향수는 이동 방향에 따라 출렁이고 정지한 뒤 수평으로 돌아온다', () => {
+  const pose = { x: 0, y: 0, size: 200, tilt: 0, turn: 0 };
+  const start = motion.liquidStep(null, pose, 0);
+  const right = { ...pose, x: 20 };
+  let state = motion.liquidStep(start, right, 1000);
+  const height = liquid => motion.liquidHeight(liquid, 280, 0, 1, 0);
+  assert.ok(height(state) > 0 && state.moving);
+  assert.equal(height(state), -height(motion.liquidStep(start, { ...pose, x: -20 }, 1000)));
+  let reversed = false;
+  for (let t = 1016; t < 3000; t += 16) {
+    state = motion.liquidStep(state, right, t);
+    if (height(state) < 0) reversed = true;
+  }
+  assert.ok(reversed && !state.moving);
+  assert.ok(height(state) === 0);
+});
+
+test('회전 경계에서 잔물결이 튀지 않고 동작 줄이기 설정에서는 즉시 안정된다', () => {
+  const pose = { x: 0, y: 0, size: 300, tilt: 10, turn: 1 };
+  const start = motion.liquidStep(null, pose, 0);
+  const wrapped = motion.liquidStep(start, { ...pose, turn: 0 }, 16);
+  assert.equal(wrapped.moving, false);
+  const spun = motion.liquidStep(wrapped, { ...pose, turn: .1 }, 32);
+  assert.ok(spun.moving && spun.heights.some(h => h > 0));
+  const still = motion.liquidStep(spun, pose, 48, true);
+  assert.equal(still.moving, false);
+  assert.equal(motion.liquidHeight(still, 200, 50, 1, 0), -Math.tan(Math.PI / 18) * 200);
+  assert.equal(motion.liquidStep(spun, pose, 1500).moving, false);
+});
+
+test('회전과 방향 전환 중에도 앞뒤 파동이 전파되고 액체의 총량이 유지된다', () => {
+  for (const dt of [8, 16, 20, 33, 80]) {
+    let state, depthChange = 0;
+    for (let time = 0; time < 1200; time += dt) {
+      const t = time / 1200;
+      const pose = { x: 140*Math.sin(9*t), y: 40*Math.sin(6*t), turn: t*3, tilt: 21, size: 220 };
+      state = motion.liquidStep(state, pose, time);
+      if (!state.moving) continue;
+      const mean = state.heights.reduce((sum, value) => sum+value, 0) / state.heights.length;
+      assert.ok(Math.abs(mean) < .01);
+      const front = motion.liquidHeight(state, 60, 150, 1, 0);
+      const back = motion.liquidHeight(state, 60, -150, 1, 0);
+      depthChange = Math.max(depthChange, Math.abs(front-back));
+    }
+    assert.ok(depthChange > 5);
+    for (let i = 0; i < 150 && state.moving; i++) {
+      state = motion.liquidStep(state, { ...state, size: 220, tilt: 21 }, state.time + 16);
+    }
+    assert.equal(state.moving, false);
+  }
+});

@@ -196,6 +196,25 @@ test('양방향 스크롤 보간은 목표를 넘지 않고 끝점과 큰 이동
   assert.equal(motion.advance(.1, .8, 16), .8);
 });
 
+test('모바일에서 회전하는 병의 뚜껑과 바닥이 헤더, 문구, 단계 메뉴를 침범하지 않는다', () => {
+  for (const [width,height] of [[320,504],[375,603],[360,736],[390,780],[430,868],[844,336]]) {
+    for (const bottom of [height-60, height*.54]) {
+      for (const dx of [-.4,0,.4]) {
+        for (const dy of [-.4,0,.4]) {
+          const {x,y,size} = motion.fitBottle(width*dx,height*dy,500,width,height,bottom);
+          assert.ok(size > 0 && size <= 500);
+          assert.ok(Math.abs(x)+size*.56 < width/2);
+          assert.ok(height*.48+y-size*.56 > 0);
+          assert.ok(height*.48+y+size*.64 < bottom);
+        }
+      }
+    }
+  }
+  // AI 원본 사진에서 출발하는 작은 병은 기준점과 크기를 유지한다.
+  const slot = motion.fitBottle(-94,-200,108,390,780,520);
+  assert.deepEqual(slot, {x:-94,y:-200,size:108});
+});
+
 test('향수는 이동 방향에 따라 출렁이고 정지한 뒤 수평으로 돌아온다', () => {
   const pose = { x: 0, y: 0, size: 200, tilt: 0, turn: 0 };
   const start = motion.liquidStep(null, pose, 0);

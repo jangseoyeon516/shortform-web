@@ -34,6 +34,20 @@ const journeyMotion = (() => {
     return Math.abs(next - target) < .00008 ? target : next;
   }
 
+  // 투명한 캔버스 여백을 제외하고 회전 중인 뚜껑과 유리 모서리까지 포함한다.
+  // 각도에 따라 확대 배율이 출렁이지 않도록 전체 회전에서 같은 여유 폭을 쓴다.
+  function fitBottle(x, y, size, width, height, bottom) {
+    const gap = Math.min(18, width * .04, bottom * .045);
+    const center = height * .48;
+    size = Math.min(size, (bottom - 2*gap) / 1.2, (width - 2*gap) / 1.12);
+    const side = width / 2 - gap - size * .56;
+    return {
+      x: limit(x, Math.max(0, side)),
+      y: Math.max(gap + size * .56, Math.min(center + y, bottom - gap - size * .64)) - center,
+      size
+    };
+  }
+
   // 병 너비와 깊이를 따라 같은 간격으로 나눈 수면. 높이 단위는 렌더러와 같다.
   const cols = 25, rows = 15, count = cols * rows;
   const limit = (n, max) => Math.max(-max, Math.min(max, n));
@@ -114,7 +128,7 @@ const journeyMotion = (() => {
     return still + (1-v+b) * line(i) + (v-b) * line(i+cols);
   }
 
-  return { scenes, clamp, range, fade, windowAt, sceneAt, filled, advance, liquidStep, liquidHeight };
+  return { scenes, clamp, range, fade, windowAt, sceneAt, filled, advance, fitBottle, liquidStep, liquidHeight };
 })();
 
 if (typeof module !== 'undefined') module.exports = journeyMotion;

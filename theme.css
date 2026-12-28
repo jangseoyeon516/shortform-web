@@ -105,7 +105,7 @@
   .discovery::after { background:linear-gradient(90deg,#f8fdfb 20%,#f8fdfb99 30%,transparent 44% 58%,#f1faf759 74%); }
   .scene-art::after { background:linear-gradient(0deg,#f6fcfa,#f6fcfaf5 8%,transparent 30% 88%,#f6fcfa40); }
   .scene-prompt { background:white; color:var(--ink); border-color:var(--line); }
-  .ai-result,.reference-photo,.scene-prompt,.showcase>div { box-shadow:var(--lift); }
+  .ai-result,.reference-photo,.scene-prompt,.showcase>div:not(.feed) { box-shadow:var(--lift); }
   @media (orientation:portrait) {
     .scene-art::after { background:linear-gradient(transparent 31%,#f6fcfa 56%); }
   }

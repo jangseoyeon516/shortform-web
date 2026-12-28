@@ -35,7 +35,6 @@
   library.list(find('.included'), service.scope);
 
   const work = getWork(featured[0]);
-  const breakdown = find('.breakdown');
   const player = find('.breakdown video');
   player.poster = work.poster;
   player.src = work.src;
@@ -55,9 +54,8 @@
     button.addEventListener('click', () => {
       player.currentTime = start;
       markChapter();
-      if (matchMedia('(max-width:600px)').matches) {
-        breakdown.scrollIntoView({ block:'nearest' });
-      }
+      // 설명까지 포함한 영역이 화면보다 길어도 재생할 장면은 모두 보이게 한다.
+      player.scrollIntoView({ block:'nearest' });
       player.play().catch(() => { /* 브라우저가 재생을 막으면 기본 컨트롤로 시작할 수 있다. */ });
     });
     find('.chapters').append(button);

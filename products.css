@@ -52,7 +52,7 @@
 .duration::before { content:""; background:white; width:8px; height:10px; clip-path:polygon(0 0,100% 50%,0 100%); }
 .other-reels { display:flex; gap:5px; align-items:end; position:absolute; bottom:12px; right:12px; }
 .other-reels button {
-  overflow:hidden; width:clamp(32px,2.7vw,40px); aspect-ratio:3/4;
+  overflow:hidden; width:clamp(32px,2.7vw,40px); aspect-ratio:9/16;
   border-radius:6px; background:#28292d; border:1.5px solid #ffffffbb; box-shadow:0 2px 6px #0003;
 }
 .reel-cover .featured-reel:focus-visible { outline-offset:-4px; }
@@ -75,8 +75,7 @@
   .featured-reel:hover .duration { background:#684ad6; }
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .featured-reel img,.other-reels button { transition:transform .22s ease; }
-  .featured-reel:hover img { transform:scale(1.04); }
+  .other-reels button { transition:transform .22s ease; }
 }
 @media (max-width:1020px) {
   .catalog .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }

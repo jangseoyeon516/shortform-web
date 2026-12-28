@@ -10,14 +10,14 @@
   <title>요금 안내 | BARO STUDIO</title>
   <meta name="description" content="제품 광고, 중고차, 룩북 등 숏폼 스타일별 제작 범위와 견적 기준을 비교해 보세요. 원하는 스타일과 편수, 길이를 정하면 상담 후 제작비를 안내해 드려요.">
   <link rel="stylesheet" href="styles.css?v=a744d1c818c5">
-  <link rel="stylesheet" href="library.css?v=d384440f9414">
+  <link rel="stylesheet" href="library.css?v=d3b6bb0d5662">
   <link rel="stylesheet" href="quote.css?v=fdd6ce2177d6">
-  <link rel="stylesheet" href="pricing.css?v=16a6ba8f4430">
-  <link rel="stylesheet" href="theme.css?v=4086b3bc1ab6">
+  <link rel="stylesheet" href="pricing.css?v=e7a417ecfc96">
+  <link rel="stylesheet" href="theme.css?v=4c0e0bfa4a86">
   <script defer src="works.js?v=2a17a06a3c02"></script>
   <script defer src="services.js?v=3ade10855a3d"></script>
   <script defer src="brief.js?v=cb40f380e6b1"></script>
-  <script defer src="library.js?v=9c22f0d78f82"></script>
+  <script defer src="library.js?v=69ac8436e790"></script>
   <script defer src="pricing.js?v=29a341de608a" blocking="render"></script>
 </head>
 <body id="top">
@@ -104,11 +104,16 @@
       </div>
     </div>
   </main>
-  <dialog class="library" id="viewer" aria-label="숏폼 재생">
-    <button type="button" class="close-panel" aria-label="닫기" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+  <!-- shared:viewer -->
+  <dialog class="library" id="viewer" aria-labelledby="film-name">
+    <div class="viewer-bar">
+      <strong id="film-name"></strong>
+      <button type="button" class="close-panel" aria-label="닫기" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    </div>
     <video controls playsinline preload="none"></video>
     <a class="request" href="contact.html">이 영상으로 견적 상담 <span aria-hidden="true">↗</span></a>
   </dialog>
+  <!-- /shared:viewer -->
   <!-- shared:footer -->
   <footer class="library">
     <div class="wrap">

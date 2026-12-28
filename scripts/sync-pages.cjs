@@ -11,6 +11,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8').replaceAll('
 const header = read('partials/header.html').trim();
 const footer = read('partials/footer.html').trim();
 const card = read('partials/card.html').trim();
+const viewer = read('partials/viewer.html').trim();
 
 // HTML이 바뀌어도 브라우저에 이전 버전의 스타일과 동작이 남는 것을 방지한다.
 function versionAssets(html) {
@@ -82,6 +83,10 @@ for (const page of pages) {
   const nav = header.replace(/\{\{current:(\w+)\}\}/g, (_, key) => key === active ? ' aria-current="page"' : '');
   let html = update(original, 'header', fill(nav, links));
   html = update(html, 'footer', fill(footer, links));
+  if (['index', 'products', 'product', 'pricing'].includes(page)) {
+    const action = page === 'pricing' ? '이 영상으로 견적 상담' : '이 스타일로 제작 상담';
+    html = update(html, 'viewer', fill(viewer, { action }));
+  }
   if (home || page === 'products') html = update(html, 'cards', cards(home));
   html = versionAssets(html);
   if (html === original) continue;

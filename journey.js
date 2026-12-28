@@ -78,6 +78,10 @@
     const use = button.dataset.use;
     stage.dataset.use=use;
     useCopy.textContent=useText[use];
+    // 마지막 장면이 위로 밀린 상태에서 활용처를 바꾸면 프레임 전체를 다시 보여 준다.
+    if (stage.getBoundingClientRect().top < header.getBoundingClientRect().bottom - 1) {
+      stage.scrollIntoView({ block:'nearest' });
+    }
     measureSlot();
     uses.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
     schedule();

@@ -90,7 +90,7 @@ for (const container of document.querySelectorAll('[data-reel-list]')) {
     if (!button) return;
     const work = getWork(button.dataset.reel);
     if (!work) return;
-    viewer.setAttribute('aria-label', button.getAttribute('aria-label'));
+    viewer.querySelector('#film-name').textContent = work.title;
     viewer.querySelector('.request').href = 'contact.html?work=' + encodeURIComponent(work.id);
     viewer.showModal();
     library.play(player, work);

@@ -5,7 +5,7 @@
 .rate-layout {
   display:grid; align-items:start; grid-template-columns:minmax(0,1fr) 35%;
   gap:clamp(30px,4.4vw,76px); margin-top:clamp(28px,3vw,48px);
-  --preview:clamp(82px,7.5vw,112px);
+  --preview:clamp(34px,3vw,44px);
   --inset:clamp(10px,1.1vw,18px);
   --columns:calc(50% - 4px) 1fr 20px;
 }
@@ -42,13 +42,10 @@
 .rate input:checked { border:6px solid var(--accent); background:#17151e; }
 .rate [data-reel] {
   position:absolute; top:50%; left:var(--inset); transform:translateY(-50%);
-  width:var(--preview); aspect-ratio:1.72; border-radius:8px; overflow:hidden;
+  width:var(--preview); aspect-ratio:9/16; border-radius:6px; overflow:hidden;
 }
-.rate img { display:block; width:100%; height:100%; object-fit:cover; }
-.rate [data-reel="05"] img { object-position:50% 12%; }
-.rate [data-reel="06"] img { object-position:50% 24%; }
-.rate [data-reel="lip-tint"] img { object-position:50% 66%; }
-.rate [data-reel]::before,.rate [data-reel]::after { content:""; position:absolute; inset:0; }
+.rate img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
+.rate [data-reel]::before,.rate [data-reel]::after { content:""; position:absolute; inset:0; z-index:1; }
 .rate [data-reel]::before { background:#0003; }
 .rate [data-reel]:hover::before { background:#0006; }
 .rate [data-reel]::after {
@@ -91,7 +88,7 @@
 @media(min-width:801px) and (max-height:820px) {
   .rates { padding-top:28px; }
   .rates h1 { font-size:38px; }
-  .rate-layout { margin-top:24px; --preview:80px; }
+  .rate-layout { margin-top:24px; --preview:32px; }
   .rate label { min-height:70px; padding-block:9px; }
   .rate-filters { margin-bottom:5px; }
   .rate-labels { padding-block:8px; }
@@ -113,7 +110,7 @@
   .rate-title h2 { font-size:21px; }
 }
 @media(max-width:800px) {
-  .rate-layout { grid-template-columns:1fr; --preview:80px; gap:24px; }
+  .rate-layout { grid-template-columns:1fr; gap:24px; }
   .rate label { min-height:76px; }
   .rate-filters { margin-bottom:10px; }
   .rates .questions { display:block; }
@@ -122,7 +119,7 @@
 }
 @media(max-width:600px) {
   .intro-copy strong { display:block; }
-  .rate-layout { margin-top:18px; --preview:68px; --inset:6px; }
+  .rate-layout { margin-top:18px; --inset:6px; }
   .rate label { min-height:72px; column-gap:5px; }
   .rate strong,.basis { padding-left:calc(var(--preview) + 12px); }
   .rate strong { font-size:16px; }
@@ -132,10 +129,8 @@
   .rate-title h2 { font-size:21px; }
   .quantity { grid-template-columns:1fr; }
   .options button { min-height:44px; }
-  .rate [data-reel] { aspect-ratio:1.4; }
 }
 @media(max-width:380px) {
-  .rate-layout { --preview:56px; }
   .basis::before { content:'기준 · '; }
   .estimate { padding:15px; }
   .rate-title h2 { font-size:19px; }

@@ -11,16 +11,16 @@
   <meta name="description" content="마음에 드는 숏폼을 골라 보세요. 제품 사진과 참고 영상을 바탕으로 AI 이미지와 가상 장면을 활용해 브랜드에 맞는 숏폼을 제작합니다.">
   <link rel="stylesheet" href="styles.css?v=a744d1c818c5">
   <link rel="stylesheet" href="journey.css?v=2e203f76901d">
-  <link rel="stylesheet" href="discovery.css?v=1e4470724e93">
-  <link rel="stylesheet" href="library.css?v=d384440f9414">
-  <link rel="stylesheet" href="theme.css?v=4086b3bc1ab6">
+  <link rel="stylesheet" href="discovery.css?v=c6b3db2fd8bc">
+  <link rel="stylesheet" href="library.css?v=d3b6bb0d5662">
+  <link rel="stylesheet" href="theme.css?v=4c0e0bfa4a86">
   <script defer src="works.js?v=2a17a06a3c02"></script>
-  <script defer src="library.js?v=9c22f0d78f82"></script>
+  <script defer src="library.js?v=69ac8436e790"></script>
   <script defer src="catalog.js?v=7a1b7beb34bb"></script>
   <script defer src="motion.js?v=cc94161f3261"></script>
   <script defer src="timeline.js?v=657fc9a3bb97"></script>
   <script defer src="noctis.js?v=e3b227f1df23"></script>
-  <script defer src="journey.js?v=21192372f6dd" blocking="render"></script>
+  <script defer src="journey.js?v=290321a9fae7" blocking="render"></script>
 </head>
 <body id="top">
   <!-- shared:header -->
@@ -416,10 +416,15 @@
   </footer>
   <!-- /shared:footer -->
 
-  <dialog class="library" id="viewer" aria-label="숏폼 재생">
-    <button type="button" class="close-panel" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+  <!-- shared:viewer -->
+  <dialog class="library" id="viewer" aria-labelledby="film-name">
+    <div class="viewer-bar">
+      <strong id="film-name"></strong>
+      <button type="button" class="close-panel" aria-label="닫기" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    </div>
     <video controls playsinline preload="none"></video>
     <a class="request" href="contact.html">이 스타일로 제작 상담 <span aria-hidden="true">↗</span></a>
   </dialog>
+  <!-- /shared:viewer -->
 </body>
 </html>

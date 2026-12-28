@@ -10,14 +10,14 @@
   <title>숏폼 제작 상품 상세 | BARO STUDIO</title>
   <meta name="description" content="영상 제작 예시와 진행 과정, 준비 자료, 견적 기준을 확인하고 상담해 보세요.">
   <link rel="stylesheet" href="styles.css?v=a744d1c818c5">
-  <link rel="stylesheet" href="library.css?v=d384440f9414">
-  <link rel="stylesheet" href="product.css?v=294be4deb698">
-  <link rel="stylesheet" href="theme.css?v=4086b3bc1ab6">
+  <link rel="stylesheet" href="library.css?v=d3b6bb0d5662">
+  <link rel="stylesheet" href="product.css?v=2e80c2389bde">
+  <link rel="stylesheet" href="theme.css?v=4c0e0bfa4a86">
   <script defer src="services.js?v=3ade10855a3d"></script>
   <script defer src="works.js?v=2a17a06a3c02"></script>
   <script defer src="stories.js?v=7b31484a3c9f"></script>
-  <script defer src="library.js?v=9c22f0d78f82"></script>
-  <script defer src="product.js?v=95231a5f28d0" blocking="render"></script>
+  <script defer src="library.js?v=69ac8436e790"></script>
+  <script defer src="product.js?v=d36f4c8ffbe9" blocking="render"></script>
 </head>
 <body id="top">
   <!-- shared:header -->
@@ -125,11 +125,16 @@
   </main>
   <div id="unavailable" hidden><h1>상품을 찾을 수 없어요.</h1><a href="products.html">제작 상품 목록으로 돌아가기</a></div>
   <noscript><a href="index.html#products">자바스크립트를 켜거나 홈에서 상품을 확인해 주세요.</a></noscript>
-  <dialog class="library" id="viewer" aria-label="숏폼 재생">
-    <button type="button" class="close-panel" aria-label="닫기" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+  <!-- shared:viewer -->
+  <dialog class="library" id="viewer" aria-labelledby="film-name">
+    <div class="viewer-bar">
+      <strong id="film-name"></strong>
+      <button type="button" class="close-panel" aria-label="닫기" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    </div>
     <video controls playsinline preload="none"></video>
     <a class="request" href="contact.html">이 스타일로 제작 상담 <span aria-hidden="true">↗</span></a>
   </dialog>
+  <!-- /shared:viewer -->
   <!-- shared:footer -->
   <footer class="library">
     <div class="wrap">

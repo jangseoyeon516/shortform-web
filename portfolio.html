@@ -10,11 +10,11 @@
   <title>포트폴리오 | BARO STUDIO</title>
   <meta name="description" content="바로 스튜디오의 숏폼 포트폴리오입니다. 뷰티, 패션, 자동차 등 업종별 영상을 살펴보고 제작 상담에 참고할 영상을 저장하세요.">
   <link rel="stylesheet" href="styles.css?v=a744d1c818c5">
-  <link rel="stylesheet" href="library.css?v=d384440f9414">
-  <link rel="stylesheet" href="portfolio.css?v=3632ec2afbfc">
-  <link rel="stylesheet" href="theme.css?v=4086b3bc1ab6">
+  <link rel="stylesheet" href="library.css?v=d3b6bb0d5662">
+  <link rel="stylesheet" href="portfolio.css?v=128d50e7854c">
+  <link rel="stylesheet" href="theme.css?v=4c0e0bfa4a86">
   <script defer src="works.js?v=2a17a06a3c02"></script>
-  <script defer src="library.js?v=9c22f0d78f82"></script>
+  <script defer src="library.js?v=69ac8436e790"></script>
   <script defer src="portfolio.js?v=039275ccd796" blocking="render"></script>
 </head>
 <body id="top">
@@ -129,6 +129,10 @@
   <dialog class="library cinema" id="viewer" aria-labelledby="film-name">
     <div class="viewer-bar">
       <span class="position"></span>
+      <div class="viewer-nav" role="group" aria-label="영상 탐색">
+        <button type="button" class="prev" aria-label="이전 영상"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        <button type="button" class="next" aria-label="다음 영상"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      </div>
       <button type="button" class="close-panel" aria-label="닫기" autofocus><svg aria-hidden="true"><use href="#cross"/></svg></button>
     </div>
     <div class="screen">
@@ -140,10 +144,6 @@
         <div aria-live="polite" aria-atomic="true">
           <h2 id="film-name"></h2>
           <p><span class="industry"></span><span class="format"></span></p>
-        </div>
-        <div class="viewer-nav" role="group" aria-label="영상 탐색">
-          <button type="button" class="prev" aria-label="이전 영상"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
-          <button type="button" class="next" aria-label="다음 영상"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
         </div>
       </div>
       <div class="viewer-actions">

@@ -37,7 +37,7 @@
   const ext = film.canPlayType('video/webm; codecs="vp9"') ? 'webm' : 'mp4';
   const { scenes, clamp, fade, windowAt, sceneAt, filled, advance } = journeyMotion;
   const drawTimeline = createTimeline(stage, ext);
-  let compact, height, width, unit, travel, top, paperStart, raf, currentScene = -1, manualScene = 0;
+  let compact, height, width, unit, travel, top, raf, currentScene = -1, manualScene = 0;
   let stopped = reduced.matches, inView = false, playingArea = '';
   let tileWidth, outputFrame, motionStart;
   const opening = () => reduced.matches ? 1 : fade(performance.now()-motionStart,30,2050);
@@ -297,7 +297,7 @@
     const offset = y - examplesStart;
     examplesOffset = offset > -height && offset < examplesHeight
       ? offset / (offset < 0 ? height : examplesHeight) : undefined;
-    header.classList.toggle('on-paper',y >= paperStart);
+    header.classList.toggle('on-paper',offset >= -1);
     if (y < -height*1.3 || y > travel+height*1.3) {
       progress=undefined;
       liquid=undefined;
@@ -352,9 +352,6 @@
     } else if (previousTravel!==travel && pinnedProgress!==undefined && !reduced.matches) {
       window.scrollTo({top:top+travel*pinnedProgress,behavior:'instant'});
     }
-    // 영상 뒤의 밝은 배경이 헤더에 닿을 때 색을 전환한다.
-    const nightShare=Number(getComputedStyle(examples).getPropertyValue('--night-share'));
-    paperStart=examplesStart+examplesHeight*nightShare;
     schedule();
   }
   function go(n) {

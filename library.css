@@ -65,27 +65,10 @@ main > .library {
   color:var(--secondary); font-weight:450; font-size:clamp(15px,1.12vw,17px); line-height:1.65;
 }
 .one-line { display:block; }
-#examples { background:#191a1e; padding-block:clamp(42px,5vw,76px); }
-.reel-heading,.reel-controls:not([hidden]) {
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
-}
-.reel-controls button {
-  display:grid; place-items:center; width:42px; height:42px; border-radius:50%;
-  border:1px solid color-mix(in srgb,currentColor 24%,transparent);
-}
-.reel-controls button:hover { background:color-mix(in srgb,currentColor 9%,transparent); }
-.reel-controls svg {
-  width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.9;
-  stroke-linecap:round; stroke-linejoin:round;
-}
-.reel-toggle svg { stroke-width:3; }
-.reel-toggle path:last-child { fill:currentColor; stroke-width:1.5; }
-.reel-toggle:not(.paused) path:last-child,.reel-toggle.paused path:first-child { display:none; }
 .reel-window {
   overflow-x:auto; max-width:1920px; margin:clamp(22px,2.5vw,36px) auto 0;
   padding-block:8px; scrollbar-width:none;
 }
-.reel-window.running { overflow:hidden; overflow:clip; touch-action:pan-y pinch-zoom; }
 .watch-grid {
   display:flex; gap:clamp(12px,1.35vw,22px); user-select:none; -webkit-user-select:none;
 }
@@ -107,8 +90,6 @@ main > .library {
 @media (max-width:600px) {
   .reel-heading { width:92%; }
   .reel-heading h2 { font-size:clamp(20px,6vw,28px); }
-  .reel-controls:not([hidden]) { gap:4px; }
-  .reel-controls button { width:36px; height:36px; }
   .watch-grid button { flex-basis:clamp(176px,52vw,235px); }
   .watch-grid .caption { padding-top:11px; }
 }

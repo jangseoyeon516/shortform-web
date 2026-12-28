@@ -3,20 +3,19 @@
   const viewport = section.querySelector('.reel-window');
   const track = viewport.querySelector('.watch-grid');
   const cards = [...track.children];
-  const controls = section.querySelector('.reel-controls');
-  const toggle = controls.querySelector('.reel-toggle');
   const viewer = document.querySelector('#viewer');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const previews = cards.map(card => createPreview(card.querySelector('video')));
-  let inView = false;
-  let paused = reduced.matches;
-  let waitingForGesture = false;
-  let pitch, center, position, first, frame, lastTime, drag, keyboardFocus, playbackCheck;
-  let remaining = 0;
+  let inView = false, keyboardFocus = false;
+  let pitch, center, position, first, frame, lastTime, playbackCheck;
 
-  // 한 바퀴를 카드 개수로 표현한다. 화면을 벗어난 카드만 뒤로 보내
-  // 영상을 복제하거나 재생 중인 요소를 DOM에서 분리하지 않는다.
+  function active() {
+    return inView && !reduced.matches && !viewer.open && !document.hidden;
+  }
+
+  // 화면 밖으로 나간 카드만 반대쪽으로 옮겨 재생 중인 영상을 유지한다.
   function render() {
+    if (!pitch || reduced.matches) return;
     position = (position % cards.length + cards.length) % cards.length;
     const start = Math.floor(position);
     if (start !== first) {
@@ -26,14 +25,24 @@
       });
     }
     track.style.transform = 'translate3d(' + (-position * pitch) + 'px,0,0)';
-    syncPreviews();
+    const lead = 42 / pitch;
+    const playing = active();
+    previews.forEach((preview, i) => {
+      const x = i + (i < first ? cards.length : 0) - position;
+      preview.enable(playing && x > -1 - lead && x < 2 * center + lead);
+    });
   }
 
   function measure() {
+    viewport.classList.toggle('looping', !reduced.matches);
+    if (reduced.matches) {
+      track.style.transform = '';
+      cards.forEach(card => { card.style.transform = ''; });
+      position = undefined;
+      return;
+    }
     const gap = parseFloat(getComputedStyle(track).columnGap);
     pitch = cards[0].getBoundingClientRect().width + gap;
-    if (!pitch) return;
-    // 회전 전 중앙에 보이던 카드가 새 화면의 중앙에도 오도록 카드 단위로 보정한다.
     const nextCenter = (viewport.clientWidth + gap) / (2 * pitch);
     if (position === undefined) {
       const inset = (viewport.clientWidth - section.querySelector('.reel-heading').clientWidth) / 2;
@@ -46,133 +55,62 @@
     render();
   }
 
+  // 페이지 스크롤과 관계없이 초당 35px씩 이동한다.
   function tick(time) {
-    const dt = Math.min(50, time - lastTime);
+    const dt = Math.min(50, Math.max(0, time - lastTime));
     lastTime = time;
-    if (remaining) {
-      const delta = reduced.matches || Math.abs(remaining) < .002
-        ? remaining : remaining * (1 - Math.exp(-dt / 80));
-      position += delta;
-      remaining -= delta;
-    } else {
-      position += dt * 0.035 / pitch;
-    }
+    position += dt * .035 / pitch;
     render();
-    frame = shouldMove() ? requestAnimationFrame(tick) : 0;
-  }
-
-  function active() {
-    return inView && !viewer.open && !document.hidden;
-  }
-
-  function shouldMove() {
-    return active() && !drag && (remaining || (!paused && !keyboardFocus));
-  }
-
-  // 이동 중인 동영상의 교차 알림 대신 화면에 그린 카드 위치로 재생 범위를 정한다.
-  function syncPreviews() {
-    const playing = !paused && active();
-    const lead = 42 / pitch;
-    for (let i = 0; i < previews.length; i++) {
-      const x = i + (i < first ? cards.length : 0) - position;
-      previews[i].enable(playing && x > -1 - lead && x < 2 * center + lead);
-    }
+    frame = requestAnimationFrame(tick);
   }
 
   function sync() {
-    if (shouldMove() && !frame) {
-      lastTime = performance.now();
-      frame = requestAnimationFrame(tick);
-    } else if (!shouldMove() && frame) {
+    if (active() && !keyboardFocus) {
+      if (!frame) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    } else {
       cancelAnimationFrame(frame);
       frame = 0;
     }
-    syncPreviews();
-    if (active() && !paused) {
+    if (active()) {
+      render();
       playbackCheck ??= setInterval(() => previews.forEach(preview => preview.check()), 800);
     } else {
+      previews.forEach(preview => preview.enable(false));
       clearInterval(playbackCheck);
       playbackCheck = undefined;
     }
   }
 
-  const sectionObserver = new IntersectionObserver(entries => {
-    inView = entries[entries.length - 1].isIntersecting;
-    sync();
-  });
-  function setPaused(value, autoplayBlocked = false) {
-    waitingForGesture = autoplayBlocked;
-    paused = value;
-    toggle.classList.toggle('paused', paused);
-    toggle.setAttribute('aria-label', paused ? '미리보기 자동 재생' : '미리보기 일시정지');
-    sync();
-  }
-  toggle.addEventListener('click', () => setPaused(!paused));
-  reduced.addEventListener('change', () => setPaused(reduced.matches));
-  controls.querySelectorAll('[data-step]').forEach(button => {
-    button.addEventListener('click', () => {
-      remaining += Number(button.dataset.step);
-      sync();
-    });
-  });
-
   track.addEventListener('focusin', event => {
     const card = event.target.closest('[data-reel]');
-    if (!card?.matches(':focus-visible')) return;
+    if (reduced.matches || !card?.matches(':focus-visible')) return;
     keyboardFocus = true;
-    remaining = 0;
     const bounds = card.getBoundingClientRect();
     const area = viewport.getBoundingClientRect();
-    if (bounds.left < area.left + 8 || bounds.right > area.right - 8) {
-      position = cards.indexOf(card) - .08;
-      render();
+    if (bounds.left < area.left || bounds.right > area.right) {
+      position = cards.indexOf(card) + .5 - center;
     }
     sync();
   });
   track.addEventListener('focusout', () => { keyboardFocus = false; sync(); });
 
-  // 세로 스크롤은 브라우저에 맡기고 가로로 끈 경우에만 카드 클릭을 막는다.
-  let dragged = false;
-  track.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    dragged = false;
-    remaining = 0;
-    drag = { id:event.pointerId, x:event.clientX, start:position };
-    event.target.setPointerCapture(event.pointerId);
-    sync();
-  });
-  track.addEventListener('pointermove', event => {
-    if (event.pointerId !== drag?.id) return;
-    const delta = event.clientX - drag.x;
-    if (!dragged && Math.abs(delta) < 6) return;
-    dragged = true;
-    position = drag.start - delta / pitch;
-    render();
-  });
-  track.addEventListener('lostpointercapture', event => {
-    if (event.pointerId !== drag?.id) return;
-    drag = null;
-    sync();
-  });
-  track.addEventListener('click', event => {
-    if (dragged && event.detail) event.stopImmediatePropagation();
-  }, true);
-
-  controls.hidden = false;
-  viewport.classList.add('running');
   measure();
-  setPaused(paused);
-  new ResizeObserver(measure).observe(viewport);
+  const sizes = new ResizeObserver(measure);
+  sizes.observe(viewport);
+  sizes.observe(cards[0]);
+  new IntersectionObserver(entries => {
+    inView = entries[entries.length - 1].isIntersecting;
+    sync();
+  }).observe(viewport);
+  reduced.addEventListener('change', () => { measure(); sync(); });
   new MutationObserver(sync).observe(viewer, { attributes:true, attributeFilter:['open'] });
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pageshow', sync);
-  sectionObserver.observe(viewport);
-  // 자동 재생이 제한된 환경에서는 사용자가 직접 조작할 때 다시 시도한다.
-  function resumeBlocked(event) {
-    if (waitingForGesture && active() && !toggle.contains(event.target)) {
-      setPaused(false);
-      return;
-    }
+
+  function resumeBlocked() {
     for (const preview of previews) preview.resume();
   }
   window.addEventListener('pointerup', resumeBlocked);
@@ -229,7 +167,6 @@
       video.play().catch(error => {
         if (!enabled || !video.paused || error.name === 'AbortError') return;
         blocked = error.name === 'NotAllowedError';
-        if (blocked && previews.every(preview => !preview.playable())) setPaused(true, true);
       });
     }
 
@@ -275,6 +212,6 @@
       blocked = false;
       renderFrames(true);
     });
-    return { enable, check, resume, playable:() => enabled && !blocked };
+    return { enable, check, resume };
   }
 })();

@@ -32,8 +32,8 @@
   .site-header nav { width:97%; }
 }
 
-/* 라이트 모드. 원본 영상과 편집 프로그램 화면은 고유한 색상을 유지한다. */
-:root[data-theme="light"] {
+/* 홈에서 히어로 아래의 본문과 푸터는 선택한 테마와 관계없이 밝게 유지한다. */
+:root[data-theme="light"],.home :is(main > .library,footer.library) {
   color-scheme:light;
   --base:#fff;
   --ink:#0c302d;
@@ -44,7 +44,9 @@
   --soft:#e6f7f2;
   --surface:#f4f8f7;
   --lift:0 8px 32px #0c302d0d,0 2px 5px #0c302d04;
+}
 
+:root[data-theme="light"] {
   body,.library,.quote,main.detail {
     --line:#dce7e5;
     --muted:#526568;
@@ -52,15 +54,14 @@
     color:var(--ink);
   }
   .site-header { background:white; border-color:var(--line); }
-  .wordmark img,.summary-item img.logo { filter:hue-rotate(-94deg) saturate(.95) brightness(.78); }
   .page-links { color:#394d50; }
   .page-links a:is(:hover,[aria-current]),.theme-toggle { color:var(--accent); }
   .page-links a[aria-current]::after { background:var(--accent); }
-  .site-header .contact-link,.library .action,.quote .go,#jump,#viewer > .request {
+  .site-header .contact-link,.quote .go,#jump,#viewer > .request {
     background:var(--accent); color:white;
   }
   .site-header .contact-link[aria-current] { outline-color:#8dd8c9; }
-  .site-header .contact-link:hover,.library .action:hover,.quote .go:hover,#viewer > .request:hover {
+  .site-header .contact-link:hover,.quote .go:hover,#viewer > .request:hover {
     background:var(--deep);
   }
 
@@ -109,15 +110,22 @@
   @media (orientation:portrait) {
     .scene-art::after { background:linear-gradient(transparent 31%,#f6fcfa 56%); }
   }
+}
 
-  /* 영상과 상품 목록 */
-  main > .library { background:white; }
+:root[data-theme="light"] :is(.wordmark img,.summary-item img.logo),.home .footer-brand .wordmark img {
+  filter:hue-rotate(-94deg) saturate(.95) brightness(.78);
+}
+
+/* 홈 하단과 다른 페이지의 라이트 모드에서 같은 색상을 사용한다. */
+:root[data-theme="light"],body.home {
+  main > .library,footer.library { --secondary:var(--muted); color:var(--ink); background:white; }
   #examples,footer.library { background:var(--surface); }
+  .library .action { background:var(--accent); color:white; }
+  .library .action:hover { background:var(--deep); }
   .brief-band { background:linear-gradient(110deg,#f0faf7,#d6f4ec); }
   .library details,.footer-base,footer.library,.next-step { border-color:var(--line); }
   .library summary::after {
-    background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
-      linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
+    background-image:linear-gradient(currentColor 0 0),linear-gradient(currentColor 0 0);
   }
   .library details[open] summary,.format-label,.product-open:hover svg,
   .footer-links :is(a,button):hover,.footer-base a:hover { color:var(--accent); }
@@ -130,6 +138,9 @@
   .filters button,#categories button,.compare-bar .picked button { background:#edf3f1; color:var(--muted); }
   .filters button:hover,#categories button:hover { background:var(--soft); color:var(--deep); }
   .filters button[aria-pressed=true],#categories button[aria-pressed=true] { background:var(--ink); color:white; }
+}
+
+:root[data-theme="light"] {
   .catalog .filters button { color:var(--muted); background:none; }
   .catalog .filters button:is(:hover,[aria-pressed=true]),.catalog .filters [aria-pressed=true] span,
   .card-actions .pick:is([aria-pressed=true],:hover),.card-actions .product-open:hover,

@@ -105,51 +105,68 @@
 .film-toggle::before { content:"Ⅱ"; margin-right:6px; font-weight:800; font-size:.85em; }
 .film-toggle.paused::before { content:"▶"; }
 .chapter-nav {
+  --node:clamp(38px,3.3vw,48px);
+  --track-gap:calc(var(--node) / 2 + clamp(8px,1.2vw,18px));
   position:absolute;
-  /* 화면이 낮을 때는 영상과 단계 메뉴 사이에 여유를 남긴다. */
-  bottom:clamp(8px,min(11%,18% - 64px),160px);
+  bottom:clamp(12px,min(9%,18% - 80px),104px);
   left:50%;
-  width:min(87%,1440px);
+  width:min(87%,1070px);
   transform:translateX(-50%);
-  gap:clamp(6px,1vw,18px);
-  /* 발견은 도입 장면이며, 기획부터 본문의 01~04와 맞춘다. */
-  counter-reset:chapter -1;
 }
 #process [data-scene] {
-  text-align:left;
   position:relative;
-  flex:1;
-  font-weight:550;
-  font-size:14px;
-  counter-increment:chapter;
-  color:#a7a5b0;
-  box-shadow:inset 0 -2px #ffffff35;
-  padding:0 0 8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  flex:1 1 0;
+  gap:10px;
+  white-space:nowrap;
+  font-size:clamp(14px,1.25vw,18px);
+  line-height:1.25;
+  font-weight:600;
+  color:#b7b5c1;
+  letter-spacing:-.025em;
+  text-shadow:0 1px 5px #000;
 }
-#process [data-scene]:hover { color:#fff; }
-#process [data-scene][aria-current] { font-weight:750; color:var(--tone); }
-#process .jump { white-space:nowrap; min-width:80px; }
-.jump span { margin-left:4px; color:var(--tone); }
-[data-scene]::before {
-  content:counter(chapter,decimal-leading-zero) / "";
-  font:550 12px/1 Pretendard,sans-serif;
-  margin-right:10px;
-  font-variant-numeric:tabular-nums;
-  opacity:.8;
+[data-scene] svg {
+  box-sizing:border-box;
+  width:var(--node); height:var(--node); padding:calc(var(--node) * .225);
+  background:#141418; border:1px solid #39383f; border-radius:50%; fill:none;
+  stroke:currentColor; stroke-width:1.85; stroke-linejoin:round; stroke-linecap:round;
 }
-[data-scene]::after {
+#process [data-scene]:has(~ [aria-current]) svg {
+  background:#211834; color:var(--tone); border-color:#6749a3;
+}
+#process [data-scene]:is(:hover,:focus-visible,[aria-current]) { color:#fff; }
+#process [data-scene]:is(:hover,:focus-visible) svg { border-color:var(--tone); }
+#process [data-scene][aria-current] { font-weight:730; }
+#process [data-scene][aria-current] svg {
+  background:var(--brand); border-color:#ad91ff;
+  box-shadow:0 0 0 5px #926aff24,0 0 24px #8050ff59;
+}
+.jump:not([aria-current]) .restart,.jump[aria-current] .channels { display:none; }
+/* 인접한 두 버튼의 중심 사이에 진행선을 놓는다. */
+[data-scene]:not(:last-child)::before,[data-scene]:not(:last-child)::after {
   content:"";
   position:absolute;
-  bottom:0; left:0; width:100%;
-  height:2px;
+  pointer-events:none;
+  top:calc(var(--node) / 2 - 1px);
+  left:calc(50% + var(--track-gap));
+  width:calc(100% - 2 * var(--track-gap));
+  height:2px; border-radius:2px;
+  background:#39383f;
+}
+[data-scene]:not(:last-child)::after {
   transform-origin:left;
   transform:scaleX(var(--filled,0));
-  background:var(--tone);
+  background:linear-gradient(90deg,#8359f6,var(--tone));
 }
-#process [aria-current=step]::after { transform:scaleX(max(.08,var(--filled,0))); }
-#process .jump[aria-current]::before { display:none; }
-@media (max-width:850px) {
-  [data-scene]::before { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  [data-scene],[data-scene] svg { transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s; }
+}
+@media (max-width:700px) {
+  .chapter-nav { --node:clamp(30px,8.5vw,36px); }
+  #process [data-scene] { gap:8px; font-size:clamp(12px,3.2vw,14px); }
 }
 
 /* AI 제작부터 편집까지 같은 세로 프레임을 이어 쓴다. */
@@ -331,9 +348,10 @@
   #services { --video-unit:min(36vw,21cqh); --pad:5vw; height:620svh; }
   #process {
     --compact:1;
-    --nav-bottom:max(env(safe-area-inset-bottom),clamp(14px,11% - 42px,72px));
+    --nav-bottom:max(env(safe-area-inset-bottom),clamp(10px,10% - 50px,60px));
+    --nav-space:calc(var(--nav-bottom) + 84px);
   }
-  .chapter { top:auto; text-align:center; bottom:calc(var(--nav-bottom) + clamp(64px,22cqh - 50px,190px)); width:90%; }
+  .chapter { top:auto; text-align:center; bottom:max(var(--nav-space),var(--nav-bottom) + min(22cqh - 50px,190px)); width:90%; }
   .chapter,.chapter.generation,.chapter.delivery { left:5%; }
   .chapter .step { font-size:clamp(12px,1.7svh,18px); }
   .chapter h2 { font-size:min(5.85vw,3.8svh,46px); margin:.32em 0; }
@@ -343,9 +361,7 @@
   .samples { margin-top:12px; justify-content:center; }
   #process .samples button { padding-inline:14px; font-size:14px; min-height:40px; }
   #process .film-toggle { margin:0; min-height:38px; }
-  .chapter-nav { bottom:var(--nav-bottom); width:94%; gap:clamp(4px,1vw,12px); }
-  #process [data-scene] { text-align:center; }
-  #process .jump { min-width:76px; }
+  .chapter-nav { bottom:var(--nav-bottom); width:min(94%,1050px); }
 }
 @media (max-height:680px) and (orientation:portrait) {
   #services { --video-unit:min(36vw,19cqh); }
@@ -361,8 +377,8 @@
   .samples { gap:4px; margin-top:7px; }
   #process .samples button { font-size:12px; min-height:32px; padding-inline:9px; }
   #process .film-toggle { font-size:12px; margin-top:0; min-height:32px; }
-  .chapter-nav { bottom:clamp(4px,12% - 38px,20px); }
-  #process [data-scene] { font-size:12px; min-height:36px; }
+  .chapter-nav { --node:26px; bottom:clamp(6px,12% - 38px,20px); width:92%; }
+  #process [data-scene] { font-size:12px; gap:4px; }
 }
 
 @media (prefers-reduced-motion:reduce) {

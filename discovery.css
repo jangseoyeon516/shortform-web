@@ -227,7 +227,7 @@
   .showcase { left:50%; top:29%; --preview:min(91vw,48cqh); --reel:min(52vw,21.8cqh); }
   .take { padding:2.4% 2.4% 1.8%; }
   .take figcaption { font-size:clamp(11px,3vw,18px); }
-  .delivery { bottom:calc(var(--nav-bottom) + 60px); }
+  .delivery { bottom:var(--nav-space); }
   .delivery .samples { margin:1.4cqh 0; gap:5px; }
   #process .samples button { padding-inline:clamp(9px,3vw,24px); font-size:clamp(13px,3.4vw,17px); }
   .delivery p.use-copy { display:block; min-height:3em; }
@@ -240,8 +240,6 @@
   .intro-actions { margin-top:2.8cqh; }
   #process .samples button { min-height:38px; }
   .delivery .samples { margin:.9cqh 0; }
-  #process [data-scene] { font-size:12px; }
-  #process .jump { min-width:74px; }
 }
 @media (orientation:portrait) and (max-height:650px) {
   .showcase { top:25%; --preview:min(90vw,41cqh); --reel:18.6cqh; }
@@ -252,7 +250,6 @@
   .scene-intro { top:65%; }
   .kicker { display:none; }
   .showcase { top:23%; --preview:39cqh; --reel:17cqh; }
-  .delivery { bottom:calc(var(--nav-bottom) + 48px); }
 }
 @media (orientation:landscape) and (max-width:960px) {
   .chapter.delivery { left:54%; width:43%; }

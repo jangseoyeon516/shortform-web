@@ -216,8 +216,7 @@
       else link.removeAttribute('aria-current');
     });
     const last = n === scenes.length - 1;
-    jump.firstChild.textContent = last ? '처음으로 ' : '활용 예시 ';
-    jump.querySelector('span').textContent = last ? '↑' : '↓';
+    jump.querySelector('span').textContent = last ? '처음으로' : '활용 예시';
   }
 
   function draw(p) {

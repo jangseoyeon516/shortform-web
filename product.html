@@ -10,13 +10,13 @@
   <meta name="description" content="영상 제작 예시와 진행 과정, 준비 자료, 견적 기준을 확인하고 상담해 보세요.">
   <link rel="stylesheet" href="styles.css?v=db06361f84d6">
   <link rel="stylesheet" href="library.css?v=e32f3e996541">
-  <link rel="stylesheet" href="product.css?v=9d1899afb82e">
+  <link rel="stylesheet" href="product.css?v=3235b0b5f697">
   <link rel="stylesheet" href="theme.css?v=a170a2404145">
   <script defer src="services.js?v=3ade10855a3d"></script>
   <script defer src="works.js?v=2a17a06a3c02"></script>
-  <script defer src="stories.js?v=50f6463aca1b"></script>
+  <script defer src="stories.js?v=c99e1bb8091f"></script>
   <script defer src="library.js?v=1e0c4f1300be"></script>
-  <script defer src="product.js?v=5bd16482c392" blocking="render"></script>
+  <script defer src="product.js?v=d9afc6f34e1e" blocking="render"></script>
 </head>
 <body id="top">
   <!-- shared:header -->
@@ -49,74 +49,67 @@
   <main class="detail library" hidden>
     <div class="lead">
       <div class="frame">
-        <a class="back" href="products.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>제작 상품 목록</a>
+        <div class="trail">
+          <a class="back" href="products.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>제작 상품</a>
+          <span class="category"></span>
+        </div>
         <div class="hero">
-          <div>
-            <p class="eyebrow category"></p>
+          <div class="intro">
             <h1></h1>
             <p class="pitch"></p>
             <ul class="uses" aria-label="추천 용도"></ul>
           </div>
-          <div class="cover film-strip" data-reel-list></div>
+          <section class="deliverables" id="example" aria-label="제작 예시">
+            <div class="examples" data-reel-list></div>
+            <div class="gallery-heading">
+              <a href="portfolio.html">포트폴리오 전체 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+              <div class="gallery-nav" hidden>
+                <button type="button" aria-label="이전 제작 예시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+                <button type="button" aria-label="다음 제작 예시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+              </div>
+            </div>
+            <p class="disclaimer" hidden></p>
+          </section>
+          <div class="hero-actions">
+            <a class="action consult" href="contact.html">제작 상담하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a href="#requests">의뢰 예시 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+          </div>
         </div>
       </div>
     </div>
-    <div class="frame mobile-bar">
-      <div><small class="name"></small><strong>상담 후 견적</strong></div>
-      <a class="action consult" href="contact.html">제작 상담하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-    </div>
     <div class="frame columns">
       <article>
-        <section class="deliverables" id="example" aria-labelledby="result-title">
-          <p class="eyebrow">상품 상세</p>
+        <section class="overview" aria-labelledby="result-title">
+          <p class="eyebrow">상품 구성</p>
           <h2 id="result-title"></h2>
           <p class="outcome"></p>
           <dl class="specs">
-            <div><dt>맞춤 범위</dt><dd class="customization"></dd></div>
             <div><dt>분량 예시</dt><dd class="volume"></dd></div>
+            <div><dt>맞춤 범위</dt><dd class="customization"></dd></div>
+            <div><dt>준비 자료</dt><dd class="materials"></dd></div>
             <div><dt>견적 기준</dt><dd class="quote-guide"></dd></div>
           </dl>
-          <div class="gallery-heading">
-            <h3>제작 예시 <span class="work-count"></span></h3>
-            <div class="gallery-nav" hidden>
-              <button type="button" aria-label="이전 제작 예시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-              <button type="button" aria-label="다음 제작 예시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-            </div>
-          </div>
-          <div class="examples" data-reel-list></div>
-          <p class="disclaimer" hidden></p>
-          <a href="portfolio.html" class="more">포트폴리오 전체 보기 <span aria-hidden="true">↗</span></a>
         </section>
-        <section class="applications">
-          <p class="eyebrow">활용 방법</p>
-          <h2>어떤 장면을 담을까요?</h2>
-          <p class="body-copy"></p>
+        <section class="requests" id="requests">
+          <h2>제작 의뢰 예시</h2>
+          <p>예시를 고르면 상담 양식에 요청 내용과 영상 길이, 편수가 채워져요. 원하는 대로 수정할 수 있어요.</p>
           <div class="directions"></div>
         </section>
         <section class="process">
-          <p class="eyebrow">제작 과정</p>
-          <h2>이렇게 제작해요.</h2>
+          <h2>제작 과정</h2>
           <ol></ol>
-          <div class="prep"><h3>상담 전 준비 자료</h3><p></p></div>
-        </section>
-        <section class="sample">
-          <h2>이렇게 의뢰해 보세요.</h2>
-          <blockquote></blockquote>
-          <a class="more" href="contact.html">이 문구로 상담 내용 작성하기 <span aria-hidden="true">↗</span></a>
         </section>
         <section class="faq">
           <h2>자주 묻는 질문</h2>
         </section>
       </article>
       <aside class="estimate" aria-label="제작 상담 안내">
-        <p class="eyebrow category"></p>
         <h2 class="name"></h2>
-        <ul class="included"></ul>
         <div class="price">
-          <p>제작 비용</p><strong>상담 후 견적</strong>
-          <p class="basis"></p>
+          <span>제작 비용</span><strong>상담 후 견적</strong>
         </div>
-        <a class="action consult" href="contact.html">이 스타일로 상담하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <ul class="included" aria-label="제작 범위"></ul>
+        <a class="action consult" href="contact.html">이 상품으로 상담하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         <a class="rates-link" href="pricing.html">요금 안내 보기</a>
       </aside>
     </div>

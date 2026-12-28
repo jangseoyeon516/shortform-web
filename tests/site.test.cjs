@@ -109,12 +109,20 @@ test('히어로 바로 아래에서 무음 미리보기와 전체 영상이 같�
   }
 });
 
-test('제작 상품 목록에서 모든 예시 영상을 해당 스타일로 재생할 수 있다', () => {
-  const cards = [...read('products.html').matchAll(/<article class="product" data-service="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
-  assert.equal(cards.length, services.length);
+test('제작 상품 목록에서 모든 썸네일과 상품명은 재생 팝업 없이 해당 상품 상세로 연결된다', () => {
+  const html = read('products.html');
+  assert.doesNotMatch(html, /data-reel\b|id="viewer"/);
+  const cards = [...html.matchAll(/<article class="product" data-service="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.deepEqual(cards.map(([, id]) => id), services.map(service => service.id));
   for (const [, id, body] of cards) {
-    const ids = [...body.matchAll(/data-reel="([^"]+)"/g)].map(match => match[1]);
-    assert.deepEqual(ids, getService(id).films);
+    const service = getService(id);
+    const [, href, content] = body.match(/<a class="product-open" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+    assert.equal(href, detailUrl(service));
+    assert.doesNotMatch(content, /<button|aria-haspopup/);
+    assert.ok(content.includes(service.name));
+    assert.ok(content.includes('예시 ' + service.films.length + '편'));
+    const posters = [...content.matchAll(/<img [^>]*src="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(posters, service.films.map(film => getWork(film).poster));
   }
 });
 

@@ -30,7 +30,7 @@ function fill(template, values) {
 }
 
 const catalogCard = read('partials/catalog-card.html').trim();
-const preview = '<button type="button" data-reel="{{id}}" aria-haspopup="dialog" aria-label="{{title}} 재생"><img src="{{poster}}" alt=""></button>';
+const preview = '<span><img src="{{poster}}" alt=""></span>';
 
 function cards(home) {
   const list = home ? [...services].sort((a, b) => a.homeOrder - b.homeOrder) : services;
@@ -48,10 +48,10 @@ function cards(home) {
         .map(work => fill('<span><img src="{{poster}}" alt="" loading="lazy"></span>', work)).join('\n      ');
       return fill(card, { ...info, copy: service.homeIntro }).replace('<!-- posters -->', () => posters);
     }
-    const clips = others.map(work => fill(preview, work)).join('\n      ');
+    const clips = others.map(work => fill(preview, work)).join('\n          ');
     return fill(catalogCard, {
       ...info, copy: service.intro,
-      film: lead.id, title: lead.title, poster: lead.poster, time: lead.time,
+      poster: lead.poster, count: String(service.films.length),
     }).replace('<!-- previews -->', () => clips);
   }).join('\n');
 }
@@ -83,7 +83,7 @@ for (const page of pages) {
   const nav = header.replace(/\{\{current:(\w+)\}\}/g, (_, key) => key === active ? ' aria-current="page"' : '');
   let html = update(original, 'header', fill(nav, links));
   html = update(html, 'footer', fill(footer, links));
-  if (['index', 'products', 'product', 'pricing'].includes(page)) {
+  if (['index', 'product', 'pricing'].includes(page)) {
     const action = page === 'pricing' ? '이 영상으로 견적 상담' : '이 스타일로 제작 상담';
     html = update(html, 'viewer', fill(viewer, { action }));
   }

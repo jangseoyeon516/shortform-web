@@ -82,7 +82,7 @@
   .library details p,.brief-band p,.footer-brand p,.footer-links a,.footer-links button,.footer-base :is(a,small),
   .catalog .library-head p,.project small,#empty p,.next-step p,.product-open svg,.card-actions .pick { color:var(--muted); }
   .library .close-panel { color:white; }
-  .film-strip button:hover::before,.examples button:hover span,.featured-reel:hover .duration { background:var(--accent); }
+  .film-strip button:hover::before,.examples button:hover span { background:var(--accent); }
   .filters button,#categories button,.compare-bar .picked button { background:#f2f1f6; color:var(--muted); }
   .filters button:hover,#categories button:hover { background:var(--soft); color:var(--deep); }
   .filters button[aria-pressed=true],#categories button[aria-pressed=true] { background:var(--accent); color:white; }

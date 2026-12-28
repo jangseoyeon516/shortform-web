@@ -23,6 +23,8 @@
   };
   const intro = get('.scene-intro');
   const chapters = list('.chapter');
+  const chapterNav = get('.chapter-nav');
+  const shortLandscape = matchMedia('(orientation:landscape) and (max-height:560px)');
   const links = list('[data-scene]');
   const jump = get('.jump');
   const board = get('.storyboard');
@@ -96,8 +98,12 @@
 
   const renderBottle = createNoctisRenderer(bottle,schedule);
   let liquid;
+  let navTop, introTop, chapterTops, bottleBottom;
 
   function showBottle(x,y,size,tilt,turn) {
+    if (compact || shortLandscape.matches) {
+      ({x,y,size}=journeyMotion.fitBottle(x,y,size,width,height,bottleBottom));
+    }
     const position='translate3d('+x+'px,'+y+'px,0)';
     bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/1000+')';
     liquid=journeyMotion.liquidStep(liquid,{x,y,size,tilt,turn},previousTime,reduced.matches);
@@ -115,19 +121,23 @@
       return;
     }
 
-    const peak=Math.min(width*(compact ? .83 : .54),height*(compact ? .76 : .94),500);
+    const landscape=shortLandscape.matches;
+    const peak=Math.min(width*(compact ? .83 : .54),height*(compact ? .66 : .94),500,
+      landscape ? navTop*.72 : Infinity);
+    const centerY=landscape ? navTop*.48-height*.48 : 0;
     const setX=width*setFrame.x/100;
     const setY=height*setFrame.y/100;
     const setSize=setFrame.size;
     if(p<.519) {
       const rise=fade(p,.021,.133);
       const settle=fade(p,.133,.235);
-      const pan=fade(p,.302,.386);
+      // 가로 화면에서는 기획 문구가 사라진 뒤 병이 왼쪽 열을 지나도록 한다.
+      const pan=fade(p,landscape ? .32 : .302,.386);
       const arc=Math.sin(Math.PI*rise);
       const blend=(start,center,plan,source)=>
         start+(center-start)*rise+(plan-center)*settle+(source-plan)*pan;
       const x=blend(feedX-tileWidth*.04,0,compact?0:width*.21,setX);
-      const y=blend(feedY-tileWidth*.035,compact?-height*.058:0,compact?-height*.155:0,setY);
+      const y=blend(feedY-tileWidth*.035,compact?-height*.058:centerY,compact?-height*.155:0,setY);
       const turn=p<.29 ? fade(p,.027,.129) : fade(p,.297,.375);
       showBottle(x-arc*width*(compact ? .07 : .018),y-arc*height*.055-Math.sin(pan*Math.PI)*height*.056,
         blend(tileWidth*.8,peak,unit*(compact?1.31:1.43),setSize)+Math.sin(pan*Math.PI)*peak*.22,
@@ -142,8 +152,14 @@
       const travel=fade(p,.519,.606);
       const arc=Math.sin(Math.PI*travel);
       const mix=(a,b)=>a+(b-a)*travel;
-      showBottle(mix(setX,mx-monitorWidth*.04),mix(setY,my-monitorWidth*.032)-height*.07*arc,
-        mix(setSize,monitorWidth*.81)+peak*.52*arc,mix(0,12)-arc*11,fade(p,.522,.594));
+      // 휴대폰에서는 양쪽 프레임이 위에 있어 회전 정점을 화면 안쪽으로 옮긴다.
+      const y=mix(setY,my-monitorWidth*.032);
+      const size=mix(setSize,monitorWidth*.81);
+      const midY=compact ? -height*.105 : centerY;
+      showBottle(mix(setX,mx-monitorWidth*.04),
+        compact || landscape ? y+(midY-y)*arc : y-height*.07*arc,
+        compact || landscape ? size+(peak*.94-size)*arc : size+peak*.52*arc,
+        mix(0,12)-arc*11,fade(p,.522,.594));
       return;
     }
 
@@ -152,7 +168,7 @@
     const to=fade(p,.846,.904);
     const mix=(start,center,end)=>start+(center-start)*from+(end-center)*to;
     showBottle(mix(mx+monitorWidth*.12,0,width*outputFrame.x/100-targetWidth*.04),
-      mix(my-monitorWidth*.08,compact?-height*.085:0,height*outputFrame.y/100-targetWidth*.03),
+      mix(my-monitorWidth*.08,compact?-height*.085:centerY,height*outputFrame.y/100-targetWidth*.03),
       mix(monitorWidth*1.65,peak,targetWidth*.81),mix(0,7,9),fade(p,.786,.865));
   }
 
@@ -227,28 +243,35 @@
 
   function draw(p) {
     setScene(sceneAt(p));
-    placeVideo(p);
     drawChapters(p);
+    placeVideo(p);
     drawTimeline(p);
     updatePlayback(p);
   }
 
   function drawChapters(p) {
     const leave=fade(p,.023,.095);
+    bottleBottom=navTop;
+    if (compact && leave<1) bottleBottom=Math.min(navTop,introTop+45*leave+(navTop-introTop)*fade(leave,.8,1));
     intro.style.opacity=1-leave;
     intro.inert=p>.079;
     intro.style.transform='translateY(-50%) translate3d('+(compact?0:-60*leave)+'px,'+(compact?45*leave:0)+'px,0)';
+    const landscape=shortLandscape.matches;
     const fades=[
-      windowAt(p,.185,.232,.316,.36),
+      windowAt(p,.185,.232,.316,landscape ? .343 : .36),
       windowAt(p,.387,.438,.51,.535),
-      windowAt(p,.585,.627,.78,.83),
-      fade(p,.86,.92)
+      windowAt(p,.585,.627,.78,landscape ? .817 : .83),
+      fade(p,landscape ? .87 : .86,.92)
     ];
     links.forEach((link, i) => link.style.setProperty('--filled', filled(p, i)));
     chapters.forEach((chapter,i)=>{
       const opacity=fades[i];
       chapter.style.opacity=opacity;
       const offset=(p<scenes[i+1].stop?1:-1)*(1-opacity)*45;
+      if (compact && opacity>0) {
+        const textTop=chapterTops[i]+offset;
+        bottleBottom=Math.min(bottleBottom,navTop+(textTop-navTop)*fade(opacity,0,.2));
+      }
       chapter.style.transform='translateY(calc('+(compact?'0%':'-50%')+' + '+offset+'px))';
     });
   }
@@ -305,6 +328,9 @@
     compact=getComputedStyle(stage).getPropertyValue('--compact').trim()==='1';
     height=stage.offsetHeight;
     width=stage.clientWidth;
+    navTop=chapterNav.offsetTop;
+    introTop=intro.offsetTop-intro.offsetHeight/2;
+    chapterTops=chapters.map(chapter=>chapter.offsetTop);
     unit=parseFloat(getComputedStyle(anchor).width);
     tileWidth=parseFloat(getComputedStyle(feed).width);
     measureSlot();
@@ -341,6 +367,9 @@
   sizes.observe(examples);
   sizes.observe(stage);
   sizes.observe(header);
+  sizes.observe(chapterNav);
+  sizes.observe(intro);
+  chapters.forEach(chapter=>sizes.observe(chapter));
   new IntersectionObserver(([entry])=>{
     inView=entry.isIntersecting;
     if(inView) schedule();

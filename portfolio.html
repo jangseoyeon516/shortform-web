@@ -8,12 +8,12 @@
   <link rel="preload" href="assets/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <title>포트폴리오 | BARO STUDIO</title>
   <meta name="description" content="바로 스튜디오의 숏폼 포트폴리오입니다. 뷰티, 패션, 자동차 등 업종별 영상을 살펴보고 제작 상담에 참고할 영상을 저장하세요.">
-  <link rel="stylesheet" href="styles.css?v=a744d1c818c5">
+  <link rel="stylesheet" href="styles.css?v=7551f5df6083">
   <link rel="stylesheet" href="library.css?v=f0a09d046ecb">
   <link rel="stylesheet" href="portfolio.css?v=128d50e7854c">
   <link rel="stylesheet" href="theme.css?v=139bb9bf58bb">
   <script defer src="works.js?v=2a17a06a3c02"></script>
-  <script defer src="library.js?v=69ac8436e790"></script>
+  <script defer src="library.js?v=1e0c4f1300be"></script>
   <script defer src="portfolio.js?v=039275ccd796" blocking="render"></script>
 </head>
 <body id="top">
@@ -24,7 +24,13 @@
         <img src="assets/mark.svg" alt="" width="36" height="36">
         <span>BARO<span class="studio"> STUDIO</span></span>
       </a>
-      <div class="page-links">
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-controls="page-links" aria-expanded="false" hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+          <path d="m5 5 14 14M19 5 5 19"/>
+        </svg>
+      </button>
+      <div class="page-links" id="page-links">
         <a href="index.html">홈</a>
         <a href="products.html">제작 상품</a>
         <a href="portfolio.html" aria-current="page">포트폴리오</a>

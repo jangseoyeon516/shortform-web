@@ -24,6 +24,35 @@ window.addEventListener('pagereveal', event => {
   });
 });
 
+// 접힌 메뉴는 헤더 높이와 본문의 스크롤 위치를 바꾸지 않는다.
+(() => {
+  const header = document.querySelector('.site-header');
+  const button = header?.querySelector('.menu-toggle');
+  if (!button) return;
+  const mobile = matchMedia('(max-width:720px)');
+  const expanded = () => button.getAttribute('aria-expanded') === 'true';
+  function setOpen(open) {
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  }
+  button.hidden = false;
+  button.addEventListener('click', () => setOpen(!expanded()));
+  document.addEventListener('click', event => {
+    if (expanded() && !button.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('focusin', event => {
+    if (expanded() && !header.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && expanded()) {
+      setOpen(false);
+      button.focus({ preventScroll:true });
+    }
+  });
+  mobile.addEventListener('change', () => setOpen(false));
+  window.addEventListener('pagehide', () => setOpen(false));
+})();
+
 // 정적 페이지와 동적으로 생성하는 상품 예시에서 함께 사용하는 DOM 유틸리티.
 const library = {
   image(src) {

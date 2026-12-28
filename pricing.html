@@ -8,7 +8,7 @@
   <link rel="preload" href="assets/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <title>요금 안내 | BARO STUDIO</title>
   <meta name="description" content="제품 광고, 중고차, 룩북 등 숏폼 스타일별 제작 범위와 견적 기준을 비교해 보세요. 원하는 스타일과 편수, 길이를 정하면 상담 후 제작비를 안내해 드려요.">
-  <link rel="stylesheet" href="styles.css?v=a744d1c818c5">
+  <link rel="stylesheet" href="styles.css?v=7551f5df6083">
   <link rel="stylesheet" href="library.css?v=f0a09d046ecb">
   <link rel="stylesheet" href="quote.css?v=fdd6ce2177d6">
   <link rel="stylesheet" href="pricing.css?v=e7a417ecfc96">
@@ -16,7 +16,7 @@
   <script defer src="works.js?v=2a17a06a3c02"></script>
   <script defer src="services.js?v=3ade10855a3d"></script>
   <script defer src="brief.js?v=cb40f380e6b1"></script>
-  <script defer src="library.js?v=69ac8436e790"></script>
+  <script defer src="library.js?v=1e0c4f1300be"></script>
   <script defer src="pricing.js?v=29a341de608a" blocking="render"></script>
 </head>
 <body id="top">
@@ -27,7 +27,13 @@
         <img src="assets/mark.svg" alt="" width="36" height="36">
         <span>BARO<span class="studio"> STUDIO</span></span>
       </a>
-      <div class="page-links">
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-controls="page-links" aria-expanded="false" hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+          <path d="m5 5 14 14M19 5 5 19"/>
+        </svg>
+      </button>
+      <div class="page-links" id="page-links">
         <a href="index.html">홈</a>
         <a href="products.html">제작 상품</a>
         <a href="portfolio.html">포트폴리오</a>

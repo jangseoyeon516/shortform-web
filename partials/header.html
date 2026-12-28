@@ -4,7 +4,13 @@
       <img src="assets/mark.svg" alt="" width="36" height="36">
       <span>BARO<span class="studio"> STUDIO</span></span>
     </a>
-    <div class="page-links">
+    <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-controls="page-links" aria-expanded="false" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18"/>
+        <path d="m5 5 14 14M19 5 5 19"/>
+      </svg>
+    </button>
+    <div class="page-links" id="page-links">
       <a href="index.html"{{current:index}}>홈</a>
       <a href="products.html"{{current:products}}>제작 상품</a>
       <a href="portfolio.html"{{current:portfolio}}>포트폴리오</a>

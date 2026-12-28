@@ -15,7 +15,7 @@
 }
 
 /* 홈 제작 과정과 상품 상세 히어로를 제외한 본문은 밝게 표시한다. */
-:root:not(.home),.home :is(main > .library,footer.library) {
+:root:not(.home),.home main > .library {
   color-scheme:light;
   --base:#fff;
   --muted:#615e71;
@@ -28,7 +28,7 @@
 }
 
 :root:not(.home) {
-  body,.library,.quote,main.detail {
+  body,.library:where(:not(footer)),.quote,main.detail {
     --line:#e6e3ee;
     --muted:#615e71;
     --secondary:var(--muted);
@@ -67,19 +67,20 @@
 
 /* 공통 본문과 푸터 */
 :root body {
-  main > .library,footer.library { --secondary:var(--muted); color:var(--ink); background:white; }
-  #examples,footer.library { background:var(--surface); }
+  main > .library { --secondary:var(--muted); color:var(--ink); background:white; }
+  #examples { background:var(--surface); }
+  footer.library { --accent:var(--brand-light); color:#fff; background:#000; }
   .library .action { background:var(--accent); color:white; }
   .library .action:hover { background:var(--deep); }
   .brief-band { background:linear-gradient(110deg,#f7f5ff,#e8e0ff); }
-  .library details,.footer-base,footer.library,.next-step { border-color:var(--line); }
+  .library details,.next-step { border-color:var(--line); }
   .library summary::after {
     background-image:linear-gradient(currentColor 0 0),linear-gradient(currentColor 0 0);
   }
   .library details[open] summary,.format-label,.product-open:hover svg,
   .footer-links :is(a,button):hover,.footer-base a:hover { color:var(--accent); }
   [data-type="story"] .format-label { color:#79519d; }
-  .library details p,.brief-band p,.footer-brand p,.footer-links a,.footer-links button,.footer-base :is(a,small),
+  .library details p,.brief-band p,
   .catalog .library-head p,.project small,#empty p,.next-step p,.product-open svg,.card-actions .pick { color:var(--muted); }
   .library .close-panel { color:white; }
   .film-strip button:hover::before,.examples button:hover span { background:var(--accent); }

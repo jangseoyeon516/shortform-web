@@ -1,6 +1,7 @@
 (() => {
   const header = document.querySelector('.site-header');
   const section = document.querySelector('#services');
+  const examples = document.querySelector('#examples');
   const stage = section.querySelector('#process');
   const get = selector => stage.querySelector(selector);
   const list = selector => [...stage.querySelectorAll(selector)];
@@ -21,8 +22,6 @@
     feed:'릴스의 좋아요 버튼과 계정 이름에 가리지 않도록 향수병을 화면 가운데 담았어요.'
   };
   const intro = get('.scene-intro');
-  const light = get('.scene-light');
-  const grid = get('.scene-grid');
   const chapters = list('.chapter');
   const links = list('[data-scene]');
   const jump = get('.jump');
@@ -36,7 +35,7 @@
   const ext = film.canPlayType('video/webm; codecs="vp9"') ? 'webm' : 'mp4';
   const { scenes, clamp, fade, windowAt, sceneAt, filled, advance } = journeyMotion;
   const drawTimeline = createTimeline(stage, ext);
-  let compact, height, width, unit, travel, top, raf, currentScene = -1, manualScene = 0;
+  let compact, height, width, unit, travel, top, paperStart, raf, currentScene = -1, manualScene = 0;
   let stopped = reduced.matches, inView = false, playingArea = '';
   let tileWidth, outputFrame, motionStart;
   const opening = () => reduced.matches ? 1 : fade(performance.now()-motionStart,30,2050);
@@ -100,7 +99,6 @@
   function showBottle(x,y,size,tilt,turn) {
     const position='translate3d('+x+'px,'+y+'px,0)';
     bottle.style.transform=position+' rotate('+tilt+'deg) scale('+size/1000+')';
-    light.style.transform=position;
     renderBottle(turn,.028+.16*Math.sin(Math.PI*turn)**2,size);
   }
 
@@ -169,9 +167,9 @@
     const stride=tileWidth*1.86;
     const scrollIn=((1-settled)*1.05-.08*fade(p,0,.056))*stride;
     const orbit=fade(p,0,.076);
-    const angle=reduced.matches?0:compact?4:7;
-    const dx=compact?0:width*.225;
-    const dy=height*(compact?-.204:-.025);
+    const angle=reduced.matches?0:compact?4:9;
+    const dx=compact?0:width*.248;
+    const dy=height*(compact?-.204:-.045);
     const tilt=angle*Math.PI/180;
     const feedX=dx-Math.sin(tilt)*scrollIn;
     const feedY=dy+Math.cos(tilt)*scrollIn;
@@ -188,9 +186,7 @@
     const position='translate3d('+px+'px,'+py+'px,0)';
     anchor.style.transform=position;
     frame.style.transform='rotate('+rz+'deg) scale('+scale+')';
-    light.style.transform=position;
     moveBottle(p,feedX,feedY,angle);
-    light.style.opacity=.75-.59*windowAt(p,.152,.204,.33,.39);
     frame.style.setProperty('--tile',1-focus);
     tileUI.style.opacity=1-fade(p,0,.022);
     previewToggle.style.transform='translate(-50%,-50%) '+position+' rotate('+rz+'deg)';
@@ -224,25 +220,9 @@
     jump.querySelector('span').textContent = last ? '↑' : '↓';
   }
 
-  const colors=[
-    [0,[11,12,14]],[.143,[17,18,20]],[.209,[239,239,237]],[.327,[239,239,237]],
-    [.39,[18,19,21]],[.53,[18,19,21]],[.644,[12,13,16]],[.767,[14,15,18]],
-    [.92,[21,22,25]],[1,[17,18,20]]
-  ];
-  function paint(p) {
-    let i=1;
-    while(i<colors.length-1 && colors[i][0]<p) i++;
-    const [a,from]=colors[i-1], [b,to]=colors[i];
-    const t=fade(p,a,b);
-    stage.style.backgroundColor='rgb('+from.map((v,k)=>Math.round(v+(to[k]-v)*t)).join(',')+')';
-    stage.classList.toggle('light',p>.173&&p<.359);
-    grid.style.opacity=windowAt(p,.12,.185,.29,.38);
-  }
-
   function draw(p) {
     setScene(sceneAt(p));
     placeVideo(p);
-    paint(p);
     drawChapters(p);
     drawTimeline(p);
     updatePlayback(p);
@@ -279,11 +259,16 @@
   }
 
   // 휠 한 칸으로 여러 각도를 건너뛰지 않게 회전 구간을 보간한다.
-  let progress, previousTime = 0;
+  let progress, pinnedProgress, previousTime = 0;
   function update(time) {
     raf=0;
     const y=window.scrollY-top;
-    if (y < -height*1.3 || y > travel+height*1.3) { progress=undefined; return; }
+    pinnedProgress=!reduced.matches && y>0 && y<=travel ? y/travel : undefined;
+    header.classList.toggle('on-paper',y >= paperStart);
+    if (y < -height*1.3 || y > travel+height*1.3) {
+      progress=undefined;
+      return;
+    }
     const target = reduced.matches ? scenes[manualScene].stop : clamp(y / travel);
     progress = reduced.matches ? target : advance(progress, target, time - previousTime);
     previousTime = time;
@@ -309,6 +294,7 @@
     outputFrame=framingFor(showcase.querySelector('.'+stage.dataset.use+' .slot'));
   }
   function measure() {
+    const previousTravel=travel;
     compact=getComputedStyle(stage).getPropertyValue('--compact').trim()==='1';
     height=stage.offsetHeight;
     width=stage.clientWidth;
@@ -319,12 +305,19 @@
     setFrame=framingFor(get('.set-target'));
     travel=Math.max(1,section.offsetHeight-height);
     top=section.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height;
+    // 화면 높이나 방향이 바뀌어도 고정 구간 안에서만 같은 장면을 유지한다.
+    if (previousTravel!==travel && pinnedProgress!==undefined && !reduced.matches) {
+      window.scrollTo({top:top+travel*pinnedProgress,behavior:'instant'});
+    }
+    // 영상 뒤의 밝은 배경이 헤더에 닿을 때 색을 전환한다.
+    const nightShare=Number(getComputedStyle(examples).getPropertyValue('--night-share'));
+    paperStart=section.offsetHeight+examples.offsetHeight*nightShare;
     schedule();
   }
   function go(n) {
     if (reduced.matches) {
       manualScene=n;
-      draw(scenes[manualScene].stop);
+      schedule();
     } else {
       window.scrollTo({top:n ? top+travel*scenes[n].stop : 0,behavior:'smooth'});
     }
@@ -338,6 +331,7 @@
   reduced.addEventListener('change',()=>{stopped=reduced.matches; measure(); syncFilm();});
   const sizes = new ResizeObserver(measure);
   sizes.observe(section);
+  sizes.observe(examples);
   sizes.observe(stage);
   sizes.observe(header);
   new IntersectionObserver(([entry])=>{

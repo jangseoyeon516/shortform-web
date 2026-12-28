@@ -1,0 +1,149 @@
+/* 메인 본문은 히어로의 왼쪽 기준선과 제목 크기를 공유한다. */
+.home .wrap { width:min(87%,1280px); }
+.home :is(#examples-title,#products-title,#faq-title) {
+  font-size:clamp(32px,3.5vw,56px);
+  font-weight:780;
+  letter-spacing:-.06em;
+  line-height:1.14;
+}
+.home :is(#examples-title,#products-title,#faq-title)::after {
+  content:""; display:inline-block; width:.14em; height:.14em;
+  border-radius:50%; background:var(--brand); margin-left:.09em;
+}
+.home #examples-title::after { background:var(--brand-light); }
+
+/* 영상 뒤 배경과 헤더의 밝기가 같은 지점에서 바뀐다. */
+:root.home #examples {
+  --night-share:.37;
+  padding-top:clamp(32px,3.2vw,52px);
+  background:linear-gradient(var(--night) 0 calc(100% * var(--night-share)),var(--surface) 0, white 88%);
+}
+.home .reel-heading { color:white; }
+.home .reel-controls button { border-color:#ffffff59; }
+.home .reel-controls .reel-toggle { background:var(--brand-light); color:var(--night); border-color:var(--brand-light); }
+.home .reel-controls button:hover { background:white; color:var(--night); border-color:white; }
+.home .watch-grid { gap:clamp(14px,1.6vw,28px); }
+.home .reel-window { margin-top:clamp(24px,2.8vw,42px); }
+.home .watch-grid .caption { gap:5px; padding-top:17px; }
+.home .caption small { color:var(--brand); font-size:14px; font-weight:650; }
+.home .caption strong { font-size:clamp(17px,1.55vw,23px); font-weight:715; }
+.home #viewer > .request { background:var(--brand); }
+.home #viewer > .request:hover { background:var(--brand-deep); }
+
+/* 상품별로 세로 영상을 한 묶음으로 배치한다. */
+.home #products { padding-block:clamp(36px,4vw,72px) clamp(72px,8vw,128px); }
+#products .filters {
+  background:#f4f3f7; border-radius:99px; padding:5px; gap:2px;
+}
+#products .filters button {
+  padding:10px 18px; background:none; color:var(--muted); white-space:nowrap;
+}
+#products .filters button:hover { color:var(--brand); }
+#products .filters button[aria-pressed=true] { color:white; background:var(--brand); }
+#products .filters span { margin-left:2px; font-size:.78em; font-weight:550; opacity:.85; vertical-align:top; }
+#products .product-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(34px,3.4vw,58px) clamp(16px,1.7vw,28px);
+  margin-top:clamp(28px,3vw,46px);
+}
+#products .product-open { --paper:#eee4da; }
+#products [data-service=fantasy] a { --paper:#d9e8fa; }
+#products [data-service=used-car] a { --paper:#e1e5eb; }
+#products [data-service=review] a { --paper:#fbe1e8; }
+#products [data-service=lookbook] a { --paper:#eae6f6; }
+#products [data-service=daily] a { --paper:#e0ece5; }
+#products [data-service=scenario] a { --paper:#fbebd7; }
+#products :is(.film-strip,.quote-art) {
+  position:relative; display:block; overflow:hidden; isolation:isolate;
+  aspect-ratio:1.42; border-radius:clamp(14px,1.5vw,24px);
+  background:var(--paper);
+}
+#products .film-strip > span {
+  position:absolute; width:37%; aspect-ratio:9/16;
+  top:23%; left:7%; rotate:-10deg;
+  border-radius:11% / 6.2%;
+  box-shadow:0 5px 16px #24163026,0 0 0 1px #ffffff80;
+  background:#ffffff80;
+}
+#products .film-strip > span:first-child {
+  z-index:1; width:41%; top:10%; left:29.5%; rotate:0deg;
+}
+#products .film-strip > span:last-child { left:56%; rotate:10deg; }
+#products .film-strip > span:first-child:nth-last-child(2) { left:13%; rotate:-7deg; }
+#products .film-strip > span:nth-child(2):last-child { left:51%; top:16%; rotate:7deg; }
+#products .format-label { margin-top:18px; letter-spacing:-.025em; font-size:13px; font-weight:660; }
+#products .product-open strong { font-weight:735; font-size:clamp(20px,1.75vw,27px); }
+#products .one-line { font-size:clamp(14px,1.18vw,17px); line-height:1.55; text-wrap:pretty; }
+#products .product-open:hover strong { color:var(--brand); }
+#products .price-guide { --paper:#ebe4ff; }
+#products .quote-art svg {
+  position:absolute; inset:0; width:100%; height:100%; transform:none;
+}
+#products:has([data-filter=visual][aria-pressed=true]) .price-guide { display:none; }
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  #products .film-strip > span, #products .quote-art svg { transition:translate .28s ease; }
+  #products .product-open:hover .film-strip > span:first-child,
+  #products .price-guide:hover svg { translate:0 -5%; }
+}
+
+/* 질문과 상담 */
+.home #faq { padding-block:0 clamp(70px,8vw,125px); }
+.home .questions { border-top:1px solid var(--line); padding-top:clamp(48px,5.6vw,88px); }
+.home .questions h2 { margin:12px 0 18px; }
+.faq-heading a { color:var(--brand); font-size:16px; text-underline-offset:5px; }
+.home .questions summary { padding:25px 0; font-size:clamp(17px,1.62vw,24px); letter-spacing:-.042em; }
+.home .questions summary::after {
+  width:32px; height:32px; border-radius:50%; color:var(--ink);
+  background-color:#f5f4f8; background-size:14px 1.6px,1.6px 14px;
+}
+.home .questions details[open] summary::after {
+  color:white; background-color:var(--brand); background-size:14px 1.6px,0 0;
+}
+.home .questions summary:hover { color:var(--brand); }
+.home .questions p { max-width:44em; font-size:clamp(15px,1.23vw,18px); font-weight:460; }
+@media (max-width:1000px) {
+  .home .wrap { width:90%; }
+  #products .product-grid { gap:32px 14px; }
+  #products .product-open strong { font-size:clamp(16px,2.12vw,20px); }
+  #products .one-line { font-size:13px; }
+  #products :is(.film-strip,.quote-art) { aspect-ratio:1.25; }
+}
+@media (max-width:760px) {
+  .home :is(#examples-title,#products-title,#faq-title) { font-size:clamp(24px,6.8vw,34px); }
+  .home .reel-controls button { width:40px; height:40px; }
+  .home .reel-window { margin-top:16px; }
+  .home .watch-grid button { flex-basis:clamp(172px,54vw,224px); }
+  .home .watch-grid .caption { gap:3px; padding-top:12px; }
+  #products .library-head { align-items:start; gap:18px; }
+  #products .filters { padding:4px; }
+  #products .filters button { font-size:14px; padding:9px 14px; min-height:40px; }
+  #products .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px 14px; margin-top:23px; }
+  #products .format-label { margin-top:12px; font-size:12px; }
+  #products .product-open strong { font-size:clamp(16px,4.35vw,20px); margin:3px 0; }
+  .home .faq-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .home .questions h2 { margin:0; }
+  .faq-heading a { font-size:13px; }
+  .home .questions summary { font-size:16px; padding:19px 0; gap:12px; }
+  .home .questions summary::after { width:27px; height:27px; }
+  .home .questions p { padding-right:8px; font-size:14px; }
+}
+@media (max-width:380px) {
+  .home #examples-title { font-size:21px; }
+  #products .filters button { padding:9px 10px; }
+  #products .one-line { font-size:12px; }
+}
+@media (max-width:350px) {
+  .home .reel-controls:not([hidden]) { gap:3px; }
+  .home .reel-controls button { width:36px; height:36px; }
+  #products .filters button { padding-inline:8px; }
+  #products .product-open strong { font-size:15px; }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  :root.home #examples { padding-block:20px; }
+  .home #examples-title { font-size:24px; }
+  .home .reel-window { margin-top:8px; }
+  .home .watch-grid button { flex-basis:max(min(14vw,272px),clamp(118px,32svh,174px)); }
+  .home .watch-grid .caption { gap:1px; padding-top:8px; }
+  .home .caption small { font-size:12px; }
+  .home .caption strong { font-size:14px; }
+}

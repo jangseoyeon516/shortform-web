@@ -45,7 +45,7 @@ function cards(home) {
     };
     if (home) {
       const posters = [lead, ...others.slice(0, 2)]
-        .map(work => fill('<img src="{{poster}}" alt="" loading="lazy">', work)).join('\n      ');
+        .map(work => fill('<span><img src="{{poster}}" alt="" loading="lazy"></span>', work)).join('\n      ');
       return fill(card, { ...info, copy: service.homeIntro }).replace('<!-- posters -->', () => posters);
     }
     const clips = others.map(work => fill(preview, work)).join('\n      ');

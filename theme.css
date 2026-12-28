@@ -14,7 +14,7 @@
   --ink:#211e2e;
 }
 
-/* 홈은 헤더와 제작 과정만 어둡게, 나머지 페이지는 전체를 밝게 표시한다. */
+/* 홈 제작 과정과 상품 상세 히어로를 제외한 본문은 밝게 표시한다. */
 :root:not(.home),.home :is(main > .library,footer.library) {
   color-scheme:light;
   --base:#fff;
@@ -47,16 +47,9 @@
   }
 
   /* 상품 상세 */
-  .lead {
-    background:radial-gradient(ellipse 68% 135% at 80% 54%,#e4dcff,transparent 85%),
-      linear-gradient(115deg,#fcfbff,#f3efff);
-    border-color:#e6dffb;
-  }
-  .eyebrow,.hero h1 span,.process li::before,.prep h3,.story .more,.sample .more { color:var(--accent); }
-  .pitch,.estimate .rates-link,.included li,.sample blockquote { color:#504b61; }
-  .uses li { color:var(--deep); background:#ffffffbf; border-color:#ded5fa; border-radius:30px; }
-  .cover { box-shadow:0 18px 42px #37226421,0 2px 6px #37226410; }
-  .detail :is(.back,.more,.rates-link):hover { color:var(--deep); }
+  .eyebrow,.process li::before,.prep h3,.story .more,.sample .more { color:var(--accent); }
+  .estimate .rates-link,.included li,.sample blockquote { color:#504b61; }
+  .detail :is(.more,.rates-link):hover { color:var(--deep); }
   .included,.estimate .rates-link,.chapters button,.chapters button:last-child,
   .applications,.sample,.process li,.detail > .related { border-color:var(--line); }
   .chapters span:first-child { color:var(--muted); }

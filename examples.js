@@ -7,9 +7,10 @@
   const toggle = controls.querySelector('.reel-toggle');
   const viewer = document.querySelector('#viewer');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const visible = new Set();
+  const previews = cards.map(card => createPreview(card.querySelector('video')));
+  let inView = false;
   let paused = reduced.matches;
-  let pitch, position, first, frame, lastTime, drag, keyboardFocus;
+  let pitch, center, position, first, frame, lastTime, drag, keyboardFocus, playbackCheck;
   let remaining = 0;
 
   // 한 바퀴를 카드 개수로 표현한다. 화면을 벗어난 카드만 뒤로 보내
@@ -24,13 +25,22 @@
       });
     }
     track.style.transform = 'translate3d(' + (-position * pitch) + 'px,0,0)';
+    syncPreviews();
   }
 
   function measure() {
-    pitch = cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+    const gap = parseFloat(getComputedStyle(track).columnGap);
+    pitch = cards[0].getBoundingClientRect().width + gap;
     if (!pitch) return;
-    const inset = (viewport.clientWidth - section.querySelector('.reel-heading').clientWidth) / 2;
-    position ??= -Math.min(.6, inset / pitch);
+    // 회전 전 중앙에 보이던 카드가 새 화면의 중앙에도 오도록 카드 단위로 보정한다.
+    const nextCenter = (viewport.clientWidth + gap) / (2 * pitch);
+    if (position === undefined) {
+      const inset = (viewport.clientWidth - section.querySelector('.reel-heading').clientWidth) / 2;
+      position = -Math.min(.6, inset / pitch);
+    } else if (inView) {
+      position += center - nextCenter;
+    }
+    center = nextCenter;
     first = undefined;
     render();
   }
@@ -51,11 +61,21 @@
   }
 
   function active() {
-    return visible.size && !viewer.open && !document.hidden;
+    return inView && !viewer.open && !document.hidden;
   }
 
   function shouldMove() {
     return active() && !drag && (remaining || (!paused && !keyboardFocus));
+  }
+
+  // 이동 중인 동영상의 교차 알림 대신 화면에 그린 카드 위치로 재생 범위를 정한다.
+  function syncPreviews() {
+    const playing = !paused && active();
+    const lead = 42 / pitch;
+    for (let i = 0; i < previews.length; i++) {
+      const x = i + (i < first ? cards.length : 0) - position;
+      previews[i].enable(playing && x > -1 - lead && x < 2 * center + lead);
+    }
   }
 
   function sync() {
@@ -66,22 +86,17 @@
       cancelAnimationFrame(frame);
       frame = 0;
     }
-    for (const video of visible) {
-      if (paused || !active()) video.pause();
-      else if (video.paused) video.play().catch(() => {
-        if (video.paused) video.classList.remove('playing');
-      });
+    syncPreviews();
+    if (active() && !paused) {
+      playbackCheck ??= setInterval(() => previews.forEach(preview => preview.check()), 800);
+    } else {
+      clearInterval(playbackCheck);
+      playbackCheck = undefined;
     }
   }
 
-  const observer = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (isIntersecting) visible.add(target);
-      else {
-        visible.delete(target);
-        target.pause();
-      }
-    }
+  const sectionObserver = new IntersectionObserver(entries => {
+    inView = entries[entries.length - 1].isIntersecting;
     sync();
   });
   function setPaused(value) {
@@ -149,16 +164,72 @@
   new MutationObserver(sync).observe(viewer, { attributes:true, attributeFilter:['open'] });
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pageshow', sync);
-  for (const video of track.querySelectorAll('video')) {
+  sectionObserver.observe(viewport);
+  // 자동 재생이 제한된 환경에서는 사용자가 직접 조작할 때 다시 시도한다.
+  function resumeBlocked() {
+    for (const preview of previews) preview.resume();
+  }
+  window.addEventListener('pointerup', resumeBlocked);
+  window.addEventListener('keydown', resumeBlocked);
+
+  function createPreview(video) {
+    let enabled = false, blocked = false, lastPosition, stagnant = 0, retries = 0;
     video.muted = true;
-    // 브라우저의 poster는 첫 재생 이후 사라지므로 별도 이미지 위에 준비된 영상만 표시한다.
-    video.addEventListener('playing', () => {
-      if (!video.paused && video.readyState >= video.HAVE_CURRENT_DATA) video.classList.add('playing');
-    });
-    const showCover = () => video.classList.remove('playing');
-    for (const event of ['waiting', 'pause', 'error', 'emptied', 'abort']) {
-      video.addEventListener(event, showCover);
+    video.playsInline = true;
+
+    function start() {
+      video.classList.remove('show-cover');
+      video.muted = true;
+      video.play().catch(error => {
+        if (!enabled || !video.paused || error.name === 'AbortError') return;
+        blocked = error.name === 'NotAllowedError';
+        video.classList.add('show-cover');
+      });
     }
-    observer.observe(video);
+
+    function enable(value) {
+      if (value === enabled) return;
+      enabled = value;
+      video.autoplay = enabled;
+      blocked = false;
+      stagnant = retries = 0;
+      lastPosition = video.currentTime;
+      if (enabled) start();
+      else {
+        video.pause();
+        video.classList.add('show-cover');
+      }
+    }
+
+    function check() {
+      if (!enabled) return;
+      if (!video.paused && video.currentTime !== lastPosition) {
+        lastPosition = video.currentTime;
+        stagnant = retries = 0;
+        return;
+      }
+      // 반복 경계의 짧은 대기는 무시하고 재생 시간이 계속 정체된 카드만 복구한다.
+      if (blocked || retries >= 2 || (!video.paused && ++stagnant < 3)) return;
+      stagnant = 0;
+      retries++;
+      if (video.error || (!video.paused && video.readyState >= video.HAVE_CURRENT_DATA)) {
+        video.load();
+      }
+      start();
+    }
+
+    function resume() {
+      if (!enabled || (!blocked && !video.paused)) return;
+      blocked = false;
+      retries = 0;
+      start();
+    }
+    video.addEventListener('playing', () => {
+      if (!enabled) { video.pause(); return; }
+      blocked = false;
+      video.classList.remove('show-cover');
+    });
+    video.addEventListener('error', () => video.classList.add('show-cover'));
+    return { enable, check, resume };
   }
 })();

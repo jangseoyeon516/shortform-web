@@ -102,7 +102,6 @@
     const image = card.querySelector('img');
     if (i<5) image.loading='eager';
     image.src = work.poster;
-    card.querySelector('.duration span').textContent = work.time;
     card.querySelector('strong').textContent = work.title;
     card.querySelector('small').textContent = work.industry+'  ·  '+work.format;
     watch.setAttribute('aria-label',work.title+' 재생');

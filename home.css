@@ -56,60 +56,55 @@
   .home .watch-grid button { max-width:clamp(138px,25svh,260px); }
 }
 
-/* 상품별로 세로 영상을 한 묶음으로 배치한다. */
-.home #products { padding-block:clamp(36px,4vw,72px) clamp(72px,8vw,128px); }
-#products .filters {
-  background:#f4f3f7; border-radius:99px; padding:5px; gap:2px;
+/* 제작 상품 */
+.home #products {
+  padding-block:var(--space); border-radius:clamp(28px,4vw,72px) clamp(28px,4vw,72px) 0 0;
 }
+.home .library-head p { color:var(--muted); }
+#products .filters { background:#f4f3f8; border-radius:99px; padding:5px; gap:2px; }
 #products .filters button {
-  padding:10px 18px; background:none; color:var(--muted); white-space:nowrap;
+  padding:11px 18px; background:none; color:var(--muted); white-space:nowrap; font-size:15px;
 }
 #products .filters button:hover { color:var(--brand); }
-#products .filters button[aria-pressed=true] { color:white; background:var(--brand); }
-#products .filters span { margin-left:2px; font-size:.78em; font-weight:550; opacity:.85; vertical-align:top; }
+#products .filters button[aria-pressed=true] { color:white; background:#201c2f; }
+#products .filters span { margin-left:3px; font-size:.8em; font-weight:630; opacity:.82; }
+#products .filters button[aria-pressed=true] span { color:var(--brand-light); opacity:1; }
 #products .product-grid {
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:clamp(34px,3.4vw,58px) clamp(16px,1.7vw,28px);
-  margin-top:clamp(28px,3vw,46px);
+  gap:clamp(34px,3vw,50px) clamp(16px,1.7vw,28px);
+  margin-top:clamp(32px,3.5vw,52px);
 }
-#products .product-open { --paper:#eee4da; }
-#products [data-service=fantasy] a { --paper:#d9e8fa; }
-#products [data-service=used-car] a { --paper:#e1e5eb; }
-#products [data-service=review] a { --paper:#fbe1e8; }
-#products [data-service=lookbook] a { --paper:#eae6f6; }
-#products [data-service=daily] a { --paper:#e0ece5; }
-#products [data-service=scenario] a { --paper:#fbebd7; }
 #products :is(.film-strip,.quote-art) {
-  position:relative; display:block; overflow:hidden; isolation:isolate;
-  aspect-ratio:1.42; border-radius:clamp(14px,1.5vw,24px);
-  background:var(--paper);
+  position:relative; display:block; overflow:hidden;
+  aspect-ratio:1.28; border-radius:clamp(16px,1.6vw,24px); background:transparent;
 }
-#products .film-strip > span {
-  position:absolute; width:37%; aspect-ratio:9/16;
-  top:23%; left:7%; rotate:-10deg;
-  border-radius:11% / 6.2%;
-  box-shadow:0 5px 16px #24163026,0 0 0 1px #ffffff80;
-  background:#ffffff80;
+#products .film-strip img { object-position:center var(--focus,50%); }
+#products [data-service=product] { --focus:39%; }
+#products [data-service=fantasy] { --focus:40%; }
+#products [data-service=used-car] { --focus:45%; }
+#products [data-service=review] { --focus:63%; }
+#products [data-service=lookbook] { --focus:5%; }
+#products [data-service=lookbook] img { transform:scale(1.16); }
+#products [data-service=daily] { --focus:58%; }
+#products [data-service=scenario] { --focus:72%; }
+#products .clip-count {
+  position:absolute; bottom:11px; left:11px; display:flex; align-items:center; gap:5px;
+  padding:5px 10px; border-radius:99px; background:#0c091cd6; color:#fff;
+  font-size:12px; font-weight:620; line-height:1.4;
 }
-#products .film-strip > span:first-child {
-  z-index:1; width:41%; top:10%; left:29.5%; rotate:0deg;
-}
-#products .film-strip > span:last-child { left:56%; rotate:10deg; }
-#products .film-strip > span:first-child:nth-last-child(2) { left:13%; rotate:-7deg; }
-#products .film-strip > span:nth-child(2):last-child { left:51%; top:16%; rotate:7deg; }
-#products .format-label { margin-top:18px; letter-spacing:-.025em; font-size:13px; font-weight:660; }
-#products .product-open strong { font-weight:735; font-size:clamp(20px,1.75vw,27px); }
-#products .one-line { font-size:clamp(14px,1.18vw,17px); line-height:1.55; text-wrap:pretty; }
-#products .product-open:hover strong { color:var(--brand); }
-#products .price-guide { --paper:#ebe4ff; }
-#products .quote-art svg {
-  position:absolute; inset:0; width:100%; height:100%; transform:none;
-}
+#products .clip-count svg { width:16px; height:16px; color:inherit; transform:none; }
+#products .product-open strong { font-weight:745; font-size:clamp(20px,1.72vw,27px); margin:17px 0 6px; }
+#products .one-line { font-size:clamp(14px,1.12vw,17px); line-height:1.55; text-wrap:pretty; font-weight:485; }
+#products .quote-art { background:radial-gradient(ellipse at 24% 0,#e8e2ff,transparent 76%),#bda3fc; }
+#products .quote-art svg { width:100%; height:100%; transform:none; }
 #products:has([data-filter=visual][aria-pressed=true]) .price-guide { display:none; }
 @media (prefers-reduced-motion:no-preference) and (hover:hover) {
-  #products .film-strip > span, #products .quote-art svg { transition:translate .28s ease; }
-  #products .product-open:hover .film-strip > span:first-child,
-  #products .price-guide:hover svg { translate:0 -5%; }
+  #products .film-strip img { transition:scale .4s ease; }
+  #products .product-open:hover .film-strip { transform:none; }
+  #products .product-open:hover .film-strip img { scale:1.05; }
+  .home :is(.portfolio-link,.faq-heading a,.filters button,.action) {
+    transition:color .2s,background-color .2s,border-color .2s;
+  }
 }
 
 /* 질문과 상담 */
@@ -141,12 +136,11 @@
   .home .wrap { width:90%; }
   .home .watch-grid { --inset:5%; }
   #products .product-grid { gap:32px 14px; }
-  #products .product-open strong { font-size:clamp(16px,2.12vw,20px); }
-  #products .one-line { font-size:13px; }
-  #products :is(.film-strip,.quote-art) { aspect-ratio:1.25; }
+  #products .product-open strong { font-size:clamp(17px,2.12vw,21px); }
+  #products .one-line { font-size:14px; }
+  #products .filters button { padding-inline:14px; }
 }
 @media (max-width:760px) {
-  .home :is(#examples-title,#products-title,#faq-title) { font-size:clamp(24px,6.8vw,34px); }
   .home main > .library { --space:56px; }
   .home :is(#examples-title,#products-title,#faq-title,#brief-title) { font-size:clamp(26px,7.4vw,36px); }
   .home :is(.reel-heading,.library-head) p { font-size:15px; margin-top:9px; }
@@ -158,27 +152,20 @@
   .home .watch-grid .caption { gap:3px; padding-top:10px; }
   .home .caption small { font-size:12px; }
   .home .caption strong { font-size:clamp(13px,3.8vw,16px); }
-  #products .library-head { align-items:start; gap:18px; }
+  .home .library-head { align-items:start; gap:20px; }
   #products .filters { padding:4px; }
   #products .filters button { font-size:14px; padding:9px 14px; min-height:40px; }
-  #products .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px 14px; margin-top:23px; }
-  #products .format-label { margin-top:12px; font-size:12px; }
-  #products .product-open strong { font-size:clamp(16px,4.35vw,20px); margin:3px 0; }
-  .home .faq-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
-  .home .questions h2 { margin:0; }
-  .faq-heading a { font-size:13px; gap:6px; padding-inline:12px; }
+  #products .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 14px; margin-top:24px; }
+  #products .product-open strong { font-size:clamp(17px,4.4vw,21px); margin:12px 0 4px; }
+  #products .clip-count { bottom:7px; left:7px; font-size:11px; padding:4px 7px; gap:4px; }
+  #products .clip-count svg { width:14px; height:14px; }
   .home .questions summary { font-size:16px; padding:19px 0; gap:12px; }
   .home .questions summary::after { width:27px; height:27px; }
   .home .questions p { padding-right:8px; font-size:14px; }
 }
 @media (max-width:380px) {
-  .home #examples-title { font-size:21px; }
-  #products .filters button { padding:9px 10px; }
-  #products .one-line { font-size:12px; }
-}
-@media (max-width:350px) {
   #products .filters button { padding-inline:8px; }
-  #products .product-open strong { font-size:15px; }
+  #products .one-line { font-size:13px; }
 }
 @media (orientation:landscape) and (max-height:560px) {
   :root.home #examples { padding-block:14px 28px; }

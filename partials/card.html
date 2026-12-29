@@ -1,9 +1,12 @@
 <article class="product" data-service="{{id}}" data-type="{{type}}">
   <a class="product-open" href="{{href}}" aria-label="{{name}} 자세히 보기">
     <span class="film-strip">
-      <!-- posters -->
+      <img src="{{poster}}" alt="" loading="lazy">
+      <span class="clip-count">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M8 7v6l5-3Z"/></svg>
+        예시 {{count}}편
+      </span>
     </span>
-    <span class="format-label">{{label}}</span>
     <strong>{{name}}</strong>
     <span class="one-line">{{copy}}</span>
   </a>

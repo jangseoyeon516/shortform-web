@@ -118,6 +118,18 @@ test('히어로 바로 아래에서 무음 미리보기와 전체 영상이 같�
   }
 });
 
+test('메인 상품 카드의 대표 이미지와 예시 편수, 상세 링크가 상품 정보와 일치한다', () => {
+  const cards = [...read('index.html').matchAll(/<article class="product" data-service="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  const ordered = [...services].sort((a, b) => a.homeOrder - b.homeOrder);
+  assert.deepEqual(cards.map(([, id]) => id), ordered.map(service => service.id));
+  for (const [, id, body] of cards) {
+    const service = getService(id);
+    assert.equal(body.match(/<img src="([^"]+)"/)[1], getWork(service.films[0]).poster);
+    assert.equal(body.match(/href="([^"]+)"/)[1], detailUrl(service));
+    assert.ok(body.includes('예시 ' + service.films.length + '편'));
+  }
+});
+
 test('제작 상품 목록에서 모든 썸네일과 상품명은 재생 팝업 없이 해당 상품 상세로 연결된다', () => {
   const html = read('products.html');
   assert.doesNotMatch(html, /data-reel\b|id="viewer"/);

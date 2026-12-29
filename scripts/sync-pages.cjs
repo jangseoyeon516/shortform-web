@@ -44,9 +44,9 @@ function cards(home) {
       label: serviceTypes[service.type],
     };
     if (home) {
-      const posters = [lead, ...others.slice(0, 2)]
-        .map(work => fill('<span><img src="{{poster}}" alt="" loading="lazy"></span>', work)).join('\n      ');
-      return fill(card, { ...info, copy: service.homeIntro }).replace('<!-- posters -->', () => posters);
+      return fill(card, {
+        ...info, copy: service.homeIntro, poster: lead.poster, count: String(service.films.length),
+      });
     }
     const clips = others.map(work => fill(preview, work)).join('\n          ');
     return fill(catalogCard, {

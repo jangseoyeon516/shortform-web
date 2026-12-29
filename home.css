@@ -98,6 +98,30 @@
 #products .quote-art { background:radial-gradient(ellipse at 24% 0,#e8e2ff,transparent 76%),#bda3fc; }
 #products .quote-art svg { width:100%; height:100%; transform:none; }
 #products:has([data-filter=visual][aria-pressed=true]) .price-guide { display:none; }
+/* 동전은 각자의 중심에서 움직이고, 포인터가 올라오면 서로 살짝 벌어진다. */
+@media (prefers-reduced-motion:no-preference) {
+  .quote-art svg > g { transition:translate .45s ease; }
+  .quote-art .coin-high { --drift:5px -8px; --tilt:12deg; --spread:9px -5px; }
+  .quote-art .coin-low { --drift:-4px -9px; --tilt:-10deg; --spread:-8px 3px; }
+  .quote-art .coin-main { --drift:1px -8px; --tilt:5deg; --spread:0 -6px; }
+  .quote-art use { animation:coin-float 4.4s ease-in-out infinite; }
+  .coin-high use { animation-duration:3.6s; animation-delay:-1.6s; }
+  .coin-low use { animation-duration:4s; animation-delay:-.7s; }
+  .price-guide:is(:hover,:focus-visible) .quote-art svg > g { translate:var(--spread); }
+  .quote-art .glint {
+    transform-box:fill-box; transform-origin:center;
+    animation:coin-glint 3s ease-in-out infinite;
+  }
+  .quote-art .glint + .glint { animation-delay:-1.5s; }
+  @keyframes coin-float {
+    0%,100% { translate:0 0; rotate:0deg; }
+    50% { translate:var(--drift); rotate:var(--tilt); }
+  }
+  @keyframes coin-glint {
+    0%,100% { opacity:.42; rotate:-12deg; }
+    50% { opacity:1; rotate:12deg; }
+  }
+}
 @media (prefers-reduced-motion:no-preference) and (hover:hover) {
   #products .film-strip img { transition:scale .4s ease; }
   #products .product-open:hover .film-strip { transform:none; }

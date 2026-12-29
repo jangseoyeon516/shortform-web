@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="discovery.css?v=a3e3722cd63f">
   <link rel="stylesheet" href="library.css?v=71c9654ee8b6">
   <link rel="stylesheet" href="theme.css?v=a170a2404145">
-  <link rel="stylesheet" href="home.css?v=e6c6aa1c3758">
+  <link rel="stylesheet" href="home.css?v=662d042bb704">
   <script defer src="works.js?v=2a17a06a3c02"></script>
   <script defer src="library.js?v=1e0c4f1300be"></script>
   <script defer src="services.js?v=3ade10855a3d"></script>
@@ -403,19 +403,35 @@
           <!-- /shared:cards -->
           <a class="product-open price-guide" href="pricing.html">
             <span class="quote-art" aria-hidden="true">
-              <svg viewBox="0 0 260 176" fill="none">
-                <g transform="rotate(-12 128 90)">
-                  <rect x="64" y="33" width="105" height="143" rx="11" fill="#ab90ef"/>
-                  <rect x="73" y="24" width="105" height="143" rx="11" fill="#8255e0"/>
+              <svg viewBox="0 0 320 230" fill="none">
+                <defs>
+                  <linearGradient id="edge" x2="0.76" y2="1">
+                    <stop stop-color="#fff"/><stop offset=".32" stop-color="#b89aff"/><stop offset=".58" stop-color="#8055f1"/><stop offset=".8" stop-color="#e5d9ff"/><stop offset="1" stop-color="#6434d9"/>
+                  </linearGradient>
+                  <linearGradient id="face" x1=".1" x2=".85" y2=".95">
+                    <stop stop-color="#e4d8ff"/><stop offset=".5" stop-color="#a37bff"/><stop offset="1" stop-color="#7243df"/>
+                  </linearGradient>
+                  <g id="coin">
+                    <ellipse rx="66" ry="73" cx="10" cy="5" fill="#4416ad"/>
+                    <ellipse rx="66" ry="73" cx="7" cy="4" fill="url(#edge)"/>
+                    <ellipse rx="66" ry="73" fill="url(#face)" stroke="url(#edge)" stroke-width="4"/>
+                    <ellipse rx="57" ry="64" stroke="#4915af" opacity=".25" stroke-width="2"/>
+                    <ellipse rx="57" ry="64" cy="1.5" stroke="#fff" opacity=".55" stroke-width="2"/>
+                    <path d="m-34-22 16 47L0-22l18 47 16-47M-37-4h74" stroke="#7136c8" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+                    <path d="m-35-25 16 47 18-47 18 47 16-47M-38-7h74" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+                  </g>
+                </defs>
+                <g class="coin-high" transform="translate(247 66)">
+                  <use href="#coin" transform="rotate(28) scale(.46)"/>
                 </g>
-                <g transform="rotate(10 138 89)">
-                  <rect x="90" y="21" width="107" height="148" rx="11" fill="#fff"/>
-                  <path d="M109 44h30" stroke="#7443db" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M108 68h70M108 81h70M108 94h40M108 128h43" stroke="#e5def7" stroke-width="5" stroke-linecap="round"/>
+                <g class="coin-low" transform="translate(61 179)">
+                  <use href="#coin" transform="rotate(38) scale(.48)"/>
                 </g>
-                <circle cx="179" cy="124" r="33" fill="#502cae"/>
-                <circle cx="179" cy="120" r="33" fill="#7443db"/>
-                <path d="M160 109l9 22 10-22 10 22 9-22m-39 9h40" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <g class="coin-main" transform="translate(150 111)">
+                  <use href="#coin" transform="rotate(-17) scale(1.02)"/>
+                </g>
+                <path class="glint" fill="#fff" d="M66 27Q67 48 86 48Q67 49 66 69Q65 49 46 48Q65 47 66 27"/>
+                <path class="glint" fill="#fff" d="M252 134Q253 158 274 159Q253 160 252 183Q251 160 230 159Q251 158 252 134"/>
               </svg>
             </span>
             <strong>제작 요금 안내</strong>

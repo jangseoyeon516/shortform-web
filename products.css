@@ -4,8 +4,8 @@
 }
 .catalog .library-head { align-items:flex-end; gap:18px; }
 .catalog h1 {
-  font-size:clamp(32px,3.35vw,50px); letter-spacing:-.063em;
-  line-height:1.15; font-weight:780; margin:0;
+  font-size:var(--page-title); letter-spacing:-.063em;
+  line-height:1.12; font-weight:800; margin:0;
 }
 .catalog h1 span { color:var(--accent); }
 .catalog .library-head p {

@@ -11,7 +11,7 @@
   --header-space: calc(var(--header-height) + 1px);
   scroll-padding-top: var(--header-space);
   --content-width: min(90%, 1240px);
-  --page-title: clamp(40px, 4.5vw, 68px);
+  --page-title: clamp(32px, 3.35vw, 50px);
   --base: #101113;
   --line: #2b2c2f;
   --accent: #b69aff;

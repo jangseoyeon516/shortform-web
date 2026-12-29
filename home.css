@@ -22,14 +22,14 @@
 }
 .home #examples h2 span { color:var(--brand-light); }
 .home .reel-heading p { color:#c5c2cf; }
-.portfolio-link,.faq-heading a,.prep-link {
+.portfolio-link,.faq-heading a {
   display:inline-flex; align-items:center; gap:10px;
   font-size:15px; font-weight:650; text-decoration:none; white-space:nowrap;
 }
 .portfolio-link,.faq-heading a { min-height:48px; padding:0 20px; border-radius:99px; }
 .portfolio-link { color:white; border:1px solid #ffffff45; background:#ffffff0a; }
 .portfolio-link:hover { border-color:var(--brand-light); color:var(--brand-light); }
-.home :is(.portfolio-link,.faq-heading a,.prep-link) svg { width:1.25em; height:1.25em; }
+.home :is(.portfolio-link,.faq-heading a) svg { width:1.25em; height:1.25em; }
 .home .watch-grid {
   --inset:max(6.5%, (100% - 1280px) / 2);
   --reel-gap:clamp(12px,1.35vw,22px);
@@ -131,7 +131,7 @@
   }
 }
 
-/* 질문과 상품별 상담 준비 */
+/* 자주 묻는 질문 */
 :root.home :is(#faq,#brief) { background:#f6f5fb; padding-block:0 clamp(40px,5vw,80px); }
 :root.home #faq { padding-top:var(--space); }
 .home .questions { grid-template-columns:1fr 1.95fr; gap:5%; }
@@ -154,20 +154,11 @@
   color:white; background-color:var(--brand); background-size:14px 1.6px,0 0;
 }
 .home .questions summary:hover { color:var(--brand); }
-.home .questions details > :is(p,.prep-guide) {
+.home .questions details > p {
   padding:0 clamp(20px,2vw,32px) clamp(20px,2vw,32px);
   font-size:clamp(15px,1.18vw,18px); font-weight:470;
 }
 .home .questions details a { color:var(--brand); text-underline-offset:4px; }
-.home .prep-guide:not([hidden]) + .prep-fallback { display:none; }
-.home .prep-guide select {
-  cursor:pointer; font:inherit; font-weight:610; color:var(--ink); letter-spacing:inherit;
-  padding:0 12px; min-height:44px; border:1px solid #dcd7ec; border-radius:10px;
-  background-color:#faf9ff; width:min(100%,250px);
-}
-.home .prep-guide p { font:inherit; padding:14px 0 10px; line-height:1.6; }
-.home .prep-link { min-height:36px; gap:6px; }
-.prep-link:hover { text-decoration:underline; }
 
 /* FAQ와 같은 배경 안에서 상담 배너를 마무리한다. */
 .home #brief .brief-band {
@@ -211,11 +202,10 @@
   .home .chat-art { display:none; }
   .home .faq-heading h2 { margin:0; }
   .home .faq-heading a { font-size:13px; gap:6px; min-height:42px; padding-inline:12px; }
-  .home .prep-guide select { font-size:16px; width:100%; }
   .home .questions details { border-radius:14px; }
   .home .questions summary { font-size:16px; padding:18px 16px; gap:10px; }
   .home .questions summary::after { width:26px; height:26px; }
-  .home .questions details > :is(p,.prep-guide) { padding:0 16px 18px; font-size:14px; }
+  .home .questions details > p { padding:0 16px 18px; font-size:14px; }
   .home #brief .brief-band { align-items:center; text-align:center; gap:24px; padding:36px 16px; border-radius:18px; }
   .home #brief-title { font-size:clamp(23px,6.4vw,34px); }
   .home #brief .brief-band p { margin-inline:auto; max-width:21em; }

@@ -8,7 +8,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const previews = cards.map(card => createPreview(card.querySelector('video')));
   let inView = false, keyboardFocus = false;
-  let pitch, center, position, first, frame, lastTime, playbackCheck;
+  let pitch, center, targetSpeed, position, first, frame, lastTime, playbackCheck;
 
   function active() {
     return inView && !reduced.matches && !viewer.open && !document.hidden;
@@ -44,10 +44,10 @@
     }
     const gap = parseFloat(getComputedStyle(track).columnGap);
     pitch = cards[0].getBoundingClientRect().width + gap;
+    targetSpeed = viewport.clientWidth <= 760 ? 54 : 60;
     const nextCenter = (viewport.clientWidth + gap) / (2 * pitch);
     if (position === undefined) {
-      const inset = (viewport.clientWidth - section.querySelector('.reel-heading').clientWidth) / 2;
-      position = -Math.min(.6, inset / pitch);
+      position = .5 - nextCenter;
     } else if (inView) {
       position += center - nextCenter;
     }
@@ -56,11 +56,13 @@
     render();
   }
 
-  // 페이지 스크롤과 관계없이 초당 35px씩 이동한다.
+  // 화면이 작을수록 이동 속도를 낮추고, 재개할 때는 서서히 가속한다.
+  let speed = 0;
   function tick(time) {
     const dt = Math.min(50, Math.max(0, time - lastTime));
     lastTime = time;
-    position += dt * .035 / pitch;
+    speed += (targetSpeed - speed) * (1 - Math.exp(-dt / 150));
+    position += dt * speed / (1000 * pitch);
     render();
     frame = requestAnimationFrame(tick);
   }
@@ -74,6 +76,7 @@
     } else {
       cancelAnimationFrame(frame);
       frame = 0;
+      speed = 0;
     }
     if (active()) {
       render();

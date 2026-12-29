@@ -44,36 +44,22 @@
   library.bindReels(list, choices);
 
   function filter(category, remember = true) {
-    filters.forEach(button => button.setAttribute('aria-pressed', button.dataset.type === category));
-    for (const row of list.children) row.hidden = category !== 'all' && row.dataset.type !== category;
     if (category === 'all') url.searchParams.delete('type');
     else url.searchParams.set('type', category);
-    select(category === 'all' || selected.type === category ? selected :
-      services.find(service => service.type === category), remember);
+    const keepSelection = category === 'all' || selected.type === category;
+    select(keepSelection ? selected : services.find(service => service.type === category), remember);
   }
 
   for (const group of panel.querySelectorAll('.options')) {
     const key = group.dataset.key;
-    const values = key === 'count' ? brief.presets.count : brief.lengths;
-    for (const value of values) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = value;
-      button.setAttribute('aria-pressed', choices.get(key) === value);
-      button.addEventListener('click', () => {
-        if (choices.get(key) === value) choices.delete(key);
-        else choices.set(key, value);
-        for (const option of group.children) {
-          option.setAttribute('aria-pressed', choices.get(key) === option.textContent);
-        }
-        if (choices.has(key)) url.searchParams.set(key, value);
-        else url.searchParams.delete(key);
-        history.replaceState(null, '', url);
-        refreshRequest();
-      });
-      group.append(button);
-    }
+    library.choiceButtons(group, brief.presets[key], choices, key, value => {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+      history.replaceState(null, '', url);
+      refreshRequest();
+    });
   }
-  filters.forEach(button => button.addEventListener('click', () => filter(button.dataset.type)));
-  filter(Object.hasOwn(serviceTypes, type) ? selected.type : 'all', false);
+  const initialType = Object.hasOwn(serviceTypes, type) ? selected.type : 'all';
+  library.bindFilters(filters, [...list.children], initialType, filter);
+  filter(initialType, false);
 })();

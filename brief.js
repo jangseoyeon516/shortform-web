@@ -1,18 +1,18 @@
 const brief = {
   presets: {
     count: ['1편', '3편', '5편', '10편'],
+    duration: ['10초', '15초', '30초', '60초'],
     deadline: ['1주 이내', '2주 이내', '한 달 이내'],
     budget: ['50만 원 미만', '50~100만 원', '100~300만 원'],
   },
-  lengths: ['10초', '15초', '30초', '60초'],
   custom: '직접 입력',
 
   // 요금 안내에서 선택한 값만 상담 양식의 기본값으로 사용한다.
   quoteChoices(params) {
     const choices = new Map();
-    for (const [key, options] of [['count', this.presets.count], ['duration', this.lengths]]) {
+    for (const key of ['count', 'duration']) {
       const value = params.get(key);
-      if (options.includes(value)) choices.set(key, value);
+      if (this.presets[key].includes(value)) choices.set(key, value);
     }
     return choices;
   },

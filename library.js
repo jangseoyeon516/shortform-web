@@ -80,6 +80,47 @@ const library = {
     }));
   },
 
+  // 홈·상품 목록·요금 안내에서 같은 분류의 항목을 표시한다.
+  bindFilters(buttons, items, initialType, onChange) {
+    const matches = (item, type) => type === 'all' || item.dataset.type === type;
+    const typeOf = button => button.dataset.filter ?? button.dataset.type;
+    function apply(type) {
+      for (const button of buttons) button.setAttribute('aria-pressed', typeOf(button) === type);
+      for (const item of items) item.hidden = !matches(item, type);
+    }
+    for (const button of buttons) {
+      const type = typeOf(button);
+      const count = button.querySelector('span');
+      if (count) count.textContent = items.filter(item => matches(item, type)).length;
+      button.addEventListener('click', () => {
+        apply(type);
+        onChange(type);
+      });
+    }
+    apply([...buttons].some(button => typeOf(button) === initialType) ? initialType : 'all');
+  },
+
+  // 한 항목만 선택할 수 있으며 같은 버튼을 다시 누르면 선택을 해제한다.
+  choiceButtons(container, values, choices, key, onChange) {
+    const buttons = values.map(value => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = value;
+      button.addEventListener('click', () => {
+        if (choices.get(key) === value) choices.delete(key);
+        else choices.set(key, value);
+        sync();
+        onChange(choices.get(key));
+      });
+      return button;
+    });
+    function sync() {
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', choices.get(key) === values[i]));
+    }
+    sync();
+    container.replaceChildren(...buttons);
+  },
+
   bindReels(container, choices) {
     const dialog = document.querySelector('#viewer');
     container.addEventListener('click', event => {

@@ -38,11 +38,11 @@
   .page-links { color:#433f52; }
   .page-links a:is(:hover,[aria-current]) { color:var(--accent); }
   .page-links a[aria-current]::after { background:var(--accent); }
-  .site-header .contact-link,.quote .go,#jump,#viewer > .request {
+  .site-header .contact-link,.quote .go,#jump {
     background:var(--accent); color:white;
   }
   .site-header .contact-link[aria-current] { outline-color:#c8b8fc; }
-  .site-header .contact-link:hover,.quote .go:hover,#viewer > .request:hover {
+  .site-header .contact-link:hover,.quote .go:hover {
     background:var(--deep);
   }
 
@@ -99,10 +99,6 @@
   #favorites span,.portfolio #favorites:is([aria-pressed=true],:hover) { color:var(--accent); }
   .project .save[aria-pressed=true] { background:var(--deep); color:white; }
   #viewer { color-scheme:dark; color:white; }
-  .viewer-actions .request { background:var(--brand-light); color:var(--ink); }
-  .viewer-actions .request:hover { background:#e2d6ff; }
-  .viewer-info .industry,.viewer-actions .save[aria-pressed=true] { color:var(--brand-light); }
-  .viewer-actions .save[aria-pressed=true] { background:#bea4ff22; border-color:#bea4ff99; }
 
   /* 요금과 상담 */
   .intro-copy strong,.rate-filters button:is(:hover,[aria-pressed=true]),.field:not([hidden]),

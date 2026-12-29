@@ -40,6 +40,24 @@ test('각 페이지의 메뉴, 로컬 파일과 스크립트를 확인한다', (
   }
 });
 
+test('영상을 열 수 있는 네 화면은 같은 세로 뷰어와 재생 스크립트를 사용한다', () => {
+  for (const page of ['index', 'product', 'portfolio', 'pricing']) {
+    const html = read(page + '.html');
+    assert.equal(html.match(/id="viewer"/g)?.length, 1, page);
+    const scripts = [...html.matchAll(/<script defer src="([\w.-]+)\?/g)].map(m => m[1]);
+    assert.ok(scripts.includes('viewer.js') && scripts.indexOf('viewer.js') > scripts.indexOf('library.js'), page);
+    const frame = html.match(/<dialog [^>]*id="viewer"[\s\S]*?<\/dialog>/)[0];
+    assert.match(frame, /<video [^>]*playsinline[^>]*loop/);
+    assert.match(frame, /class="request" href="contact.html"/);
+    for (const icon of ['save', 'share']) {
+      assert.ok(frame.includes('<span class="reel-' + icon + '" aria-hidden="true">'), page + ' ' + icon);
+    }
+    for (const control of ['play', 'sound', 'expand', 'seek']) {
+      assert.ok(frame.includes('class="reel-' + control + '"'), page + ' ' + control);
+    }
+  }
+});
+
 test('상품마다 제작 단계와 예시, 상담·요금·상세 링크가 맞는다', () => {
   assert.deepEqual(Object.keys(stories).sort(), services.map(s => s.id).sort());
   for (const service of services) {

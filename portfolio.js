@@ -6,9 +6,6 @@
   const empty = find('#empty');
   const dialog = find('#viewer');
   const video = dialog.querySelector('video');
-  const problem = dialog.querySelector('[role=alert]');
-  const saveCurrent = dialog.querySelector('.save');
-  const saveLabel = saveCurrent.querySelector('span');
   const saved = new Set(savedWorks.read().map(work => work.id));
 
   let category = '전체';
@@ -41,13 +38,11 @@
     button.setAttribute('aria-pressed',active);
     button.setAttribute('aria-label',work.title+' 저장');
     button.title = active ? '저장 취소' : '영상 저장';
-    if (button === saveCurrent) saveLabel.textContent = active ? '저장됨' : '저장';
   }
-  function toggle(work) {
+  function toggleSaved(work) {
     if (saved.has(work.id)) saved.delete(work.id);
     else saved.add(work.id);
     savedWorks.write(saved);
-    if (dialog.open) mark(saveCurrent,work);
     render();
   }
   const normalize = text => text.toLowerCase().replace(/\s+/g, '');
@@ -67,11 +62,9 @@
     previews.observe(clip);
     watch.addEventListener('click',()=>{
       queue = results.slice();
-      dialog.showModal();
-      previews.sync();
       play(work);
     });
-    save.addEventListener('click',()=>toggle(work));
+    save.addEventListener('click',()=>toggleSaved(work));
     grid.append(card);
     const searchText = normalize([work.title, work.industry, work.format, work.keywords].join(' '));
     return { card, work, save, searchText };
@@ -114,31 +107,38 @@
 
   function play(work) {
     current=work;
-    problem.hidden=true;
-    dialog.querySelector('.industry').textContent = work.industry;
-    dialog.querySelector('.format').textContent = work.format;
-    find('.position').textContent=(queue.indexOf(work)+1)+' / '+queue.length;
-    find('.prev').disabled=find('.next').disabled=queue.length<2;
-    mark(saveCurrent,work);
-    library.playWork(dialog, work);
+    find('.position').textContent = (queue.indexOf(work) + 1) + ' / ' + queue.length;
+    find('.viewer-nav').hidden = queue.length < 2;
+    reelViewer.open(work);
+    previews.sync();
   }
   function step(offset) { play(queue[(queue.indexOf(current)+offset+queue.length)%queue.length]); }
   find('.prev').addEventListener('click',()=>step(-1));
   find('.next').addEventListener('click',()=>step(1));
   dialog.addEventListener('keydown',e=>{
-    if (e.target===video || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target===video || e.target.matches("input") || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key==='ArrowRight') step(1);
     if (e.key==='ArrowLeft') step(-1);
   });
-  video.addEventListener('error',()=>{ if (dialog.open && video.hasAttribute('src')) problem.hidden=false; });
-  problem.querySelector('button').addEventListener('click',()=>play(current));
-  saveCurrent.addEventListener('click',()=>toggle(current));
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     queue = [];
     previews.sync();
   });
   render();
+
+  // 공유 링크는 전체 목록 순서로 열고 닫은 뒤에는 목록으로 돌아간다.
+  const url = new URL(location.href);
+  const shared = getWork(url.searchParams.get('work'));
+  if (shared) {
+    video.muted = true;
+    queue = results.slice();
+    play(shared);
+    dialog.addEventListener('close', () => {
+      url.searchParams.delete('work');
+      history.replaceState(null, '', url);
+    }, { once:true });
+  }
 
   // 카드 미리보기는 상세 영상의 재생 대기열과 별도로 관리한다.
   function setupPreviews() {

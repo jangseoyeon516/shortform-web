@@ -172,49 +172,126 @@ dialog.library::backdrop { background:rgb(3 3 7 / .8); }
   border-radius:50%; height:40px; width:40px; display:grid; place-items:center;
 }
 .close-panel svg { width:21px; }
-/* 제목과 조작부의 공간을 먼저 확보해 영상의 9:16 비율을 유지한다. */
+/* 세로 영상 안에 조작부를 겹치고, 짧은 가로 화면에서는 옆으로 옮긴다. */
 #viewer {
-  --bar:48px;
-  --actions:52px;
-  --film-width:calc((96dvh - var(--bar) - var(--actions)) * 9 / 16);
-  width:min(92%,var(--film-width),425px); max-height:96dvh;
-  background:#191a1e; color:white; overflow:hidden; isolation:isolate;
-  box-shadow:0 22px 80px #0007; color-scheme:dark;
+  width:min(94vw,52.875dvh,460px); aspect-ratio:9/16; max-height:94dvh;
+  padding:0; background:#09090c; color:white; color-scheme:dark; isolation:isolate;
+  overflow:hidden; border-radius:22px; box-shadow:0 24px 96px #0008;
+  --edge:clamp(14px,2.2dvh,21px);
 }
+#viewer::backdrop { background:rgb(5 4 11 / .8); backdrop-filter:blur(9px); }
+#viewer [hidden] { display:none; }
+#viewer svg {
+  display:block; flex:none; width:24px; height:24px; stroke:currentColor; stroke-width:1.85;
+  stroke-linecap:round; stroke-linejoin:round; fill:none;
+}
+#viewer :focus-visible { outline:2px solid white; outline-offset:-3px; }
+#viewer button:not(.reel-play) {
+  position:static; display:grid; place-items:center; width:44px; height:44px;
+  background:none; border-radius:50%; filter:drop-shadow(0 1px 3px #0006);
+}
+#viewer button:not(.reel-play)[hidden] { display:none; }
+@media (hover:hover) {
+  #viewer button:not(.reel-play):hover { background:#ffffff24; }
+  #viewer .request:hover { background:var(--brand-deep); }
+}
+#viewer .reel-screen,#viewer video,#viewer .reel-play {
+  position:absolute; inset:0; width:100%; height:100%;
+}
+#viewer .reel-screen { overflow:hidden; }
+#viewer video { display:block; object-fit:contain; background:black; }
+/* 일부 원본의 가장자리 2~3px에 들어 있는 검은 선은 프레임 안쪽에서 잘라낸다. */
+#viewer video:not(:fullscreen) { transform:scale(1.016); }
+#viewer .reel-play { display:grid; place-items:center; touch-action:manipulation; }
+#viewer .reel-play svg {
+  width:64px; height:64px; padding:15px; background:#100e1c80; border-radius:50%;
+  fill:white; stroke-width:1; backdrop-filter:blur(6px);
+}
+#viewer .reel-play.playing svg { display:none; }
 #viewer .viewer-bar {
-  display:flex; align-items:center; justify-content:space-between; gap:6px;
-  min-width:0; height:var(--bar); padding:0 6px 0 16px;
-  font-size:15px; line-height:1.25;
+  position:absolute; inset:0 0 auto; display:flex; align-items:center;
+  padding:10px 8px 46px var(--edge); background:linear-gradient(#0008,transparent);
+  pointer-events:none;
 }
-.viewer-bar strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#viewer .close-panel { position:static; flex:none; background:none; }
-#viewer .close-panel:hover { background:#ffffff16; }
-#viewer :focus-visible { outline-offset:-3px; }
-#viewer > .request {
-  display:flex; align-items:center; justify-content:center; gap:8px; height:var(--actions);
-  background:#6950cb; color:white; font-size:clamp(13px,3vw,16px); font-weight:680;
-  text-decoration:none; letter-spacing:-.025em;
+#viewer .reel-label {
+  display:flex; align-items:center; gap:7px; font-size:21px; font-weight:780;
+  letter-spacing:-.04em; margin-right:auto; text-shadow:0 1px 6px #0004;
 }
-#viewer > .request:hover { background:#785fe0; }
-#viewer video {
-  display:block; width:100%; min-width:0; min-height:0; aspect-ratio:9/16;
-  object-fit:contain; background:#000;
+#viewer .reel-label svg { width:22px; height:22px; }
+#viewer .viewer-nav:not([hidden]) { display:flex; align-items:center; margin:auto; font-size:13px; font-variant-numeric:tabular-nums; }
+#viewer .viewer-nav svg { width:18px; }
+#viewer .reel-sound:not(.muted) .sound-off,#viewer .muted .sound-on { display:none; }
+#viewer .reel-bottom {
+  position:absolute; inset:auto 0 0; display:grid; grid-template-columns:minmax(0,1fr) 44px;
+  align-items:end; gap:0 8px; padding:68px var(--edge) 0; pointer-events:none;
+  background:linear-gradient(transparent, #0003 24%, #0009 69%, #000c);
 }
-@media (max-width:424px) and (max-height:540px) {
-  #viewer { width:min(92%,max(210px,var(--film-width))); }
-  #viewer > video,#viewer .screen { max-width:var(--film-width); margin-inline:auto; }
+#viewer :is(button,a,input) { pointer-events:auto; }
+#viewer .reel-info { text-shadow:0 1px 6px #0009; padding-bottom:5px; }
+#viewer .reel-profile { display:flex; align-items:center; gap:10px; font-size:15px; letter-spacing:-.015em; }
+#viewer .reel-avatar {
+  display:grid; place-items:center; padding:2px; border-radius:50%;
+  background:linear-gradient(45deg,#ffba72,#ff6095 38%,#a169ff 75%,#7751ed);
 }
-@media (max-height:540px) and (min-width:420px) {
-  #viewer:not(.cinema)[open] {
-    display:grid; width:min(94%,calc(54dvh + 245px));
-    grid-template-columns:min(54dvh,48%) minmax(0,1fr);
-    grid-template-rows:1fr auto;
+#viewer .reel-avatar img { display:block; border-radius:50%; background:#15121f; padding:5px; border:1.5px solid white; }
+#viewer #film-name { font-size:clamp(16px,2.3dvh,21px); line-height:1.3; margin:10px 0 4px; letter-spacing:-.035em; font-weight:720; }
+#viewer .reel-tags { font-size:13px; color:#ffffffe8; font-weight:490; }
+#viewer .reel-tools { display:grid; gap:6px; margin-right:-7px; justify-self:end; }
+#viewer .reel-tools svg { width:26px; height:26px; }
+/* 장식 아이콘을 탭해도 뒤쪽 재생 버튼이 눌리지 않도록 한다. */
+#viewer .reel-tools > span {
+  pointer-events:auto; display:grid; place-items:center; width:44px; height:44px;
+  filter:drop-shadow(0 1px 3px #0006); cursor:default;
+}
+#viewer .request {
+  display:flex; align-items:center; justify-content:space-between; gap:6px; grid-column:1/-1;
+  min-height:46px; padding:0 16px; margin:12px 0 4px; border-radius:11px;
+  background:var(--brand); color:white; font-size:15px; font-weight:700; text-decoration:none;
+}
+#viewer .request svg { width:18px; height:18px; stroke-width:2; }
+#viewer .reel-seek {
+  grid-column:1/-1; width:100%; height:26px; margin:0; cursor:pointer;
+  appearance:none; border:0; border-radius:0; padding:0; touch-action:pan-y;
+  background:linear-gradient(to right,white var(--played,0%),#ffffff52 0) center / 100% 3px no-repeat;
+}
+#viewer .reel-seek::-webkit-slider-thumb { appearance:none; width:9px; height:9px; border-radius:50%; background:white; }
+#viewer .reel-seek::-moz-range-thumb { width:9px; height:9px; border:0; border-radius:50%; background:white; }
+#viewer .reel-notice:not(:empty),#viewer .reel-error {
+  position:absolute; top:21%; left:50%; transform:translateX(-50%); z-index:2;
+  padding:9px 16px; font-size:14px; border-radius:18px; background:#100f18de;
+  width:max-content; max-width:90%; text-align:center;
+}
+#viewer .reel-error { top:50%; transform:translate(-50%,-50%); }
+#viewer .reel-error button:not(.reel-play) { width:auto; margin:5px auto 0; border-radius:8px; padding:0 12px; color:var(--brand-light); }
+@media (max-width:420px), (max-height:720px) {
+  #viewer { width:min(100%,56.25dvh); max-height:100dvh; border-radius:14px; }
+  #viewer .reel-bottom { padding-top:42px; }
+  #viewer .reel-tools { gap:0; }
+  #viewer .viewer-bar { padding-top:5px; padding-right:4px; }
+  #viewer .viewer-nav { margin:0 auto; }
+  #viewer .viewer-nav button:not(.reel-play) { width:32px; }
+  #viewer .reel-label { gap:4px; font-size:17px; }
+  #viewer .request { margin-top:7px; min-height:42px; }
+}
+@media (max-height:560px) and (min-width:440px) {
+  #viewer[open] {
+    display:grid; width:min(96vw,calc(54dvh + 310px)); height:96dvh;
+    aspect-ratio:auto; grid-template-columns:min(54dvh,45%) 1fr; grid-template-rows:auto 1fr;
   }
-  #viewer > video { grid-row:1/3; align-self:center; }
-  #viewer .viewer-bar:has(strong) { align-items:flex-start; height:auto; padding-top:6px; }
-  .viewer-bar strong { white-space:normal; padding-block:10px; }
-  #viewer > .request { margin:12px; border-radius:12px; font-size:14px; }
+  #viewer .reel-screen { position:relative; grid-row:1/3; }
+  #viewer .viewer-bar,#viewer .reel-bottom { position:static; background:none; padding-bottom:0; }
+  #viewer .reel-bottom { padding-top:0; align-self:end; }
+  #viewer .reel-tools { gap:0; }
+  #viewer .reel-label { display:none; }
 }
+@media (max-height:490px) and (max-width:439px) {
+  #viewer { width:min(100%,280px); aspect-ratio:auto; height:100dvh; }
+  #viewer .reel-tags,#viewer .reel-profile,#viewer .reel-label { display:none; }
+  #viewer .viewer-bar { justify-content:flex-end; }
+  #viewer .reel-tools { display:flex; grid-column:1/-1; grid-row:1; }
+  #viewer .reel-info { grid-column:1/-1; }
+}
+
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .product-open .film-strip,.product-open svg { transition:transform .25s ease; }
   .product-open:hover .film-strip { transform:translateY(-4px); }

@@ -92,7 +92,7 @@ for (const page of pages) {
   const nav = header.replace(/\{\{current:(\w+)\}\}/g, (_, key) => key === active ? ' aria-current="page"' : '');
   let html = update(original, 'header', fill(nav, links));
   html = update(html, 'footer', fill(footer, links));
-  if (['index', 'product', 'pricing'].includes(page)) {
+  if (['index', 'product', 'pricing', 'portfolio'].includes(page)) {
     const action = page === 'pricing' ? '이 영상으로 견적 상담' : '이 스타일로 제작 상담';
     html = update(html, 'viewer', fill(viewer, { action }));
   }

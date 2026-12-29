@@ -122,12 +122,11 @@ const library = {
   },
 
   bindReels(container, choices) {
-    const dialog = document.querySelector('#viewer');
     container.addEventListener('click', event => {
       const button = event.target.closest('[data-reel]');
       if (!button) return;
       const work = getWork(button.dataset.reel);
-      if (work) this.playWork(dialog, work, choices);
+      if (work) reelViewer.open(work, choices);
     });
   },
 

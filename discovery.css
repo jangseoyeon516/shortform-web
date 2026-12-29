@@ -205,8 +205,7 @@
 .reactions svg:first-child { fill:#ff365b; stroke:#ff365b; }
 .reactions b { margin-top:-1.1em; font-size:.92em; }
 .delivery .samples { margin:1.4em 0 1.2em; }
-#process .samples button { padding-inline:clamp(12px,1.17vw,24px); }
-.delivery .use-copy { min-height:3.4em; }
+.delivery p.use-copy { max-width:24em; min-height:3.4em; }
 @media (orientation:portrait) {
   #process { --card:min(43vw,23cqh); }
   .scene-intro { top:68.5%; text-align:center; width:94%; left:3%; }
@@ -221,8 +220,7 @@
   .take { padding:2.4% 2.4% 1.8%; }
   .take figcaption { font-size:clamp(11px,3vw,18px); }
   .delivery { bottom:var(--nav-space); }
-  .delivery .samples { margin:1.4cqh 0; gap:5px; }
-  #process .samples button { padding-inline:clamp(9px,3vw,24px); font-size:clamp(13px,3.4vw,17px); }
+  .delivery .samples { margin:1.4cqh auto; }
   .delivery p.use-copy { display:block; min-height:3em; }
 }
 @media (orientation:portrait) and (max-height:779px) {
@@ -232,7 +230,7 @@
   .showcase { top:27%; --preview:min(91vw,45cqh); --reel:min(51vw,20.6cqh); }
   .intro-actions { margin-top:2.8cqh; }
   #process .samples button { min-height:38px; }
-  .delivery .samples { margin:.9cqh 0; }
+  .delivery .samples { margin-block:.9cqh; }
 }
 @media (orientation:portrait) and (max-height:650px) {
   .showcase { top:25%; --preview:min(90vw,41cqh); --reel:18.6cqh; }
@@ -245,8 +243,7 @@
 }
 @media (orientation:landscape) and (max-width:960px) {
   .chapter.delivery { left:54%; width:43%; }
-  .delivery .samples { gap:5px; margin:14px 0; }
-  #process .samples button { padding-inline:1.3vw; font-size:clamp(12px,1.7vw,15px); }
+  .delivery .samples { margin:14px 0; }
   .chapter p:not(.step) { max-width:100%; font-size:clamp(14px,1.8vw,16px); }
   .delivery .to-products { margin-left:12px; }
   .intro-actions { font-size:clamp(13px,1.75vw,15px); }
@@ -260,8 +257,8 @@
   #process .intro-actions :is(.follow,.to-products) { min-height:36px; }
   .chapter.delivery { top:44%; }
   .chapter p:not(.step) { font-size:13px; }
-  .delivery .samples { gap:4px; margin:8px 0 4px; }
-  #process .samples button { padding-inline:clamp(5px,1.1vw,12px); font-size:12px; min-height:36px; }
+  .delivery .samples { margin:8px 0 4px; }
+  #process .samples button { font-size:12px; min-height:36px; }
   .delivery .to-products { min-height:36px; font-size:12px; }
 }
 @media (orientation:landscape) and (max-height:360px) {
@@ -272,7 +269,6 @@
   .delivery .to-products { margin-left:6px; font-size:12px; }
   .to-products svg { display:none; }
   #process .intro-actions :is(.follow,.to-products) { padding-inline:10px; gap:4px; }
-  #process .samples button { letter-spacing:-.06em; padding-inline:5px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .discovery { rotate:none; }

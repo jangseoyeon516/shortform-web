@@ -1,63 +1,60 @@
-/* 메인 본문은 히어로의 왼쪽 기준선과 제목 크기를 공유한다. */
+/* 히어로부터 상담까지 같은 제목 비율과 강조색을 사용한다. */
 .home .wrap { width:min(87%,1280px); }
-.home :is(#examples-title,#products-title,#faq-title) {
-  font-size:clamp(32px,3.5vw,56px);
-  font-weight:780;
-  letter-spacing:-.06em;
-  line-height:1.14;
+.home main > .library { --space:clamp(70px,7.8vw,128px); }
+.home :is(#examples-title,#products-title,#faq-title,#brief-title) {
+  font-size:clamp(35px,3.9vw,62px); font-weight:780;
+  line-height:1.16; letter-spacing:-.06em;
 }
-.home :is(#examples-title,#products-title,#faq-title)::after {
-  content:""; display:inline-block; width:.14em; height:.14em;
-  border-radius:50%; background:var(--brand); margin-left:.09em;
+.home .library h2 span { color:var(--brand); }
+.home :is(.reel-heading,.library-head) p {
+  font-size:clamp(16px,1.36vw,20px); line-height:1.55; font-weight:480;
+  margin-top:14px; text-wrap:pretty;
 }
-/* 히어로에서 이어지는 검은 배경을 영상 뒤에서만 밝게 전환한다. */
+.home :is(.reel-heading,.library-head) {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:22px;
+}
+
+/* 히어로의 검은 배경 안에서 미리보기가 끝나도록 한다. */
 :root.home #examples {
-  padding:0 0 clamp(24px,3vw,44px);
-  background:white;
+  background:linear-gradient(transparent calc(100% - var(--space)),var(--night)),
+    radial-gradient(ellipse 76% 55% at 50% 80%,#231739,transparent),var(--night);
+  color:#fff; padding:clamp(14px,2.3vw,42px) 0 var(--space);
 }
-.reel-stage {
-  padding-top:clamp(12px,2svh,28px);
-  background:var(--night);
+.home #examples h2 span { color:var(--brand-light); }
+.home .reel-heading p { color:#c5c2cf; }
+.portfolio-link,.faq-heading a,.prep-link {
+  display:inline-flex; align-items:center; gap:10px;
+  font-size:15px; font-weight:650; text-decoration:none; white-space:nowrap;
 }
-.home #examples-title { color:white; }
-.home #examples-title::after { background:var(--brand-light); }
-.home .reel-heading p {
-  margin-top:10px; color:#c8c4d4; font-size:clamp(14px,1.4vw,19px);
-  line-height:1.5; text-wrap:balance;
-}
+.portfolio-link,.faq-heading a { min-height:48px; padding:0 20px; border-radius:99px; }
+.portfolio-link { color:white; border:1px solid #ffffff45; background:#ffffff0a; }
+.portfolio-link:hover { border-color:var(--brand-light); color:var(--brand-light); }
+.home :is(.portfolio-link,.faq-heading a,.prep-link) svg { width:1.25em; height:1.25em; }
 .home .watch-grid {
   --inset:max(6.5%, (100% - 1280px) / 2);
   --reel-gap:clamp(12px,1.35vw,22px);
   align-items:flex-start; gap:var(--reel-gap);
 }
+.home .looping .watch-grid { will-change:transform; }
+.home .looping .watch-grid button { min-width:calc(100% / 7 - var(--reel-gap)); }
+.home .watch-grid button { flex-basis:clamp(176px,18vw,260px); }
+.home .reel-window { width:100%; margin-top:clamp(24px,2.7vw,44px); overflow:clip; }
+.home .reel-frame canvas { z-index:1; }
+.home .watch-grid .caption { position:relative; gap:3px; padding:15px 0 0 2px; }
+.home .caption small { color:var(--brand-light); font-size:14px; font-weight:625; }
+.home .caption strong { font-size:clamp(16px,1.34vw,20px); font-weight:680; }
+.home .watch-grid button:focus-visible strong { color:var(--brand-light); }
+.home #viewer > .request { background:var(--brand); }
+.home #viewer > .request:hover { background:var(--brand-deep); }
 @media (prefers-reduced-motion:reduce) {
   .home .watch-grid {
     display:grid; padding-inline:var(--inset);
     grid-template-columns:repeat(auto-fit,minmax(min(44%,180px),1fr));
   }
 }
-.home .looping .watch-grid { will-change:transform; }
-.home .looping .watch-grid button { min-width:calc(100% / 7 - var(--reel-gap)); }
-.home .watch-grid button { flex-basis:clamp(184px,20vw,272px); }
 @media (prefers-reduced-motion:no-preference) {
-  .home .watch-grid button { max-width:clamp(138px,26svh,272px); }
+  .home .watch-grid button { max-width:clamp(138px,25svh,260px); }
 }
-.home .reel-window {
-  width:100%; margin-top:clamp(18px,2vw,32px);
-  overflow:clip;
-  background:linear-gradient(var(--night),#201737 24%,#dcd2fa 72%,white)
-    top / 100% 68% no-repeat white;
-}
-@media (prefers-reduced-motion:reduce) {
-  /* 여러 줄일 때도 첫 번째 줄의 캡션은 흰 배경에 놓인다. */
-  .home .reel-window { background-size:100% min(48vw,260px); }
-}
-.home .reel-frame canvas { z-index:1; }
-.home .watch-grid .caption { gap:4px; padding-top:14px; }
-.home .caption small { color:var(--brand); font-size:14px; font-weight:650; }
-.home .caption strong { font-size:clamp(16px,1.35vw,20px); font-weight:715; }
-.home #viewer > .request { background:var(--brand); }
-.home #viewer > .request:hover { background:var(--brand-deep); }
 
 /* 상품별로 세로 영상을 한 묶음으로 배치한다. */
 .home #products { padding-block:clamp(36px,4vw,72px) clamp(72px,8vw,128px); }
@@ -150,7 +147,13 @@
 }
 @media (max-width:760px) {
   .home :is(#examples-title,#products-title,#faq-title) { font-size:clamp(24px,6.8vw,34px); }
-  .home .reel-window { margin-top:16px; }
+  .home main > .library { --space:56px; }
+  .home :is(#examples-title,#products-title,#faq-title,#brief-title) { font-size:clamp(26px,7.4vw,36px); }
+  .home :is(.reel-heading,.library-head) p { font-size:15px; margin-top:9px; }
+  .home .reel-heading { display:block; position:relative; }
+  .home .reel-heading p { max-width:23em; text-wrap:balance; }
+  .portfolio-link { font-size:13px; min-height:44px; padding:0; border:none; color:var(--brand-light); background:none; gap:6px; }
+  .home .reel-window { margin-top:6px; }
   .home .watch-grid button { flex-basis:min(184px, calc((100% - 2 * var(--inset) - var(--reel-gap)) / 2)); }
   .home .watch-grid .caption { gap:3px; padding-top:10px; }
   .home .caption small { font-size:12px; }
@@ -178,9 +181,11 @@
   #products .product-open strong { font-size:15px; }
 }
 @media (orientation:landscape) and (max-height:560px) {
-  .reel-stage { padding-top:10px; }
+  :root.home #examples { padding-block:14px 28px; }
   .home .reel-heading p { display:none; }
+  .home .reel-heading { display:flex; align-items:center; }
   .home #examples-title { font-size:24px; }
+  .portfolio-link { min-height:36px; font-size:13px; }
   .home .reel-window { margin-top:6px; padding-block:5px; }
   .home .watch-grid button {
     flex-basis:clamp(94px,calc((100svh - var(--header-space) - 126px) * .5625),190px); max-width:none;

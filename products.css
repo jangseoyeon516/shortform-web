@@ -27,12 +27,9 @@
 .catalog .product { min-width:0; position:relative; isolation:isolate; }
 .reel-cover {
   position:relative; z-index:1; overflow:hidden; aspect-ratio:1.82;
-  border-radius:14px; background:#212226;
+  border-radius:14px;
 }
 .catalog .product:has(.pick[aria-pressed=true]) .reel-cover { outline:2px solid var(--accent); outline-offset:3px; }
-.reel-cover img {
-  width:100%; height:100%; display:block; object-fit:cover;
-}
 /* 세로 포스터에서 주 피사체가 보이도록 표지별로 초점을 맞춘다. */
 .featured-reel[src="branding/11.jpg"] { object-position:50% 59%; }
 .featured-reel[src="branding/20.jpg"] { object-position:50% 40%; }
@@ -41,7 +38,7 @@
 .featured-reel[src="branding/06.jpg"] { object-position:50% 24%; }
 .featured-reel[src="branding/13.jpg"] { object-position:50% 57%; }
 .reel-cover::before {
-  content:""; position:absolute; inset:45% 0 0;
+  content:""; position:absolute; inset:45% 0 0; z-index:1;
   background:linear-gradient(transparent,#0606098c); pointer-events:none;
 }
 .example-count {
@@ -49,10 +46,10 @@
   background:#101115c9; color:#fff; padding:5px 9px;
   font-weight:600; font-size:12px; font-variant-numeric:tabular-nums; border-radius:8px;
 }
-.other-reels { display:flex; gap:5px; align-items:end; position:absolute; bottom:12px; right:12px; }
+.other-reels { z-index:1; display:flex; gap:5px; align-items:end; position:absolute; bottom:12px; right:12px; }
 .other-reels span {
-  overflow:hidden; width:clamp(32px,2.7vw,40px); aspect-ratio:9/16;
-  border-radius:6px; background:#28292d; border:1.5px solid #ffffffbb; box-shadow:0 2px 6px #0003;
+  position:relative; overflow:hidden; width:clamp(32px,2.7vw,40px); aspect-ratio:9/16;
+  border-radius:6px; border:1px solid #fff; box-shadow:0 2px 6px #0002;
 }
 .card-actions { display:grid; grid-template-columns:minmax(0,1fr); }
 .card-actions .product-open,.card-actions .pick { grid-area:1/1; }

@@ -37,12 +37,8 @@ main > .library {
   display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:2px;
   aspect-ratio:16/9; overflow:hidden; border-radius:14px; background:white;
 }
-.film-strip img { display:block; width:100%; height:100%; min-height:0; object-fit:cover; }
+.film-strip > :is(span,button) img { display:block; width:100%; height:100%; min-height:0; object-fit:cover; }
 .film-strip > :is(span,button) { position:relative; min-width:0; min-height:0; overflow:hidden; }
-/* 장미 이슬과 러닝화 포스터에 포함된 좌우 검은 띠만 각 칸 안에서 잘라낸다. */
-:is(.film-strip,.other-reels,.examples,.poster,.rail) img:is([src="branding/15.jpg"],[src="branding/16.jpg"]) {
-  scale:1.025;
-}
 .film-strip button:focus-visible { outline:3px solid white; outline-offset:-4px; }
 .film-strip button::before,.film-strip button::after {
   content:""; position:absolute; z-index:1; bottom:9px; left:9px; width:25px; height:25px;
@@ -77,16 +73,20 @@ main > .library {
   display:block; position:relative; aspect-ratio:9/16; border-radius:inherit;
   overflow:hidden; isolation:isolate; pointer-events:none;
 }
-/* 가로 이동 중 픽셀 반올림으로 영상 가장자리가 드러나지 않도록 여유를 둔다. */
-.reel-frame video {
-  position:absolute; top:-1px; left:-1px; display:block;
-  width:calc(100% + 2px); height:calc(100% + 2px); object-fit:cover;
-  background:transparent;
+/* 소수점 크기에서도 둥근 프레임 안쪽이 비지 않도록 모든 미리보기 레이어를 1px씩 겹친다. */
+:where(.reel-cover, .other-reels span, #products .film-strip, .reel-frame,
+       .rail div, .poster, .examples button, .rate [data-reel]) > :is(img,video,canvas) {
+  position:absolute; inset:-1px; display:block; object-fit:cover;
+  width:calc(100% + 2px); height:calc(100% + 2px);
+}
+/* 두 원본에 포함된 좌우 검은 띠는 포스터와 재생 화면에서 함께 제외한다. */
+:is(.film-strip,.other-reels,.examples,.poster,.rail,.rate,.reel-frame) img:is([src="branding/15.jpg"],[src="branding/16.jpg"]),
+:is(.poster,.reel-frame) img:is([src="branding/15.jpg"],[src="branding/16.jpg"]) ~ :is(video,canvas) {
+  scale:1.025;
 }
 .watch-grid .caption { display:grid; gap:4px; padding:14px 2px 0; }
 .caption small { font-size:13px; color:var(--secondary); font-weight:530; }
 .caption strong { font-size:clamp(16px,1.32vw,20px); line-height:1.35; letter-spacing:-.04em; }
-.watch-grid button:hover strong { color:var(--accent); }
 @media (max-width:600px) {
   .reel-heading { width:92%; }
   .reel-heading h2 { font-size:clamp(20px,6vw,28px); }

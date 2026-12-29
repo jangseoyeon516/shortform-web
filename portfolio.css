@@ -59,15 +59,14 @@
 .project { min-width:0; position:relative; }
 .project .watch { text-align:left; display:block; width:100%; border-radius:14px; }
 .poster {
-  display:block; position:relative; width:100%; aspect-ratio:9/16; background:#26272c;
+  display:block; position:relative; width:100%; aspect-ratio:9/16;
   border-radius:14px; overflow:hidden; isolation:isolate;
 }
-.poster img,.poster video,.poster::after { position:absolute; width:100%; height:100%; inset:0; object-fit:cover; }
 .poster video { pointer-events:none; opacity:0; }
 .poster video.ready { opacity:1; }
 .poster::after {
-  content:""; background:linear-gradient(0deg,#03030788,transparent 21%);
-  border-radius:inherit; box-shadow:inset 0 0 0 1px #fff1;
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(0deg,#03030788,transparent 21%);
 }
 .poster .duration {
   display:flex; align-items:center; gap:6px; position:absolute; bottom:13px; left:14px;

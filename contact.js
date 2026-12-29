@@ -19,18 +19,29 @@
   if (!requestedWork && params.get('from') === 'portfolio') {
     saved.forEach(work => selected.add(work.id));
   }
-  fields.product.replaceChildren(new Option('상담 후 결정', ''),
-    ...services.map(service => new Option(service.name, service.id)));
-  // 고객이 직접 고른 스타일은 참고 영상을 바꿔도 유지한다.
+  const styles = find('.style-grid');
+  for (const service of [...services].sort((a,b) => a.homeOrder - b.homeOrder)) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'product';
+    radio.value = service.id;
+    const picture = document.createElement('span');
+    picture.className = 'style-image';
+    picture.append(library.image(getWork(service.films[0]).poster));
+    label.append(radio, picture, service.name.replace(/ 숏폼$/, ''));
+    styles.append(label);
+  }
+  // 직접 고른 스타일은 참고 영상이 바뀌어도 유지한다.
   let pinned = initial?.id;
-  fields.product.addEventListener('input', () => { pinned = fields.product.value; });
+  styles.addEventListener('change', () => { pinned = fields.product.value; });
 
   function selectedWorks() {
     return works.filter(work => selected.has(work.id));
   }
   function showReferences() {
-    const styles = new Set([...selected].map(id => serviceForWork(id)?.id));
-    fields.product.value = pinned ?? (styles.size === 1 ? [...styles][0] : '');
+    const matches = new Set([...selected].map(id => serviceForWork(id)?.id));
+    fields.product.value = pinned ?? (matches.size === 1 ? [...matches][0] : '');
     references.replaceChildren();
     for (const work of selectedWorks()) {
       const button = document.createElement('button');
@@ -47,6 +58,11 @@
       references.append(button);
     }
   }
+  function showCount() {
+    const count = picker.querySelectorAll('input:checked').length;
+    find('#apply').textContent = count ? count + '편 선택 완료' : '선택 완료';
+  }
+  picker.addEventListener('change', showCount);
   find('#pick').addEventListener('click', () => {
     const options = find('#work-options');
     options.replaceChildren();
@@ -57,7 +73,9 @@
       check.value = work.id;
       check.checked = selected.has(work.id);
       const image = library.image(work.poster);
-      label.append(check, image, work.title);
+      const title = document.createElement('span');
+      title.textContent = work.title;
+      label.append(check, image, title);
       if (saved.includes(work)) {
         const tag = document.createElement('small');
         tag.textContent = '저장됨';
@@ -65,6 +83,7 @@
       }
       options.append(label);
     }
+    showCount();
     picker.showModal();
     options.scrollTop = 0;
   });
@@ -112,13 +131,17 @@
   for (const group of form.querySelectorAll('.choice')) renderChoices(group.dataset.key);
 
   const receipt = find('.receipt');
+  // 미리보기가 화면보다 길면 하단 버튼이 보일 때까지 페이지와 함께 스크롤한다.
+  new ResizeObserver(() => {
+    receipt.style.setProperty('--receipt-height', receipt.offsetHeight + 'px');
+  }).observe(receipt);
   const jump = find('#jump');
   jump.addEventListener('click', () => {
     receipt.focus({ preventScroll:true });
     receipt.scrollIntoView({ block:'start' });
   });
   find('#edit').addEventListener('click', () => {
-    find('#pick').focus({ preventScroll:true });
+    styles.querySelector('input:checked').focus({ preventScroll:true });
     form.scrollIntoView({ block:'start' });
   });
 
@@ -126,12 +149,8 @@
   function update() {
     const service = getService(fields.product.value);
     const title = service?.name || '맞춤 숏폼 제작';
-    const image = find('.summary-item img');
-    const example = selectedWorks()[0] || getWork(service?.films[0]);
-    const src = example?.poster || 'assets/mark.svg';
-    if (image.getAttribute('src') !== src) image.src = src;
-    image.classList.toggle('logo', !example);
-    find('.summary-item strong').textContent = title;
+    find('#summary-title').textContent = title;
+    find('#goal-count').textContent = fields.goal.value.length + ' / 1,000';
     find('#prompt').textContent = service?.note || '';
     const draft = brief.compose(title, {
       count: value('count'), duration: value('duration'),
@@ -142,10 +161,13 @@
     const summary = find('#summary');
     summary.replaceChildren();
     for (const [label, text] of draft.entries) {
+      const longText = label === '요청사항' || label === '참고 영상';
+      if (longText && !text) continue;
       const term = document.createElement('dt');
       const detail = document.createElement('dd');
       term.textContent = label;
       detail.textContent = text || '미정';
+      if (longText) detail.className = 'summary-text';
       if (!text) detail.className = 'unset';
       summary.append(term, detail);
     }

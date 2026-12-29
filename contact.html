@@ -11,14 +11,14 @@
   <link rel="stylesheet" href="styles.css?v=db06361f84d6">
   <link rel="stylesheet" href="library.css?v=71c9654ee8b6">
   <link rel="stylesheet" href="quote.css?v=fdd6ce2177d6">
-  <link rel="stylesheet" href="contact.css?v=e6ba75f80bc3">
   <link rel="stylesheet" href="theme.css?v=a170a2404145">
+  <link rel="stylesheet" href="contact.css?v=9d52c6d0ce9f">
   <script defer src="services.js?v=3ade10855a3d"></script>
   <script defer src="stories.js?v=c99e1bb8091f"></script>
   <script defer src="works.js?v=2a17a06a3c02"></script>
   <script defer src="brief.js?v=cb40f380e6b1"></script>
   <script defer src="library.js?v=1e0c4f1300be"></script>
-  <script defer src="contact.js?v=54475c2b9e2b" blocking="render"></script>
+  <script defer src="contact.js?v=74d6c0dc4593" blocking="render"></script>
 </head>
 <body id="top">
   <!-- shared:header -->
@@ -49,24 +49,58 @@
   </header>
   <!-- /shared:header -->
   <main class="quote consultation" id="contact">
-    <h1>제작 상담<span>.</span></h1>
-    <p class="intro-copy">원하는 숏폼 예시를 고르거나 링크를 붙여 넣어 주세요.</p>
+    <div class="consult-head">
+      <h1>제작 상담<span>.</span></h1>
+      <button type="button" id="jump">미리보기 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+    </div>
+    <p class="intro-copy">정해진 내용만 알려주세요. 나머지는 상담하면서 함께 정해요.</p>
     <div class="brief-grid">
       <form id="request-form" autocomplete="off">
-        <fieldset>
-          <legend>어떤 숏폼을 만들고 싶으세요?</legend>
+        <section aria-labelledby="style-title">
+          <h2 id="style-title"><span>01</span> 숏폼 스타일</h2>
+          <div class="style-grid" role="radiogroup" aria-labelledby="style-title">
+            <label>
+              <input type="radio" name="product" value="" checked>
+              <span class="style-image">
+                <svg aria-hidden="true" viewBox="0 0 100 78" stroke="none">
+                  <defs>
+                    <linearGradient id="bubble" x2=".7" y2="1"><stop stop-color="#b99dff"/><stop offset="1" stop-color="#6031df"/></linearGradient>
+                  </defs>
+                  <path fill="#c1aaff" d="M44 27h32a17 17 0 0 1 17 17v3c0 9-4 13-10 16l1 11-14-9H44z"/>
+                  <g transform="rotate(-10 40 32)">
+                    <rect x="7" y="6" width="67" height="51" rx="21" fill="url(#bubble)"/>
+                    <path d="M20 51v16l18-13" fill="#794de9"/>
+                    <path d="M27 32h.1m13 0h.1m13 0h.1" stroke="white" stroke-width="6"/>
+                  </g>
+                </svg>
+              </span>
+              상담 후 결정
+            </label>
+          </div>
+        </section>
+        <section aria-labelledby="direction-title">
+          <h2 id="direction-title"><span>02</span> 참고 영상과 요청사항</h2>
+          <div class="reference-fields">
+            <button type="button" id="pick" aria-haspopup="dialog">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>
+              포트폴리오에서 선택
+            </button>
+            <label class="reference-input">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 14l4-4m-5 0 5-5a4.3 4.3 0 0 1 6 6l-4 4M15 14l-5 5a4.3 4.3 0 0 1-6-6l4-4"/></svg>
+              <input name="reference" aria-label="참고 영상 링크 또는 제목" maxlength="500" placeholder="영상 링크 또는 제목 입력">
+            </label>
+          </div>
           <div id="references"></div>
-          <button type="button" class="text-link" id="pick" aria-haspopup="dialog">＋ 포트폴리오에서 선택</button>
-          <label class="field">외부 영상 링크 또는 제목 (선택)<input name="reference" maxlength="500" placeholder="쇼츠나 릴스 링크를 붙여 넣어 주세요"></label>
-          <label class="field">숏폼 스타일<select name="product"></select></label>
-          <label class="field">브랜드와 요청사항 (선택)
-            <textarea name="goal" rows="3" maxlength="1000" placeholder="예) 향수 영상의 햇살과 물결이 좋아요. 저희 세럼 사진으로 15초짜리 인스타 릴스를 만들고 싶어요."></textarea>
-          </label>
+          <div class="goal-label">
+            <label for="goal">브랜드와 요청사항</label>
+            <span id="goal-count"></span>
+          </div>
+          <textarea id="goal" name="goal" rows="4" aria-describedby="prompt" maxlength="1000" placeholder="예) 세럼 신제품의 촉촉한 질감을 강조하고 싶어요. 인스타그램에 올릴 15초 영상으로 부탁드려요."></textarea>
           <p id="prompt"></p>
-        </fieldset>
-        <fieldset>
-          <legend>제작 범위와 일정</legend>
-          <p class="options-help">아직 정하지 않은 항목은 건너뛰세요. 선택한 값을 다시 누르면 해제돼요.</p>
+        </section>
+        <section aria-labelledby="scope-title">
+          <h2 id="scope-title"><span>03</span> 제작 범위와 일정</h2>
+          <p class="options-help">선택한 항목을 한 번 더 누르면 해제돼요.</p>
           <div class="choice" data-key="count" role="group" aria-labelledby="count-label">
             <span id="count-label">제작 편수</span>
             <div class="options"></div>
@@ -98,25 +132,38 @@
               <span>만 원</span>
             </div>
           </div>
-        </fieldset>
-        <div class="quick-preview"><button type="button" id="jump">상담 내용 확인 <span aria-hidden="true">↓</span></button></div>
+        </section>
       </form>
       <aside class="receipt" tabindex="-1" aria-labelledby="preview-title">
         <div class="receipt-heading">
-          <h2 id="preview-title">상담 내용 미리보기</h2>
-          <button type="button" id="edit">수정하기</button>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 5h6"/></svg>
+          <div>
+            <h2 id="preview-title">상담 내용 미리보기</h2>
+            <strong id="summary-title"></strong>
+          </div>
+          <svg aria-hidden="true" class="envelope" viewBox="0 0 124 104" stroke="none">
+            <defs>
+              <linearGradient id="fold" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#d2bbff"/><stop offset="1" stop-color="#8255f0"/></linearGradient>
+              <linearGradient id="flap" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#ac8aff"/><stop offset="1" stop-color="#6b3ce0"/></linearGradient>
+            </defs>
+            <g transform="rotate(10 62 54)">
+              <path fill="#6839d7" d="M20 45 57 14q5-4 10 0l37 31v39q0 7-7 7H27q-7 0-7-7Z"/>
+              <rect fill="white" x="32" y="22" width="60" height="59" rx="6"/>
+              <path stroke="#c5acff" stroke-width="4" d="M43 35h24M43 44h36"/>
+              <path fill="url(#fold)" d="M20 45 62 70l42-25v39q0 7-7 7H27q-7 0-7-7Z"/>
+              <path fill="url(#flap)" d="M21 87 57 61q5-4 10 0l36 26q-2 4-7 4H28q-5 0-7-4Z"/>
+            </g>
+            <path fill="#9166ef" d="M18 9q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11M111 31q0 7 7 8-7 1-7 8-1-7-8-8 7-1 8-8"/>
+          </svg>
         </div>
-        <div class="summary-item">
-          <img alt="" src="assets/mark.svg">
-          <div><small>제작 상품</small><strong></strong></div>
+        <div class="receipt-body">
+          <dl id="summary"></dl>
+          <button type="button" id="edit">입력 내용 수정하기 <span aria-hidden="true">↑</span></button>
+          <a class="go" id="mail"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>이메일 초안 열기</a>
+          <button type="button" id="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>상담 내용 복사</button>
+          <p role="status"></p>
+          <textarea aria-label="복사할 상담 내용" rows="6" hidden readonly></textarea>
+          <p class="hint">이메일 앱에서 받는 사람을 입력하고 보내주세요. 자동으로 전송되지 않아요.</p>
         </div>
-        <dl id="summary"></dl>
-        <a class="go" id="mail"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>이메일 초안 열기</a>
-        <button type="button" id="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>상담 내용 복사</button>
-        <p role="status"></p>
-        <textarea aria-label="복사할 상담 내용" rows="6" hidden readonly></textarea>
-        <p class="hint">이메일 앱에서 받는 사람을 입력하고 직접 보내 주세요. 이 페이지에서는 전송되지 않아요.</p>
       </aside>
     </div>
     <dialog id="picker" class="library" aria-labelledby="picker-title">

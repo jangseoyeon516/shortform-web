@@ -132,8 +132,10 @@
 }
 
 /* 자주 묻는 질문 */
-:root.home :is(#faq,#brief) { background:#f6f5fb; padding-block:0 clamp(40px,5vw,80px); }
-:root.home #faq { padding-top:var(--space); }
+/* 배율에 따라 두 섹션 사이로 검은 배경이 비치지 않도록 한 번만 칠한다. */
+:root.home .support { background:#f6f5fb; padding:0; }
+.home .support > section { padding-bottom:clamp(40px,5vw,80px); }
+.home #faq { padding-top:var(--space); }
 .home .questions { grid-template-columns:1fr 1.95fr; gap:5%; }
 .home .chat-art { width:clamp(92px,9vw,132px); display:block; margin:0 0 20px -5px; }
 .home .faq-heading h2 { margin:0 0 26px; }

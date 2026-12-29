@@ -10,9 +10,7 @@
   let selected = initial || services.find(service => service.type === type) || services[0];
 
   function refreshRequest() {
-    const request = new URL(contactUrl(selected), location.href);
-    for (const [key, value] of choices) request.searchParams.set(key, value);
-    panel.querySelector('.go').href = request;
+    panel.querySelector('.go').href = contactUrl(selected, choices);
   }
 
   function select(service, remember = true) {
@@ -42,14 +40,8 @@
     list.append(row);
   }
 
-  // 공통 영상 뷰어에서 바로 상담으로 이동해도 선택한 분량을 유지한다.
-  list.addEventListener('click', event => {
-    if (!event.target.closest('[data-reel]')) return;
-    const link = document.querySelector('#viewer .request');
-    const request = new URL(link.href);
-    for (const [key, value] of choices) request.searchParams.set(key, value);
-    link.href = request;
-  });
+  // 같은 선택 상태를 전달해 뷰어를 여는 시점의 편수와 길이를 사용한다.
+  library.bindReels(list, choices);
 
   function filter(category, remember = true) {
     filters.forEach(button => button.setAttribute('aria-pressed', button.dataset.type === category));

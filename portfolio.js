@@ -16,50 +16,7 @@
   let results = [];
   let queue = [];
   let current;
-  // 목록에서만 경량 파일을 사용하고 상세 플레이어는 항상 원본을 연다.
-  const lightweight = new Set(['hair-care','color-lenses','lip-tint','skin-care']);
-  const autoplay = find('#autoplay');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const visible = new Set();
-
-  function syncPreview(clip) {
-    if (!visible.has(clip) || document.hidden || dialog.open || autoplay.ariaChecked !== 'true') {
-      clip.pause();
-      return;
-    }
-    if (!clip.paused) return;
-    if (!clip.hasAttribute('src')) clip.src = clip.dataset.src;
-    clip.muted = true;
-    clip.play().catch(() => { /* 자동 재생이 제한되면 포스터를 유지한다. */ });
-  }
-
-  function syncPreviews() {
-    visible.forEach(syncPreview);
-  }
-
-  const observer = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (isIntersecting) visible.add(target);
-      else visible.delete(target);
-      syncPreview(target);
-    }
-  });
-
-  function setAutoplay(enabled) {
-    autoplay.ariaChecked = String(enabled);
-    syncPreviews();
-  }
-  function applyPreferences() {
-    setAutoplay(!reduced.matches && !navigator.connection?.saveData);
-  }
-  applyPreferences();
-  reduced.addEventListener('change', applyPreferences);
-  autoplay.addEventListener('click', () => setAutoplay(autoplay.ariaChecked !== 'true'));
-  document.addEventListener('visibilitychange', syncPreviews);
-  window.addEventListener('pageshow', syncPreviews);
-  // 모바일 브라우저가 첫 재생을 막은 경우 사용자 동작에서 다시 시도한다.
-  window.addEventListener('pointerup', syncPreviews);
-  window.addEventListener('keydown', syncPreviews);
+  const previews = setupPreviews();
 
   const tabs = ['전체','뷰티','패션','라이프스타일','자동차','푸드'].map(name=>{
     const tab = document.createElement('button');
@@ -105,13 +62,13 @@
     card.querySelector('strong').textContent = work.title;
     card.querySelector('small').textContent = work.industry+'  ·  '+work.format;
     watch.setAttribute('aria-label',work.title+' 재생');
-    clip.dataset.src = lightweight.has(work.id) ? 'previews/' + work.id + '.mp4' : work.src;
+    clip.dataset.src = work.preview;
     clip.addEventListener('playing', () => clip.classList.add('ready'), { once:true });
-    observer.observe(clip);
+    previews.observe(clip);
     watch.addEventListener('click',()=>{
       queue = results.slice();
       dialog.showModal();
-      syncPreviews();
+      previews.sync();
       play(work);
     });
     save.addEventListener('click',()=>toggle(work));
@@ -157,15 +114,13 @@
 
   function play(work) {
     current=work;
-    find('.request').href='contact.html?work='+work.id;
     problem.hidden=true;
-    find('#film-name').textContent=work.title;
     dialog.querySelector('.industry').textContent = work.industry;
     dialog.querySelector('.format').textContent = work.format;
     find('.position').textContent=(queue.indexOf(work)+1)+' / '+queue.length;
     find('.prev').disabled=find('.next').disabled=queue.length<2;
     mark(saveCurrent,work);
-    library.play(video, work);
+    library.playWork(dialog, work);
   }
   function step(offset) { play(queue[(queue.indexOf(current)+offset+queue.length)%queue.length]); }
   find('.prev').addEventListener('click',()=>step(-1));
@@ -178,6 +133,57 @@
   video.addEventListener('error',()=>{ if (dialog.open && video.hasAttribute('src')) problem.hidden=false; });
   problem.querySelector('button').addEventListener('click',()=>play(current));
   saveCurrent.addEventListener('click',()=>toggle(current));
-  dialog.addEventListener('close',()=>{ queue=[]; syncPreviews(); });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    queue = [];
+    previews.sync();
+  });
   render();
+
+  // 카드 미리보기는 상세 영상의 재생 대기열과 별도로 관리한다.
+  function setupPreviews() {
+    const autoplay = find('#autoplay');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const visible = new Set();
+
+    function syncPreview(clip) {
+      if (!visible.has(clip) || document.hidden || dialog.open || autoplay.ariaChecked !== 'true') {
+        clip.pause();
+        return;
+      }
+      if (!clip.paused) return;
+      if (!clip.hasAttribute('src')) clip.src = clip.dataset.src;
+      clip.muted = true;
+      clip.play().catch(() => { /* 자동 재생이 제한되면 포스터를 유지한다. */ });
+    }
+
+    function syncPreviews() {
+      visible.forEach(syncPreview);
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (isIntersecting) visible.add(target);
+        else visible.delete(target);
+        syncPreview(target);
+      }
+    });
+
+    function setAutoplay(enabled) {
+      autoplay.ariaChecked = String(enabled);
+      syncPreviews();
+    }
+    function applyPreferences() {
+      setAutoplay(!reduced.matches && !navigator.connection?.saveData);
+    }
+    applyPreferences();
+    reduced.addEventListener('change', applyPreferences);
+    autoplay.addEventListener('click', () => setAutoplay(autoplay.ariaChecked !== 'true'));
+    document.addEventListener('visibilitychange', syncPreviews);
+    window.addEventListener('pageshow', syncPreviews);
+    // 모바일 브라우저가 첫 재생을 막은 경우 사용자 동작에서 다시 시도한다.
+    window.addEventListener('pointerup', syncPreviews);
+    window.addEventListener('keydown', syncPreviews);
+    return { observe: clip => observer.observe(clip), sync: syncPreviews };
+  }
 })();

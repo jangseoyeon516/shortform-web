@@ -62,17 +62,13 @@ const library = {
     return image;
   },
 
-  posters(service) {
-    return service.films.slice(0, 3).map(id => this.image(getWork(id).poster));
-  },
-
-  preview(work, image = this.image(work.poster)) {
+  preview(work) {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.reel = work.id;
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-label', work.title + ' 재생');
-    button.append(image);
+    button.append(this.image(work.poster));
     return button;
   },
 
@@ -84,7 +80,21 @@ const library = {
     }));
   },
 
-  play(video, work) {
+  bindReels(container, choices) {
+    const dialog = document.querySelector('#viewer');
+    container.addEventListener('click', event => {
+      const button = event.target.closest('[data-reel]');
+      if (!button) return;
+      const work = getWork(button.dataset.reel);
+      if (work) this.playWork(dialog, work, choices);
+    });
+  },
+
+  playWork(dialog, work, choices) {
+    const video = dialog.querySelector('video');
+    dialog.querySelector('#film-name').textContent = work.title;
+    dialog.querySelector('.request').href = workContactUrl(work, choices);
+    if (!dialog.open) dialog.showModal();
     video.poster = work.poster;
     video.src = work.src;
     video.play().catch(() => { /* 자동 재생 제한 시 표지와 기본 컨트롤 유지 */ });
@@ -108,20 +118,5 @@ for (const dialog of document.querySelectorAll('dialog.library')) {
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right ||
         event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-  });
-}
-
-for (const container of document.querySelectorAll('[data-reel-list]')) {
-  const viewer = document.querySelector('#viewer');
-  const player = viewer.querySelector('video');
-  container.addEventListener('click', event => {
-    const button = event.target.closest('[data-reel]');
-    if (!button) return;
-    const work = getWork(button.dataset.reel);
-    if (!work) return;
-    viewer.querySelector('#film-name').textContent = work.title;
-    viewer.querySelector('.request').href = 'contact.html?work=' + encodeURIComponent(work.id);
-    viewer.showModal();
-    library.play(player, work);
   });
 }

@@ -3,6 +3,7 @@
   const viewport = section.querySelector('.reel-window');
   const track = viewport.querySelector('.watch-grid');
   const cards = [...track.children];
+  library.bindReels(track);
   const viewer = document.querySelector('#viewer');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const previews = cards.map(card => createPreview(card.querySelector('video')));

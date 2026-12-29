@@ -12,15 +12,6 @@
   const rails = list('.rail');
   const tileUI = get('.tile-ui');
   const showcase = get('.showcase');
-  const uses = list('.samples button');
-  const useInterval = 5000;
-  let useTimer, stageVisible = false;
-  const useCopy = get('.use-copy');
-  const useText = {
-    shop:'손에 쥔 향수병을 보여주면 구매 전에 실제 크기를 가늠할 수 있어요.',
-    sign:'매장에서는 소리를 끄고 반복 재생해요. 지나가면서도 이름을 읽을 수 있게 영상 위에 로고를 남겼어요.',
-    feed:'릴스의 좋아요 버튼과 계정 이름에 가리지 않도록 향수병을 화면 가운데 담았어요.'
-  };
   const intro = get('.scene-intro');
   const chapters = list('.chapter');
   const chapterNav = get('.chapter-nav');
@@ -29,7 +20,6 @@
   const board = get('.storyboard');
   const takes = list('.take');
   const film = get('.finished');
-  const toggleFilm = get('.film-toggle');
   const previewToggle = get('.preview-toggle');
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,7 +27,6 @@
   const { scenes, clamp, fade, windowAt, sceneAt, filled, advance } = journeyMotion;
   const drawTimeline = createTimeline(stage, ext);
   let compact, height, width, unit, travel, top, raf, currentScene = -1, manualScene = 0;
-  let stopped = reduced.matches, inView = false, playingArea = '';
   let tileWidth, outputFrame, motionStart;
   const opening = () => reduced.matches ? 1 : fade(performance.now()-motionStart,30,2050);
   rails.forEach(rail=>{
@@ -53,72 +42,106 @@
     });
   });
 
-  function updateFilmButton() {
-    toggleFilm.textContent = stopped ? '영상 재생' : '영상 일시정지';
-    toggleFilm.classList.toggle('paused',stopped);
-    toggleFilm.setAttribute('aria-label', toggleFilm.textContent + (reduced.matches ? '' : stopped ? ' 및 활용 예시 전환 시작' : ' 및 활용 예시 전환 중지'));
-    previewToggle.setAttribute('aria-label',stopped?'향수 영상 재생':'향수 영상 일시정지');
-    previewToggle.classList.toggle('paused',stopped);
-  }
-  function syncFilm() {
-    syncRotation();
-    if (!playingArea || !inView || document.hidden) {
-      film.pause();
-      return;
-    }
-    if (!film.hasAttribute('src')) {
-      film.src='branding/11.'+ext;
-      film.muted=true;
-    }
-    if (stopped) film.pause();
-    else film.play().catch(error=>{
-      if(error.name!=='AbortError') { stopped=true; updateFilmButton(); syncRotation(); }
-    });
-    updateFilmButton();
-  }
-  function syncRotation() {
-    clearTimeout(useTimer);
-    if (playingArea !== 'final' || !inView || !stageVisible || document.hidden || stopped || reduced.matches) return;
-    useTimer = setTimeout(() => {
-      const index = uses.findIndex(button => button.dataset.use === stage.dataset.use);
-      showUse(uses[(index + 1) % uses.length], false);
-    }, useInterval);
-  }
+  const updatePlayback = setupPlayback();
 
-  function showUse(button, manual) {
-    const use = button.dataset.use;
-    if (stage.dataset.use !== use) {
-      stage.dataset.use = use;
-      useCopy.setAttribute('aria-live', manual ? 'polite' : 'off');
-      useCopy.textContent = useText[use];
-      uses.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      measureSlot();
-      schedule();
-      if (!reduced.matches) {
-        for (const element of [showcase, anchor, useCopy]) {
-          element.animate([{ opacity: .35 }, {}], { duration: 280, easing: 'ease-out' });
+  // 스크롤 위치에 따른 장면 배치와 영상 재생·활용처 자동 전환 상태를 분리한다.
+  function setupPlayback() {
+    const uses = list('.samples button');
+    const useInterval = 5000;
+    let useTimer, stageVisible = false;
+    const useCopy = get('.use-copy');
+    const useText = {
+      shop:'손에 쥔 향수병을 보여주면 구매 전에 실제 크기를 가늠할 수 있어요.',
+      sign:'매장에서는 소리를 끄고 반복 재생해요. 지나가면서도 이름을 읽을 수 있게 영상 위에 로고를 남겼어요.',
+      feed:'릴스의 좋아요 버튼과 계정 이름에 가리지 않도록 향수병을 화면 가운데 담았어요.'
+    };
+    const toggleFilm = get('.film-toggle');
+    let stopped = reduced.matches, inView = false, playingArea = '';
+
+    function updateFilmButton() {
+      toggleFilm.textContent = stopped ? '영상 재생' : '영상 일시정지';
+      toggleFilm.classList.toggle('paused',stopped);
+      toggleFilm.setAttribute('aria-label', toggleFilm.textContent + (reduced.matches ? '' : stopped ? ' 및 활용 예시 전환 시작' : ' 및 활용 예시 전환 중지'));
+      previewToggle.setAttribute('aria-label',stopped?'향수 영상 재생':'향수 영상 일시정지');
+      previewToggle.classList.toggle('paused',stopped);
+    }
+    function syncFilm() {
+      syncRotation();
+      if (!playingArea || !inView || document.hidden) {
+        film.pause();
+        return;
+      }
+      if (!film.hasAttribute('src')) {
+        film.src='branding/11.'+ext;
+        film.muted=true;
+      }
+      if (stopped) film.pause();
+      else film.play().catch(error=>{
+        if(error.name!=='AbortError') { stopped=true; updateFilmButton(); syncRotation(); }
+      });
+      updateFilmButton();
+    }
+    function syncRotation() {
+      clearTimeout(useTimer);
+      if (playingArea !== 'final' || !inView || !stageVisible || document.hidden || stopped || reduced.matches) return;
+      useTimer = setTimeout(() => {
+        const index = uses.findIndex(button => button.dataset.use === stage.dataset.use);
+        showUse(uses[(index + 1) % uses.length], false);
+      }, useInterval);
+    }
+
+    function showUse(button, manual) {
+      const use = button.dataset.use;
+      if (stage.dataset.use !== use) {
+        stage.dataset.use = use;
+        useCopy.setAttribute('aria-live', manual ? 'polite' : 'off');
+        useCopy.textContent = useText[use];
+        uses.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        measureSlot();
+        schedule();
+        if (!reduced.matches) {
+          for (const element of [showcase, anchor, useCopy]) {
+            element.animate([{ opacity: .35 }, {}], { duration: 280, easing: 'ease-out' });
+          }
         }
       }
+      // 자동 전환은 페이지 스크롤을 움직이지 않는다.
+      if (manual && stage.getBoundingClientRect().top < header.getBoundingClientRect().bottom - 1) {
+        stage.scrollIntoView({ block:'nearest' });
+      }
+      syncRotation();
     }
-    // 자동 전환은 페이지 스크롤을 움직이지 않는다.
-    if (manual && stage.getBoundingClientRect().top < header.getBoundingClientRect().bottom - 1) {
-      stage.scrollIntoView({ block:'nearest' });
-    }
-    syncRotation();
+    uses.forEach(button => button.addEventListener('click', () => showUse(button, true)));
+    new IntersectionObserver(([entry]) => {
+      stageVisible = entry.intersectionRatio >= .7;
+      syncRotation();
+    }, { threshold: .7 }).observe(stage);
+    [toggleFilm,previewToggle].forEach(button=>button.addEventListener('click',()=>{
+      stopped=!stopped;
+      syncFilm();
+    }));
+    film.addEventListener('timeupdate',()=>{
+      if (playingArea==='intro' && film.duration) tileUI.style.setProperty('--played',(film.currentTime/film.duration*100)+'%');
+    });
+    document.addEventListener('visibilitychange',syncFilm);
+
+    new IntersectionObserver(([entry])=>{
+      inView=entry.isIntersecting;
+      if(inView) schedule();
+      syncFilm();
+    }).observe(section);
+    reduced.addEventListener('change',()=>{stopped=reduced.matches; measure(); syncFilm();});
+
+    return function updatePlayback(p) {
+      film.style.opacity=1-fade(p,0,.015)+(p>=.84 ? 1 : 0);
+      const area=p<.045?'intro':p>=.92?'final':'';
+      if(area!==playingArea) {
+        playingArea=area;
+        if(!area && film.readyState) film.currentTime=0;
+        syncFilm();
+      }
+    };
   }
-  uses.forEach(button => button.addEventListener('click', () => showUse(button, true)));
-  new IntersectionObserver(([entry]) => {
-    stageVisible = entry.intersectionRatio >= .7;
-    syncRotation();
-  }, { threshold: .7 }).observe(stage);
-  [toggleFilm,previewToggle].forEach(button=>button.addEventListener('click',()=>{
-    stopped=!stopped;
-    syncFilm();
-  }));
-  film.addEventListener('timeupdate',()=>{
-    if (playingArea==='intro' && film.duration) tileUI.style.setProperty('--played',(film.currentTime/film.duration*100)+'%');
-  });
-  document.addEventListener('visibilitychange',syncFilm);
 
   const renderBottle = createNoctisRenderer(bottle,schedule);
   let liquid;
@@ -295,16 +318,6 @@
     });
   }
 
-  function updatePlayback(p) {
-    film.style.opacity=1-fade(p,0,.015)+(p>=.84 ? 1 : 0);
-    const area=p<.045?'intro':p>=.92?'final':'';
-    if(area!==playingArea) {
-      playingArea=area;
-      if(!area && film.readyState) film.currentTime=0;
-      syncFilm();
-    }
-  }
-
   // 휠 한 칸으로 여러 각도를 건너뛰지 않게 회전 구간을 보간한다.
   let progress, pinnedProgress, previousTime = 0;
   let examplesStart, examplesHeight, examplesOffset;
@@ -392,7 +405,6 @@
   }));
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',measure);
-  reduced.addEventListener('change',()=>{stopped=reduced.matches; measure(); syncFilm();});
   const sizes = new ResizeObserver(measure);
   sizes.observe(section);
   sizes.observe(examples);
@@ -401,11 +413,6 @@
   sizes.observe(chapterNav);
   sizes.observe(intro);
   chapters.forEach(chapter=>sizes.observe(chapter));
-  new IntersectionObserver(([entry])=>{
-    inView=entry.isIntersecting;
-    if(inView) schedule();
-    syncFilm();
-  }).observe(section);
   motionStart=performance.now();
   measure();
 })();

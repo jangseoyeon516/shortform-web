@@ -1,8 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { services, serviceTypes, detailUrl } = require('../services.js');
-const { getWork } = require('../works.js');
+const { services, homeServices, serviceTypes, detailUrl } = require('../services.js');
+const { getWork, homeReels } = require('../works.js');
 
 const root = path.resolve(__dirname, '..');
 const check = process.argv.includes('--check');
@@ -11,12 +11,17 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8').replaceAll('
 const header = read('partials/header.html').trim();
 const footer = read('partials/footer.html').trim();
 const card = read('partials/card.html').trim();
+const homeReel = read('partials/home-reel.html').trim();
 const viewer = read('partials/viewer.html').trim();
 
 // HTML이 바뀌어도 브라우저에 이전 버전의 스타일과 동작이 남는 것을 방지한다.
+const versions = new Map();
 function versionAssets(html) {
   return html.replace(/\b(src|href)="([\w.-]+\.(?:css|js))(?:\?v=[\da-f]+)?"/g, (_, attr, file) => {
-    const hash = createHash('sha256').update(read(file)).digest('hex').slice(0, 12);
+    if (!versions.has(file)) {
+      versions.set(file, createHash('sha256').update(read(file)).digest('hex').slice(0, 12));
+    }
+    const hash = versions.get(file);
     return `${attr}="${file}?v=${hash}"`;
   });
 }
@@ -33,7 +38,7 @@ const catalogCard = read('partials/catalog-card.html').trim();
 const preview = '<span><img src="{{poster}}" alt=""></span>';
 
 function cards(home) {
-  const list = home ? [...services].sort((a, b) => a.homeOrder - b.homeOrder) : services;
+  const list = home ? homeServices : services;
   return list.map(service => {
     const [lead, ...others] = service.films.map(getWork);
     const info = {
@@ -42,17 +47,21 @@ function cards(home) {
       href: detailUrl(service),
       name: service.name,
       label: serviceTypes[service.type],
+      copy: home ? service.homeIntro : service.intro,
+      poster: lead.poster,
+      count: String(service.films.length),
     };
-    if (home) {
-      return fill(card, {
-        ...info, copy: service.homeIntro, poster: lead.poster, count: String(service.films.length),
-      });
-    }
+    if (home) return fill(card, info);
     const clips = others.map(work => fill(preview, work)).join('\n          ');
-    return fill(catalogCard, {
-      ...info, copy: service.intro,
-      poster: lead.poster, count: String(service.films.length),
-    }).replace('<!-- previews -->', () => clips);
+    return fill(catalogCard, info).replace('<!-- previews -->', () => clips);
+  }).join('\n');
+}
+
+function reels() {
+  return homeReels.map(reel => {
+    const work = getWork(reel.id);
+    if (!work) throw new Error('Unknown home reel: ' + reel.id);
+    return fill(homeReel, { ...reel, poster: work.poster, preview: work.preview });
   }).join('\n');
 }
 
@@ -87,6 +96,7 @@ for (const page of pages) {
     const action = page === 'pricing' ? '이 영상으로 견적 상담' : '이 스타일로 제작 상담';
     html = update(html, 'viewer', fill(viewer, { action }));
   }
+  if (home) html = update(html, 'reels', reels());
   if (home || page === 'products') html = update(html, 'cards', cards(home));
   html = versionAssets(html);
   if (html === original) continue;

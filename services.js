@@ -75,6 +75,8 @@ const services = [
 
 const serviceTypes = { visual: '광고·룩북', story: '리뷰·스토리' };
 
+const homeServices = [...services].sort((a, b) => a.homeOrder - b.homeOrder);
+
 function getService(id) {
   return services.find(service => service.id === id);
 }
@@ -83,12 +85,28 @@ function serviceForWork(workId) {
   return services.find(service => service.films.includes(workId));
 }
 
+// 직접 선택한 스타일(상담 후 결정 포함)이 참고 영상의 자동 선택보다 우선한다.
+function styleForReferences(ids, pinned) {
+  if (pinned !== undefined) return pinned;
+  const styles = new Set([...ids].map(id => serviceForWork(id)?.id));
+  return styles.size === 1 ? [...styles][0] ?? '' : '';
+}
+
 function detailUrl(service) {
   return 'product.html?id=' + encodeURIComponent(service.id);
 }
 
-function contactUrl(service) {
-  return 'contact.html?product=' + encodeURIComponent(service.id);
+function contactUrl(service, choices = []) {
+  const params = new URLSearchParams([['product', service.id], ...choices]);
+  return 'contact.html?' + params;
+}
+
+function sampleContactUrl(service, index, request) {
+  return contactUrl(service, [
+    ['sample', String(index + 1)],
+    ['count', request.count],
+    ['duration', request.duration],
+  ]);
 }
 
 function pricingUrl(service) {
@@ -96,5 +114,8 @@ function pricingUrl(service) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { services, serviceTypes, getService, serviceForWork, detailUrl, contactUrl, pricingUrl };
+  module.exports = {
+    services, homeServices, serviceTypes, getService, serviceForWork, styleForReferences,
+    detailUrl, contactUrl, sampleContactUrl, pricingUrl,
+  };
 }

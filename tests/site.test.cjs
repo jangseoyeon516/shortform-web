@@ -4,9 +4,12 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Script } = require('node:vm');
-const { services, getService, serviceForWork, contactUrl, pricingUrl, detailUrl } = require('../services.js');
+const {
+  services, homeServices, getService, serviceForWork, styleForReferences,
+  contactUrl, sampleContactUrl, pricingUrl, detailUrl,
+} = require('../services.js');
 const stories = require('../stories.js');
-const { works, getWork, savedWorks } = require('../works.js');
+const { works, getWork, savedWorks, homeReels, workContactUrl } = require('../works.js');
 const brief = require('../brief.js');
 const motion = require('../motion.js');
 
@@ -89,11 +92,45 @@ test('상세에서는 영상 해설 없이 제작 결과물과 맞춤 항목, �
   }
 });
 
+test('모든 상품의 상담 예시에서 편수와 길이가 유지된다', () => {
+  for (const service of services) {
+    stories[service.id].requests.forEach((request, i) => {
+      const link = sampleContactUrl(service, i, request);
+      const params = new URL(link, 'https://example.test/').searchParams;
+      assert.equal(params.get('product'), service.id);
+      assert.equal(params.get('sample'), String(i + 1));
+      assert.deepEqual(Object.fromEntries(brief.quoteChoices(params)), {
+        count: request.count, duration: request.duration,
+      });
+    });
+  }
+});
+
+test('요금 안내에서 상품이나 영상을 거쳐도 현재 선택한 편수와 길이만 전달한다', () => {
+  const choices = brief.quoteChoices(new URLSearchParams({ count: '3편', duration: '15초', budget: '100~300만 원' }));
+  const params = link => Object.fromEntries(new URL(link, 'https://example.test/').searchParams);
+  assert.deepEqual(params(contactUrl(getService('used-car'), choices)), {
+    product: 'used-car', count: '3편', duration: '15초',
+  });
+  choices.delete('duration');
+  assert.deepEqual(params(workContactUrl(getWork('03'), choices)), { work: '03', count: '3편' });
+  assert.equal(workContactUrl(getWork('03')), 'contact.html?work=03');
+});
+
+test('참고 영상이 모두 같은 상품일 때만 자동 선택하고 직접 고른 상품을 우선한다', () => {
+  assert.equal(styleForReferences([]), '');
+  assert.equal(styleForReferences(new Set(['03', '21'])), 'used-car');
+  assert.equal(styleForReferences(['03', '11']), '');
+  assert.equal(styleForReferences(['03'], 'product'), 'product');
+  assert.equal(styleForReferences(['03'], ''), '');
+});
+
 test('작품 ID가 중복되지 않고 영상과 포스터가 존재한다', () => {
   assert.equal(new Set(works.map(w => w.id)).size, works.length);
   for (const work of works) {
     checkAsset(work.src);
     checkAsset(work.poster);
+    checkAsset(work.preview);
   }
   for (const [, id] of read('index.html').matchAll(/data-reel="([^"]+)"/g)) assert.ok(getWork(id), id);
 });
@@ -104,6 +141,7 @@ test('히어로 바로 아래에서 무음 미리보기와 전체 영상이 같�
   assert.deepEqual(sections.slice(0, 3), ['services', 'examples', 'products']);
   const examples = home.match(/<section [^>]*id="examples"[^>]*>([\s\S]*?)<\/section>/)[1];
   const cards = [...examples.matchAll(/<button [^>]*data-reel="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
+  assert.deepEqual(cards.map(([, id]) => id), homeReels.map(reel => reel.id));
   assert.equal(new Set(cards.map(([, id]) => id)).size, 8);
   for (const [, id, body] of cards) {
     const cover = body.match(/<img [^>]*src="([^"]+)"/)?.[1];
@@ -113,7 +151,7 @@ test('히어로 바로 아래에서 무음 미리보기와 전체 영상이 같�
     for (const attr of ['muted', 'loop', 'playsinline', 'preload="none"']) assert.ok(video.includes(attr));
     assert.ok(video.includes('poster="' + getWork(id).poster + '"'));
     const src = video.match(/src="([^"]+)"/)[1];
-    assert.ok(src === getWork(id).src || src === 'previews/' + id + '.mp4');
+    assert.equal(src, getWork(id).preview);
     checkAsset(src);
   }
 });
@@ -121,6 +159,7 @@ test('히어로 바로 아래에서 무음 미리보기와 전체 영상이 같�
 test('메인 상품 카드의 대표 이미지와 예시 편수, 상세 링크가 상품 정보와 일치한다', () => {
   const cards = [...read('index.html').matchAll(/<article class="product" data-service="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
   const ordered = [...services].sort((a, b) => a.homeOrder - b.homeOrder);
+  assert.deepEqual(homeServices, ordered);
   assert.deepEqual(cards.map(([, id]) => id), ordered.map(service => service.id));
   for (const [, id, body] of cards) {
     const service = getService(id);

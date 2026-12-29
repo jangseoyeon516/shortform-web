@@ -1,3 +1,6 @@
+// 미리보기에만 경량 파일을 사용한다. 뷰어에서는 항상 원본을 재생한다.
+const lightweightPreviews = new Set(['hair-care', 'color-lenses', 'lip-tint', 'skin-care']);
+
 // 파일명, 제목, 업종, 제작 형식, 재생 시간(초)
 const works = [
   ['05','키네틱스 패션 룩북','패션','룩북','13','KINETIX'],
@@ -25,9 +28,31 @@ const works = [
   ['skin-care','토너 패드 사용법','뷰티','리뷰','31'],
   ['01','장기렌트 견적 비교','자동차','서비스 소개','05'],
   ['21','G80 중고차 리스','자동차','서비스 소개','21']
-].map(([id,title,industry,format,seconds,keywords='']) => ({
-  id,title,industry,format,keywords,time:'0:'+seconds,src:'branding/'+id+'.mp4',poster:'branding/'+id+'.jpg'
-}));
+].map(([id, title, industry, format, seconds, keywords = '']) => {
+  const src = 'branding/' + id + '.mp4';
+  return {
+    id, title, industry, format, keywords, time: '0:' + seconds,
+    src, poster: 'branding/' + id + '.jpg',
+    preview: lightweightPreviews.has(id) ? 'previews/' + id + '.mp4' : src,
+  };
+});
+
+// 홈에 표시할 순서와 짧은 문구. 영상과 포스터 경로는 작품 정보에서 가져온다.
+const homeReels = [
+  { id: '11', label: '향수', caption: '빛과 물결로 표현한 향' },
+  { id: '20', label: '텀블러', caption: '거리 한가운데 뜬 텀블러' },
+  { id: '15', label: '세럼', caption: '장미 이슬에서 한 방울로' },
+  { id: '02', label: '자동차', caption: '부품이 모여 한 대의 차로' },
+  { id: 'hair-care', label: '헤어 케어', caption: '겨울철 모발 관리법' },
+  { id: 'color-lenses', label: '컬러 렌즈', caption: '색상별 착용 비교' },
+  { id: 'skin-care', label: '스킨케어', caption: '토너 패드 사용법' },
+  { id: 'lip-tint', label: '립 틴트', caption: '겨울 쿨톤 발색 리뷰' },
+];
+
+function workContactUrl(work, choices = []) {
+  const params = new URLSearchParams([['work', work.id], ...choices]);
+  return 'contact.html?' + params;
+}
 
 function getWork(id) {
   return works.find(work => work.id === id);
@@ -51,4 +76,4 @@ const savedWorks = {
   },
 };
 
-if (typeof module !== 'undefined') module.exports = { works, getWork, savedWorks };
+if (typeof module !== 'undefined') module.exports = { works, getWork, savedWorks, homeReels, workContactUrl };

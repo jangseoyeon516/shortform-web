@@ -123,7 +123,7 @@
   background:var(--tone); pointer-events:none;
 }
 #process[data-use="sign"] .samples::after { transform:translateX(100%); }
-#process[data-use="feed"] .samples::after { transform:translateX(200%); }
+#process[data-use="shop"] .samples::after { transform:translateX(200%); }
 @media (prefers-reduced-motion:no-preference) {
   .samples::after { transition:transform .22s ease-out; }
   #process .samples button { transition:color .18s; }

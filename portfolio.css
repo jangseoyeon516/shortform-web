@@ -21,6 +21,18 @@
 .mast,.toolbar,.next-step { justify-content:space-between; }
 .mast h1 { font-size:var(--page-title); letter-spacing:-.063em; line-height:1.12; font-weight:800; margin:0; }
 .mast h1 span { color:var(--accent); }
+.preview-tools { display:flex; gap:22px; align-items:center; }
+.portfolio #autoplay {
+  display:inline-flex; align-items:center; gap:9px; flex:none; min-height:44px;
+  font-size:14px; font-weight:610; border-radius:8px;
+}
+#autoplay::after {
+  content:""; width:38px; height:22px; border-radius:99px;
+  background:radial-gradient(circle at 11px 50%,white 7px,transparent 8px) #85828e;
+}
+#autoplay[aria-checked=true]::after {
+  background:radial-gradient(circle at 27px 50%,white 7px,transparent 8px) var(--brand);
+}
 .portfolio .search {
   width:min(28vw,296px); height:46px; border:1px solid #38393e;
   background:#1b1c20; border-radius:12px; gap:11px; color:#adadb7; padding:0 15px;
@@ -51,6 +63,8 @@
   border-radius:14px; overflow:hidden; isolation:isolate;
 }
 .poster img,.poster video,.poster::after { position:absolute; width:100%; height:100%; inset:0; object-fit:cover; }
+.poster video { pointer-events:none; opacity:0; }
+.poster video.ready { opacity:1; }
 .poster::after {
   content:""; background:linear-gradient(0deg,#03030788,transparent 21%);
   border-radius:inherit; box-shadow:inset 0 0 0 1px #fff1;
@@ -155,7 +169,9 @@
   .portfolio { width:92%; padding-top:32px; position:relative; }
   .mast { flex-direction:column; align-items:stretch; gap:20px; }
   .mast h1 { font-size:35px; }
-  .portfolio .search { width:100%; height:44px; }
+  .preview-tools { flex-direction:row-reverse; gap:12px; }
+  .portfolio #autoplay { font-size:13px; gap:6px; }
+  .portfolio .search { width:100%; min-width:0; height:44px; gap:7px; padding-inline:10px; }
   .portfolio #favorites { position:absolute; right:0; top:31px; font-size:14px; gap:5px; }
   .toolbar { margin:15px 0 19px; }
   #categories { gap:clamp(4px,1.3vw,7px); flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -4vw; padding:3px 4vw; scroll-padding-inline:4vw; }

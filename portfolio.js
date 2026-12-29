@@ -16,30 +16,50 @@
   let results = [];
   let queue = [];
   let current;
-  const preview = document.createElement('video');
-  preview.muted = true;
-  preview.playsInline = true;
-  preview.loop = true;
-  preview.setAttribute('aria-hidden','true');
-  let hoverTimer;
+  // 목록에서만 경량 파일을 사용하고 상세 플레이어는 항상 원본을 연다.
+  const lightweight = new Set(['hair-care','color-lenses','lip-tint','skin-care']);
+  const autoplay = find('#autoplay');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const visible = new Set();
 
-  function stopPreview() {
-    clearTimeout(hoverTimer);
-    if (!preview.parentElement) return;
-    library.release(preview);
-    preview.remove();
+  function syncPreview(clip) {
+    if (!visible.has(clip) || document.hidden || dialog.open || autoplay.ariaChecked !== 'true') {
+      clip.pause();
+      return;
+    }
+    if (!clip.paused) return;
+    if (!clip.hasAttribute('src')) clip.src = clip.dataset.src;
+    clip.muted = true;
+    clip.play().catch(() => { /* 자동 재생이 제한되면 포스터를 유지한다. */ });
   }
 
-  function startPreview(work,poster) {
-    if (!matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches ||
-        navigator.connection?.saveData || dialog.open) return;
-    stopPreview();
-    hoverTimer = setTimeout(() => {
-      poster.append(preview);
-      library.play(preview, work);
-    },240);
+  function syncPreviews() {
+    visible.forEach(syncPreview);
   }
-  document.addEventListener('visibilitychange',()=>{ if (document.hidden) stopPreview(); });
+
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (isIntersecting) visible.add(target);
+      else visible.delete(target);
+      syncPreview(target);
+    }
+  });
+
+  function setAutoplay(enabled) {
+    autoplay.ariaChecked = String(enabled);
+    syncPreviews();
+  }
+  function applyPreferences() {
+    setAutoplay(!reduced.matches && !navigator.connection?.saveData);
+  }
+  applyPreferences();
+  reduced.addEventListener('change', applyPreferences);
+  autoplay.addEventListener('click', () => setAutoplay(autoplay.ariaChecked !== 'true'));
+  document.addEventListener('visibilitychange', syncPreviews);
+  window.addEventListener('pageshow', syncPreviews);
+  // 모바일 브라우저가 첫 재생을 막은 경우 사용자 동작에서 다시 시도한다.
+  window.addEventListener('pointerup', syncPreviews);
+  window.addEventListener('keydown', syncPreviews);
 
   const tabs = ['전체','뷰티','패션','라이프스타일','자동차','푸드'].map(name=>{
     const tab = document.createElement('button');
@@ -78,7 +98,7 @@
     const card = find('#project').content.firstElementChild.cloneNode(true);
     const watch = card.querySelector('.watch');
     const save = card.querySelector('.save');
-    const poster = card.querySelector('.poster');
+    const clip = card.querySelector('video');
     const image = card.querySelector('img');
     if (i<5) image.loading='eager';
     image.src = work.poster;
@@ -86,12 +106,13 @@
     card.querySelector('strong').textContent = work.title;
     card.querySelector('small').textContent = work.industry+'  ·  '+work.format;
     watch.setAttribute('aria-label',work.title+' 재생');
-    watch.addEventListener('pointerenter',()=>startPreview(work,poster));
-    watch.addEventListener('pointerleave',stopPreview);
+    clip.dataset.src = lightweight.has(work.id) ? 'previews/' + work.id + '.mp4' : work.src;
+    clip.addEventListener('playing', () => clip.classList.add('ready'), { once:true });
+    observer.observe(clip);
     watch.addEventListener('click',()=>{
-      stopPreview();
       queue = results.slice();
       dialog.showModal();
+      syncPreviews();
       play(work);
     });
     save.addEventListener('click',()=>toggle(work));
@@ -100,7 +121,6 @@
     return { card, work, save, searchText };
   });
   function render() {
-    stopPreview();
     tabs.forEach(tab=>tab.setAttribute('aria-pressed',category===tab.dataset.category));
     tabs[0].querySelector('span').textContent = savedOnly ? saved.size : works.length;
     favoriteFilter.setAttribute('aria-pressed',savedOnly);
@@ -159,6 +179,6 @@
   video.addEventListener('error',()=>{ if (dialog.open && video.hasAttribute('src')) problem.hidden=false; });
   problem.querySelector('button').addEventListener('click',()=>play(current));
   saveCurrent.addEventListener('click',()=>toggle(current));
-  dialog.addEventListener('close',()=>{ queue=[]; });
+  dialog.addEventListener('close',()=>{ queue=[]; syncPreviews(); });
   render();
 })();

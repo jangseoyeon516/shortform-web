@@ -6,13 +6,15 @@
 
 | 영역 | 원본 |
 | --- | --- |
-| 공통 헤더, 푸터, 상품 카드 | `partials/` |
+| 공통 헤더, 푸터, 상품 카드, 홈 예시 카드, 공통 영상 뷰어 | `partials/` |
 | 숏폼 스타일, 예시 영상 ID, 홈 노출 순서, 견적 기준, 상담 안내 | `services.js` |
 | 스타일별 상세 설명, 제작 단계, FAQ | `stories.js` |
-| 포트폴리오와 저장 목록 | `works.js` |
+| 작품과 미리보기 경로, 홈 예시 순서와 문구, 저장 목록 | `works.js` |
 | 견적 선택지, 단위, 이메일 초안과 복사 문구 | `brief.js` |
-| 공통 스타일과 영상 재생, 대화상자 | `styles.css`, `library.css`, `library.js` |
-| 상품 필터와 비교 | `catalog.js`, `products.js` |
+| 공통 여백과 제목, 상품 필터, 선택 버튼, 영상 뷰어 | `styles.css`, `library.css`, `library.js` |
+| 홈·목록의 분류 선택과 상품 비교 | `catalog.js`, `products.js` |
+| 홈 예시 자동 이동, 포트폴리오 검색과 미리보기 | `examples.js`, `portfolio.js` |
+| 상품 상세, 요금 안내, 상담 양식 | `product.js`, `pricing.js`, `contact.js` |
 | 스크롤 단계와 보간 | `motion.js` |
 | 홈 장면 배치, 향수 렌더링, 편집 타임라인 | `journey.js`, `noctis.js`, `timeline.js` |
 
@@ -28,9 +30,18 @@ node scripts/sync-pages.cjs
 
 각 HTML에서 `<!-- shared:... -->`와 종료 주석 사이의 내용과 로컬 CSS·JavaScript 주소의 버전이 자동으로 갱신됩니다. 버전은 파일 내용으로 계산하므로 변경된 파일만 새로 내려받습니다. 페이지별 본문은 주석 밖에서 직접 수정합니다. 홈과 목록의 카드 순서 및 설명은 각각 `homeOrder`·`homeIntro`와 배열 순서·`intro`를 사용합니다.
 
-상품을 추가할 때는 `services.js`와 `stories.js`에 같은 ID를 쓰고 제작 범위와 단계 설명의 순서를 맞춥니다. `stories.js`에 상품별 제목(`headline`), 제작 결과물과 추천 대상(`outcome`), 맞춤 범위(`customization`), 분량 예시(`volume`), 견적 기준(`quoteGuide`), 활용 방법(`directions`), 상담 요청 예시(`sample`)를 작성하세요.
+상품을 추가할 때는 `services.js`와 `stories.js`에 같은 ID를 쓰고 제작 범위와 단계 설명의 순서를 맞춥니다. `stories.js`에 상품별 제목(`headline`), 제작 결과물과 추천 대상(`outcome`), 맞춤 범위(`customization`), 분량 예시(`volume`), 견적 기준(`quoteGuide`), 상담 요청 예시 두 개(`requests`의 `title`, `text`, `count`, `duration`)를 작성하세요.
 
-각 스타일의 `films`에 `works.js`의 영상 ID를 최소 두 편 넣습니다. 상세 페이지 상단에는 최대 세 편을, 제작 예시에는 해당 상품의 모든 영상을 표시합니다. 영상 선택 시 상담 스타일이 자동으로 정해지므로 각 영상은 한 상품에만 연결합니다. 저장된 영상 ID는 브라우저에 남아 있으므로 기존 ID를 다른 영상에 재사용하지 않습니다.
+각 스타일의 `films`에 `works.js`의 영상 ID를 최소 두 편 넣습니다. 상품 상세 페이지의 제작 예시에는 해당 상품의 모든 영상을 표시합니다. 영상 선택 시 상담 스타일이 자동으로 정해지므로 각 영상은 한 상품에만 연결합니다. 저장된 영상 ID는 브라우저에 남아 있으므로 기존 ID를 다른 영상에 재사용하지 않습니다.
+
+홈의 숏폼 제작 예시는 `works.js`의 `homeReels`에서 순서와 문구를, `partials/home-reel.html`에서 카드 구조를 수정합니다. `lightweightPreviews`에 포함된 영상은 홈과 포트폴리오에서 `previews/{id}.mp4`를 사용합니다. 나머지 미리보기와 전체 재생은 `branding/{id}.mp4`를 사용합니다. 영상 ID는 `03`처럼 앞자리 0을 포함한 문자열로 관리합니다.
+
+## 상담 연결
+
+- 상품 상세의 상담 예시는 `sampleContactUrl`이 상품 ID와 1부터 시작하는 예시 번호를 전달합니다. 요청 문구는 상담 페이지가 `stories.js`에서 읽습니다.
+- 요금 안내에서 선택한 편수와 길이는 상품 상담과 영상 뷰어 양쪽에 전달합니다. 선택지는 `brief.presets`에서 수정하고 주소에서 허용할 값은 `brief.quoteChoices`에서 검사합니다.
+- 참고 영상이 모두 같은 상품에 속하면 그 상품을 자동 선택합니다. 고객이 직접 고른 상품이나 ‘상담 후 결정’이 우선합니다.
+- 현재 상담 페이지는 검수용입니다. 미리보기와 복사, 수신자가 비어 있는 이메일 초안까지만 지원합니다. 사이트에서 문의를 전송하거나 접수하지 않습니다.
 
 ## 검사
 

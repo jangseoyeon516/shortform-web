@@ -1,6 +1,6 @@
 .catalog {
   width:var(--content-width); margin:auto;
-  padding:clamp(32px,3.7vw,58px) 0 clamp(72px,8vw,128px);
+  padding:clamp(24px,2.5vw,36px) 0 clamp(72px,8vw,128px);
 }
 .catalog .library-head { align-items:flex-end; gap:18px; }
 .catalog h1 {

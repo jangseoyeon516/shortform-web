@@ -1,4 +1,3 @@
-.rates { padding-top:clamp(24px,2.5vw,36px); }
 .rates .intro-copy { margin-top:12px; font-size:clamp(15px,1.28vw,18px); }
 .intro-copy strong { color:#e1e0e7; font-weight:540; }
 .rate-layout {

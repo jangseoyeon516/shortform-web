@@ -1,11 +1,9 @@
 .quote, .quote * { box-sizing:border-box; }
 .quote {
-  width:var(--content-width); margin:auto; padding:clamp(44px,5.6vw,86px) 0 clamp(72px,8vw,128px);
+  width:var(--content-width); margin:auto; padding:var(--page-top) 0 clamp(72px,8vw,128px);
   letter-spacing:-.035em; word-break:keep-all; --muted:#b3b4bf; --line:#34353b;
 }
 .quote :is(h1,h2,p,ul) { margin:0; }
-.quote h1 { font-size:var(--page-title); letter-spacing:-.063em; line-height:1.12; font-weight:800; }
-.quote h1 span { color:var(--accent); }
 .quote .intro-copy { color:var(--muted); margin-top:15px; font-size:clamp(16px,1.38vw,20px); font-weight:450; }
 .quote a { text-decoration:none; color:inherit; }
 .quote button { padding:0; background:none; border:none; cursor:pointer; }

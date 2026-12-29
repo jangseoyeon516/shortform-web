@@ -1,5 +1,5 @@
 body:has(#contact) { background:#f7f7fb; }
-#contact { width:min(90%,1160px); padding-block:clamp(24px,2.5vw,36px) clamp(60px,7vw,108px); }
+#contact { width:min(90%,1160px); padding-bottom:clamp(60px,7vw,108px); }
 .consult-head,.goal-label,.receipt-heading,.picker-header {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
 }

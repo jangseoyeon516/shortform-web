@@ -17,7 +17,11 @@
 /* 히어로의 문구와 영상이 이어지는 제작 예시 */
 :root.home #examples {
   margin-block-start:clamp(40px,6vw,96px);
-  background:radial-gradient(ellipse 69% 46% at 52% 54%,#402572 0%,#1b1035 54%,transparent 100%),var(--night);
+  background:
+    radial-gradient(ellipse 65% 36% at 90% 47%,#52388885,transparent),
+    radial-gradient(ellipse 80% 38% at 19% 67%,#5126b682,transparent),
+    radial-gradient(ellipse 78% 47% at 50% 57%,#37205f,transparent),
+    var(--night);
   color:#fff; padding:clamp(14px,3.2svh,56px) 0;
   min-height:calc(100svh - var(--header-space));
   display:grid; grid-template-columns:minmax(0,1fr); align-items:center;
@@ -31,8 +35,18 @@
   font-size:clamp(36px,min(6.3vw,8svh),98px);
   line-height:1.12; letter-spacing:-.062em;
 }
-.home #examples h2 span { display:inline-block; position:relative; color:var(--brand-light); }
-.home #examples h2 svg { position:absolute; left:-1%; width:102%; height:.19em; bottom:-.12em; color:#9669ff; }
+.home #examples h2 span {
+  display:inline-block; position:relative; isolation:isolate;
+  margin-inline:.05em .13em; padding-inline:.14em .18em; color:#130c22;
+}
+.home #examples h2 span::before {
+  content:""; position:absolute; z-index:-1; inset:0;
+  background:var(--brand-light); border-radius:.09em; transform:rotate(-2deg);
+}
+.home #examples h2 .rays {
+  position:absolute; width:.52em; height:.52em; right:-.54em; top:-.32em;
+  color:var(--brand-light);
+}
 .home .reel-heading p { color:#c8c7d1; margin-top:clamp(20px,2.1vw,32px); text-wrap:balance; }
 .portfolio-link,.faq-heading a {
   display:inline-flex; align-items:center; gap:10px;

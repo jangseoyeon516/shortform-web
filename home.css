@@ -62,8 +62,8 @@
 .home :is(.portfolio-link,.faq-heading a) svg { width:1.25em; height:1.25em; }
 .home .watch-grid {
   --inset:max(6.5%, (100% - 1280px) / 2);
-  --reel-gap:clamp(20px,2.45vw,42px);
-  --reel-width:clamp(240px,24vw,376px);
+  --reel-gap:clamp(15px,1.62vw,30px);
+  --reel-width:clamp(240px,25vw,390px);
   align-items:flex-start; gap:var(--reel-gap);
 }
 .home .looping .watch-grid { will-change:transform; }
@@ -71,24 +71,30 @@
 .home .watch-grid button { position:relative; flex-basis:var(--reel-width); border-radius:clamp(18px,1.9vw,28px); }
 .home .reel-window { grid-column:1 / -1; width:100%; margin-top:clamp(24px,2.7vw,44px); overflow:clip; }
 .home .reel-window.looping {
-  --fade:12%;
-  margin-top:clamp(16px,3.4svh,52px);
-  padding-top:clamp(14px,1.7vw,24px);
+  --fade:8%;
+  margin-top:clamp(14px,2.5svh,44px);
+  padding-top:clamp(10px,1.15vw,20px);
   mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
 }
 .home .reel-frame canvas { z-index:1; }
 /* 영상과 음영을 같은 프레임 안에서 잘라 둥근 모서리에 밝은 선이 남지 않게 한다. */
 .home .reel-frame::after {
-  content:""; position:absolute; inset:56% -1px -1px; z-index:2;
-  background:linear-gradient(transparent,rgba(6,4,15,.64) 60%,rgba(6,4,15,.92));
+  content:""; position:absolute; inset:52% -1px -1px; z-index:2;
+  background:linear-gradient(transparent,#0b07192b 30%,#080511c4 75%,#070412f5);
 }
 .home .watch-grid .caption {
   position:absolute; inset:auto 0 0; z-index:2; gap:5px;
   padding:0 8% 8%; text-align:left;
   text-shadow:0 1px 5px #0006; pointer-events:none;
 }
-.home .caption small { color:#e1d4ff; font-size:clamp(13px,1.15vw,17px); font-weight:640; }
-.home .caption strong { color:white; font-size:clamp(17px,min(1.75vw,2.35svh),25px); font-weight:730; }
+.home .caption small {
+  display:flex; align-items:center; gap:.5em; color:#e1d4ff;
+  font-size:clamp(13px,1.15vw,17px); font-weight:640;
+}
+.home .caption small::before {
+  content:""; width:1.1em; height:2px; background:#c4a3ff;
+}
+.home .caption strong { color:white; font-size:clamp(17px,min(1.8vw,2.52svh),27px); font-weight:730; }
 @media (prefers-reduced-motion:reduce) {
   .home .watch-grid {
     display:grid; padding-inline:var(--inset);
@@ -112,7 +118,7 @@
   }
   /* 제목과 링크 공간을 남기고 9:16 비율로 제한한다. */
   .home .watch-grid button {
-    max-width:clamp(160px,calc((100svh - var(--header-space) - 286px) * .5625),31svh);
+    max-width:clamp(160px,calc((100svh - var(--header-space) - clamp(198px,39px + 26svh,264px)) * .5625),31.5svh);
   }
 }
 
@@ -251,7 +257,7 @@
   .home .reel-heading p { margin-top:15px; }
   .home .reel-heading p span { display:block; }
   .portfolio-link { display:flex; width:max-content; margin:clamp(20px,3.6svh,42px) auto 0; font-size:14px; min-height:46px; padding:0 20px; gap:8px; }
-  .home .reel-window.looping { --fade:8%; margin-top:2.8svh; }
+  .home .reel-window.looping { --fade:5%; }
   .home .watch-grid { --reel-width:min(62vw,290px); }
   .home .looping .watch-grid button { max-width:clamp(144px,calc((100svh - var(--header-space) - 256px) * .5625),30svh); }
   .home .watch-grid .caption { gap:3px; }
@@ -283,13 +289,18 @@
   .home #brief-title { font-size:6.6vw; }
   .home .faq-heading a { font-size:12px; gap:4px; padding-inline:8px; }
 }
+@media (max-width:760px) and (max-height:640px) {
+  .home .reel-heading p { margin-top:10px; line-height:1.4; }
+  .home .reel-window.looping { margin-top:8px; padding-top:6px; }
+  .home .portfolio-link { margin-top:12px; }
+}
 @media (orientation:landscape) and (max-height:560px) {
   :root.home #examples { padding-block:12px; }
   .home .reel-stage { display:grid; --edge:5%; }
   .home .reel-heading { justify-content:flex-start; width:auto; margin:0; }
   .home .reel-heading p { display:none; }
   .home #examples h2 { font-size:24px; }
-  .portfolio-link { min-height:36px; font-size:13px; margin:0; }
+  .home .portfolio-link { min-height:36px; font-size:13px; margin:0; }
   .home .reel-window.looping { margin-top:12px; padding-top:8px; }
   .home .looping .watch-grid button {
     flex-basis:clamp(92px,calc((100svh - var(--header-space) - 100px) * .5625),220px); max-width:none;
